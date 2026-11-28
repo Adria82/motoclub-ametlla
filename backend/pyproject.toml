@@ -1,0 +1,51 @@
+[project]
+name = "motoclub"
+version = "0.1.0"
+description = "API de la plataforma digital del Moto Club l'Ametlla (monòlit modular)."
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi>=0.165.0,<0.166",
+    "pydantic-settings>=2.16.3,<3",
+    "uvicorn[standard]>=0.55.0,<0.56",
+]
+
+[build-system]
+requires = ["uv_build>=0.12.23,<0.13.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "fastapi-cli>=0.0.34,<0.0.35",
+    "httpx2>=2.16.2,<3",
+    "pytest>=9.2.0,<10",
+    "ruff>=0.17.6,<0.18",
+]
+
+[tool.fastapi]
+entrypoint = "motoclub.main:app"
+
+[tool.ruff]
+target-version = "py313"
+line-length = 88
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle (errors)
+    "W",   # pycodestyle (warnings)
+    "F",   # pyflakes
+    "I",   # isort
+    "B",   # flake8-bugbear
+    "UP",  # pyupgrade
+    "S",   # flake8-bandit (seguretat)
+    "SIM", # flake8-simplify
+    "N",   # pep8-naming
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Als tests, `assert` és l'eina habitual de pytest.
+"tests/**" = ["S101"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-markers"]
