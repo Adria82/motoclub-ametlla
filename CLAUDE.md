@@ -256,7 +256,9 @@ de l'usuari i punters. El coneixement del projecte va sempre aquí.
   (`.claude/settings.json`).
 - L'agent **no** crea, edita ni tanca issues o PR, ni fusiona, ni fa
   rebase, ni crea etiquetes. Ho fa l'usuari.
-- Tot entra a `main` per PR amb el CI en verd. El PR inclou `Closes #<n>`.
+- Tot entra a `main` per PR amb el CI en verd. El PR inclou `Closes #<n>`
+  i es fusiona amb **Rebase and merge**, per conservar els commits
+  atòmics (mai *squash*).
 - `main` està protegida: cada job nou del CI s'afegeix com a check
   obligatori en el mateix issue que el crea (ADR-0006).
 
@@ -299,5 +301,17 @@ App/
 └── frontend/                 (M0) Vue 3 + Vuetify
 ```
 
-Les ordres per arrencar, provar i comprovar el projecte s'afegiran aquí i al
-`README.md` a mesura que es completin els issues de M0.
+### Ordres
+
+Backend (des de `backend/`, amb `uv`; ADR-0008):
+
+```bash
+uv sync                      # dependències (i Python 3.13 si cal)
+uv run pytest                # tests
+uv run ruff check            # linter
+uv run ruff format --check   # format
+uv run fastapi dev           # API a http://127.0.0.1:8000
+```
+
+Documentació: `mkdocs build --strict`. Les ordres del frontend s'afegiran
+aquí i al `README.md` amb el seu issue de M0.
