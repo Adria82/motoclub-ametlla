@@ -1,0 +1,52 @@
+{
+  "permissions": {
+    "ask": [
+      "Bash(git commit:*)",
+      "Bash(git push:*)",
+      "PowerShell(git commit:*)",
+      "PowerShell(git push:*)"
+    ],
+    "deny": [
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)",
+      "Bash(git merge:*)",
+      "Bash(git rebase:*)",
+      "Bash(git tag:*)",
+      "Bash(gh api:*)",
+      "Bash(gh issue create:*)",
+      "Bash(gh issue edit:*)",
+      "Bash(gh issue comment:*)",
+      "Bash(gh issue close:*)",
+      "Bash(gh issue reopen:*)",
+      "Bash(gh issue delete:*)",
+      "Bash(gh pr create:*)",
+      "Bash(gh pr edit:*)",
+      "Bash(gh pr comment:*)",
+      "Bash(gh pr review:*)",
+      "Bash(gh pr merge:*)",
+      "Bash(gh pr close:*)",
+      "Bash(gh release:*)",
+      "Bash(gh repo delete:*)",
+      "PowerShell(git push --force:*)",
+      "PowerShell(git push -f:*)",
+      "PowerShell(git merge:*)",
+      "PowerShell(git rebase:*)",
+      "PowerShell(git tag:*)",
+      "PowerShell(gh api:*)",
+      "PowerShell(gh issue create:*)",
+      "PowerShell(gh issue edit:*)",
+      "PowerShell(gh issue comment:*)",
+      "PowerShell(gh issue close:*)",
+      "PowerShell(gh issue reopen:*)",
+      "PowerShell(gh issue delete:*)",
+      "PowerShell(gh pr create:*)",
+      "PowerShell(gh pr edit:*)",
+      "PowerShell(gh pr comment:*)",
+      "PowerShell(gh pr review:*)",
+      "PowerShell(gh pr merge:*)",
+      "PowerShell(gh pr close:*)",
+      "PowerShell(gh release:*)",
+      "PowerShell(gh repo delete:*)"
+    ]
+  }
+}

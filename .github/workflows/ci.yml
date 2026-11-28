@@ -1,0 +1,35 @@
+# Comprovacions a cada PR i a main. De moment només la documentació: els
+# jobs de backend, frontend i seguretat s'afegeixen amb els issues de M0.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Un push nou a la mateixa branca cancel·la l'execució anterior
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # Genera la documentació (mkdocs.yml); es descarrega com a "documentacio"
+  # des del resum de l'execució
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: docs/requirements.txt
+      - run: pip install -r docs/requirements.txt
+      - run: mkdocs build --strict
+      - uses: actions/upload-artifact@v4
+        with:
+          name: documentacio
+          path: dist/docs

@@ -1,0 +1,260 @@
+# Arquitectura general i tecnològica
+
+**Versió:** 1.1 · **Estat:** arquitectura de referència
+
+## 1. Propòsit
+
+Aquest document complementa la [visió del projecte](visio.md) i defineix les
+bases arquitectòniques i tecnològiques de la plataforma digital del Moto
+Club l'Ametlla. La visió funcional i la identitat visual Heritage Racing +
+Carbonet es mantenen al document de visió.
+
+L'objectiu és una plataforma segura, modular, mantenible i preparada per
+evolucionar progressivament, evitant complexitat innecessària i
+dependències irreversibles de proveïdors externs.
+
+## 2. Arquitectura general
+
+Una única plataforma lògica, organitzada com un **monòlit modular**, amb un
+repositori comú i tres àrees diferenciades:
+
+- **Web pública:** presentació del club, arxiu històric, notícies,
+  activitats i captació de socis.
+- **Àrea privada de socis:** perfil, família, carnet digital, quotes,
+  renovacions, inscripcions i aportacions històriques.
+- **Gestió interna:** gestió de socis, activitats, tresoreria, continguts,
+  documentació i permisos.
+
+Les tres àrees comparteixen una API i un model de domini comú. Podran tenir
+desplegaments diferenciats quan això faciliti l'aïllament i redueixi la
+superfície d'atac. La separació visual o de rutes **mai** substitueix
+l'autorització al backend.
+
+```mermaid
+flowchart TD
+    U[Visitants, socis i gestors] --> P[Protecció perimetral HTTPS / WAF]
+    P --> W[Web pública]
+    P --> S[Àrea de socis]
+    P --> A[Gestió interna]
+    W --> API[API modular FastAPI]
+    S --> API
+    A --> API
+    API --> DB[(PostgreSQL privat)]
+    API --> M[Emmagatzematge multimèdia]
+    API --> I[Proveïdor d'identitat OIDC]
+    API --> E[Integracions externes: pagaments i correu]
+```
+
+## 3. Pila tecnològica
+
+| Capa | Tecnologia o enfocament |
+|---|---|
+| Frontend | Vue 3, TypeScript i Vuetify 3 |
+| Experiència mòbil | Disseny adaptable, preparat per a PWA |
+| Backend | Python i FastAPI, API REST modular |
+| Persistència | PostgreSQL |
+| Multimèdia | Emmagatzematge d'objectes, separat de la base de dades |
+| Identitat | Preferentment un proveïdor compatible amb OpenID Connect |
+| Continguts | Gestor de continguts administrable; solució pendent de decidir |
+| Control de versions | Git i repositori privat a GitHub |
+| Automatització | GitHub Actions amb proves i controls de seguretat |
+| Documentació | MkDocs Material ([ADR-0005](../adr/0005-documentacio-mkdocs.md)) |
+
+Es preveuen tasques asíncrones per a notificacions, tractament de fitxers i
+generació de quotes o documents. Les eines concretes s'escolliran quan hi
+hagi una necessitat real.
+
+## 4. Organització funcional del backend
+
+| Mòdul | Responsabilitat |
+|---|---|
+| `identidad_acceso` | Identitat, sessions, rols i permisos |
+| `socios_familias` | Socis, altes, baixes, famílies, tutors i vigències |
+| `cuotas_pagos` | Quotes, renovacions, pagaments, SEPA, rebuts i conciliació |
+| `actividades` | Esdeveniments, inscripcions i participació |
+| `patrimonio_historico` | Arxiu històric, fonts, col·leccions, multimèdia, notícies i moderació |
+| `comunicaciones` | Comunicacions i notificacions |
+| `auditoria_admin` | Configuració, auditoria i operacions administratives |
+
+Els mòduls tenen responsabilitats clares i límits d'accés explícits. No
+s'introduiran microserveis mentre no hi hagi una necessitat justificada.
+
+## 5. Capes internes de cada mòdul
+
+Cada mòdul s'organitza en tres capes, i **les dependències apunten sempre
+cap al domini** ([ADR-0001](../adr/0001-monolit-modular-amb-capes.md)).
+
+```mermaid
+flowchart LR
+    INF[infraestructura<br/>HTTP, persistència, integracions] --> APP[aplicacion<br/>casos d'ús, DTO, ports]
+    APP --> DOM[dominio<br/>entitats, regles, esdeveniments]
+    INF --> DOM
+```
+
+| Capa | Conté | Pot dependre de |
+|---|---|---|
+| `dominio` | Entitats, objectes valor, regles de negoci, esdeveniments de domini, ports de repositori | Res (Python pur, sense frameworks) |
+| `aplicacion` | Casos d'ús, DTO d'entrada i sortida, ports de serveis externs, fatxada pública del mòdul | `dominio` |
+| `infraestructura` | Routers FastAPI (`http/`), repositoris SQLAlchemy i migracions (`persistencia/`), adaptadors de proveïdors (`integraciones/`) | `aplicacion`, `dominio` |
+
+Regles entre mòduls:
+
+- Un mòdul només pot fer servir la **fatxada d'`aplicacion`** d'un altre
+  mòdul o reaccionar als seus **esdeveniments de domini**.
+- Mai pot importar el `dominio` ni la `infraestructura` d'un altre mòdul.
+- El codi realment comú va a `motoclub/compartido/`, sense lògica de negoci
+  de cap mòdul.
+- La injecció de dependències es munta a l'arrel de composició
+  (`motoclub/main.py`).
+
+Aquestes regles les comprova **import-linter** al CI: un contracte trencat
+bloqueja el PR.
+
+Estructura prevista:
+
+```text
+backend/
+├── pyproject.toml
+├── src/motoclub/
+│   ├── main.py                    arrel de composició i aplicació FastAPI
+│   ├── compartido/
+│   └── modulos/
+│       └── <modulo>/
+│           ├── dominio/
+│           ├── aplicacion/
+│           └── infraestructura/
+│               ├── http/
+│               ├── persistencia/
+│               └── integraciones/
+└── tests/
+```
+
+El frontend s'organitza per àrees (`areas/publica`, `areas/socios`,
+`areas/gestion`) i un `compartido/` amb el tema visual, els components comuns
+i el client de l'API.
+
+## 6. Arxiu històric i gestió de continguts
+
+L'arxiu històric és un domini central del projecte. No es tracta com una
+col·lecció d'articles independents, sinó com un conjunt d'entitats
+relacionades: esdeveniments, persones, llocs, fonts, col·leccions,
+fotografies, documents i testimonis.
+
+La cronologia, les fitxes d'esdeveniments i les col·leccions temàtiques
+reutilitzen el mateix patrimoni documental. Els continguts són
+administrables sense modificar el codi.
+
+Es conserven els originals, les seves metadades, la procedència i els drets
+de publicació. Les aportacions dels socis són privades fins que es revisen i
+s'aproven. Les dades històriques públiques estan separades de la informació
+personal dels socis.
+
+## 7. Socis, quotes i pagaments
+
+La plataforma permetrà sol·licitar l'alta i renovar la condició de soci des
+de la web. Les quotes domiciliades seguiran un circuit SEPA; les no
+domiciliades es podran pagar amb una passarel·la externa.
+
+La lògica de membres està desacoblada del proveïdor de pagaments.
+L'aprovació de l'alta, l'estat de la quota i la vigència de la condició de
+soci són conceptes diferents.
+
+No es desaran dades de targetes. El backend determina els imports i
+confirma els cobraments mitjançant notificacions verificades del proveïdor,
+amb protecció davant de duplicats i traçabilitat. L'elecció de banc,
+passarel·la i operativa SEPA queda pendent.
+
+## 8. Seguretat i privadesa per disseny
+
+La seguretat és un requisit transversal i prioritari, no un mòdul opcional.
+
+- Autenticació amb usuari i contrasenya o delegada, preferentment via OIDC,
+  amb MFA obligatori per al personal administratiu.
+- Autorització per rols, permisos i recurs, amb mínim privilegi i denegació
+  per defecte. Cada soci només accedeix a les dades que li corresponen.
+- Sessions segures amb galetes HttpOnly, Secure i SameSite, amb protecció
+  CSRF quan correspongui.
+- HTTPS, validació d'entrades, protecció perimetral, limitació de peticions
+  i polítiques de seguretat del navegador.
+- Base de dades sense exposició pública, xifratge en trànsit i en repòs,
+  secrets fora del repositori i còpies de seguretat amb restauració provada.
+- Validació, anàlisi i quarantena de fitxers abans de publicar-los.
+- Auditoria de les operacions sensibles, els canvis de permisos i les
+  operacions econòmiques.
+- Compliment del RGPD i de la LOPDGDD, minimització de dades i protecció
+  especial de menors i imatges.
+- Desenvolupament segur basat en OWASP ASVS i OWASP API Security Top 10,
+  amb proves d'autorització, anàlisi de codi i dependències, detecció de
+  secrets i revisió humana dels canvis crítics.
+
+L'administració tècnica no implica automàticament accés a tota la
+informació personal o financera. Els rols i permisos es concretaran segons
+les responsabilitats reals del club.
+
+## 9. Repositori i documentació
+
+Repositori privat a GitHub
+([ADR-0002](../adr/0002-github-i-flux-de-treball.md)):
+
+```text
+App/
+├── CLAUDE.md                 instruccions per a Claude Code
+├── README.md
+├── SECURITY.md
+├── mkdocs.yml
+├── .github/                  CI, plantilles d'issue i de PR
+├── .claude/                  agents, skills i permisos
+├── base-coneixement/         memòria permanent de l'arquitecte
+├── docs/
+│   ├── projecte/             visió, arquitectura i pla de treball
+│   ├── adr/                  decisions d'arquitectura
+│   └── contribuir.md         flux de treball i guia d'estil
+├── backend/                  (M0)
+└── frontend/                 (M0)
+```
+
+La documentació d'arquitectura, seguretat i decisions evoluciona amb el
+codi. Les decisions rellevants queden justificades i són revisables.
+
+## 10. Entorns i desplegament
+
+El desenvolupament comença en local. Més endavant hi haurà entorns separats
+de desenvolupament, preproducció i producció, amb dades sintètiques fora de
+producció.
+
+Els desplegaments han de ser reproduïbles i automatitzats, amb controls de
+qualitat i seguretat, gestió de migracions, monitoratge i procediments de
+recuperació. El proveïdor d'allotjament i la infraestructura definitiva es
+decidiran segons necessitats, cost i seguretat.
+
+## 11. Estratègia d'implementació
+
+El desenvolupament és incremental. Les fites i els seus issues són al
+[pla de treball](pla-de-treball.md).
+
+Els controls de seguretat s'incorporen a cada fase, no només abans de
+producció.
+
+## 12. Decisions pendents
+
+- Proveïdor d'identitat i política de MFA per als socis.
+- Allotjament, regió de desplegament i proveïdor d'emmagatzematge
+  multimèdia.
+- Gestor de continguts integrat o *headless*.
+- Banc, passarel·la de pagament i operativa SEPA.
+- Categories de socis, quotes i regles estatutàries d'aprovació i
+  renovació.
+- Drets de publicació, conservació de dades, objectius de recuperació i
+  resposta a incidents.
+
+## 13. Directrius per als agents de desenvolupament
+
+Fer servir aquest document juntament amb la [visió](visio.md) com a context
+de referència. Respectar l'arquitectura modular i les capes, la identitat
+visual acordada i la prioritat de la seguretat.
+
+No introduir tecnologies, serveis externs ni canvis arquitectònics
+rellevants sense justificar-ne la necessitat en un ADR. No donar per
+tancades les decisions pendents ni fer servir dades reals de socis en
+prototips. Els canvis d'autenticació, autorització, pagaments i protecció de
+dades requereixen revisió humana explícita.

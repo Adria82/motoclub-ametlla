@@ -1,0 +1,33 @@
+# Esborranys d'issues de /planificar-issues (es copien a mà a GitHub)
+drafts/
+
+# Configuració local de Claude Code (credencials i permisos personals)
+.claude/settings.local.json
+
+# Documentació generada
+dist/
+site/
+
+# Entorns i secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Node
+node_modules/
+
+# Editors i sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

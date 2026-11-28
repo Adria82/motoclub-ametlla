@@ -1,0 +1,16 @@
+# Decisions d'arquitectura (ADR)
+
+Cada decisió rellevant d'arquitectura o de tecnologia es registra en un fitxer
+`NNNN-<slug>.md` amb la [plantilla](plantilla.md).
+
+Un ADR acceptat **no es reescriu**. Si una decisió se supera, se'n crea un
+de nou que la substitueix, i l'anterior passa a l'estat
+*Substituït per ADR-NNNN*.
+
+| ADR | Títol | Estat |
+|---|---|---|
+| [ADR-0001](0001-monolit-modular-amb-capes.md) | Monòlit modular amb capes internes | Acceptat |
+| [ADR-0002](0002-github-i-flux-de-treball.md) | GitHub, issues i flux de treball per PR | Acceptat |
+| [ADR-0003](0003-agents-i-base-de-coneixement.md) | Sistema d'agents i base de coneixement | Acceptat |
+| [ADR-0004](0004-idiomes.md) | Idiomes del projecte | Acceptat |
+| [ADR-0005](0005-documentacio-mkdocs.md) | Documentació amb MkDocs Material | Acceptat |
