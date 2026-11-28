@@ -1,6 +1,6 @@
 # Coneixement del projecte — estat actual
 
-Última actualització: 2026-11-27
+Última actualització: 2026-11-28
 
 Aquest fitxer descriu l'estat actual del sistema. Es **reescriu** quan
 l'estat canvia: ha de ser concís i veraç. Les decisions són als ADR
@@ -32,16 +32,24 @@ i dependències cap al domini. Detall a `CLAUDE.md` §5 i
 - Git: issues i milestones a GitHub, branques `<n>-<slug>`, commits atòmics
   Conventional Commits en català, sense menció a la IA (ADR-0002).
 - Documentació: MkDocs Material, guia a `docs/contribuir.md` (ADR-0005).
+- Repositori públic `Adria82/motoclub-ametlla`. `main` està protegida i
+  té com a checks obligatoris els jobs del CI (ara només `docs`). Cada job
+  nou s'afegeix a la regla en el mateix issue que el crea (ADR-0006).
+- Esborranys d'issues per slug (`drafts/issues/<slug>.md`, referències
+  `#<slug>`); l'usuari els crea amb el script de `/planificar-issues`,
+  que hi posa els números reals (ADR-0007).
 
 ## 5. Índex d'ADR
 
 | ADR | Títol | Estat | Relacions |
 |---|---|---|---|
 | ADR-0001 | Monòlit modular amb capes internes | Acceptat | — |
-| ADR-0002 | GitHub, issues i flux de treball per PR | Acceptat | — |
+| ADR-0002 | GitHub, issues i flux de treball per PR | Acceptat | Parcialment substituït per ADR-0006 i ADR-0007 |
 | ADR-0003 | Sistema d'agents i base de coneixement | Acceptat | — |
 | ADR-0004 | Idiomes del projecte | Acceptat | — |
 | ADR-0005 | Documentació amb MkDocs Material | Acceptat | — |
+| ADR-0006 | Repositori públic i protecció de `main` | Acceptat | Substitueix parcialment ADR-0002 |
+| ADR-0007 | Esborranys d'issues identificats per slug | Acceptat | Substitueix parcialment ADR-0002 |
 
 ## 6. Patrons reutilitzables
 
@@ -66,3 +74,5 @@ estatutàries d'aprovació i renovació.)
 | Data | Fita | Canvi |
 |---|---|---|
 | 2026-11-27 | M0 | Creació del mètode de treball i de l'estructura del repositori |
+| 2026-11-28 | M0 | Repositori públic a GitHub i `main` protegida (ADR-0006) |
+| 2026-11-28 | M0 | Esborranys d'issues per slug i script de creació (ADR-0007) |
