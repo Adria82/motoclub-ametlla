@@ -10,7 +10,9 @@ de nou que la substitueix, i l'anterior passa a l'estat
 | ADR | Títol | Estat |
 |---|---|---|
 | [ADR-0001](0001-monolit-modular-amb-capes.md) | Monòlit modular amb capes internes | Acceptat |
-| [ADR-0002](0002-github-i-flux-de-treball.md) | GitHub, issues i flux de treball per PR | Acceptat |
+| [ADR-0002](0002-github-i-flux-de-treball.md) | GitHub, issues i flux de treball per PR | Acceptat (parcialment substituït per ADR-0006 i ADR-0007) |
 | [ADR-0003](0003-agents-i-base-de-coneixement.md) | Sistema d'agents i base de coneixement | Acceptat |
 | [ADR-0004](0004-idiomes.md) | Idiomes del projecte | Acceptat |
 | [ADR-0005](0005-documentacio-mkdocs.md) | Documentació amb MkDocs Material | Acceptat |
+| [ADR-0006](0006-repositori-public.md) | Repositori públic i protecció de `main` | Acceptat |
+| [ADR-0007](0007-esborranys-issues-per-slug.md) | Esborranys d'issues identificats per slug | Acceptat |

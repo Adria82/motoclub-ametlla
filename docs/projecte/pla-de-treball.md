@@ -31,29 +31,33 @@ documentació.
 
 Issues previstos (esborranys a `drafts/issues/`):
 
-| # | Issue | Depèn de |
-|---|---|---|
-| 1 | Crear el backend FastAPI amb els set mòduls i les tres capes | — |
-| 2 | Comprovar les capes amb import-linter i el backend al CI | #1 |
-| 3 | Crear el frontend Vue 3 + Vuetify amb les tres àrees | — |
-| 4 | Afegir PostgreSQL local i migracions | #1 |
-| 5 | Connectar frontend i backend amb un endpoint de salut | #3, #4 |
-| 6 | Afegir controls de seguretat al CI | #2, #3 |
+| Issue | Depèn de |
+|---|---|
+| Crear el backend FastAPI amb els set mòduls i les tres capes | — |
+| Comprovar les capes amb import-linter i el backend al CI | backend |
+| Crear el frontend Vue 3 + Vuetify amb les tres àrees | — |
+| Afegir PostgreSQL local i migracions | backend |
+| Connectar frontend i backend amb un endpoint de salut | frontend, PostgreSQL |
+| Afegir controls de seguretat al CI | import-linter, frontend |
+
+Els números d'issue els assigna GitHub en crear-los (ADR-0007).
 
 ## M1 Prototip visual
 
 Sense dades personals ni pagaments reals. Les dades històriques de
 demostració porten la marca `[DEMO]` i no es presenten com a reals.
 
-| # | Issue | Depèn de |
-|---|---|---|
-| 7 | Definir el tema visual Heritage Racing + Carbonet | #3 |
-| 8 | Crear la maquetació pública: capçalera, navegació i peu | #7 |
-| 9 | Definir el contracte de dades de l'arxiu històric i les dades de demostració | #3 |
-| 10 | Construir la pàgina d'inici | #8, #9 |
-| 11 | Construir la cronologia interactiva | #9 |
-| 12 | Construir la fitxa d'esdeveniment | #11 |
-| 13 | Construir les col·leccions temàtiques | #12 |
+Issues previstos, en ordre aproximat. Es redacten en detall i es
+numeren quan es tanca M0, amb el que s'hi hagi après.
+
+- Definir el tema visual Heritage Racing + Carbonet.
+- Crear la maquetació pública: capçalera, navegació i peu.
+- Definir el contracte de dades de l'arxiu històric i les dades de
+  demostració.
+- Construir la pàgina d'inici.
+- Construir la cronologia interactiva.
+- Construir la fitxa d'esdeveniment.
+- Construir les col·leccions temàtiques.
 
 ## Decisions pendents que bloquegen fites
 
