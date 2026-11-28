@@ -6,9 +6,10 @@ socis i gestió interna.
 
 ## Estat
 
-**M0 Fonaments.** El repositori conté el mètode de treball i la
-documentació. El backend, el frontend i la base de dades es creen als
-issues de M0 ([pla de treball](docs/projecte/pla-de-treball.md)).
+**M0 Fonaments.** El repositori conté el mètode de treball, la
+documentació i l'esquelet buit del backend. El frontend i la base de
+dades es creen als issues de M0
+([pla de treball](docs/projecte/pla-de-treball.md)).
 
 ## Documentació
 
@@ -43,7 +44,23 @@ mkdocs serve          # vista prèvia a http://127.0.0.1:8000
 mkdocs build --strict # el mateix que comprova el CI
 ```
 
-Les ordres del backend i del frontend s'hi afegiran amb els issues de M0.
+### Backend
+
+Cal tenir [uv](https://docs.astral.sh/uv/) instal·lat; uv descarrega
+Python 3.13 si no hi és. Totes les ordres s'executen des de `backend/`:
+
+```bash
+uv sync                      # instal·la Python i les dependències
+uv run pytest                # tests
+uv run ruff check            # linter
+uv run ruff format --check   # format (sense --check, el corregeix)
+uv run fastapi dev           # arrenca l'API a http://127.0.0.1:8000
+```
+
+La configuració es fa amb variables d'entorn `MOTOCLUB_*`. Per canviar-la
+en local, copia `.env.example` a `.env`.
+
+Les ordres del frontend s'hi afegiran amb el seu issue de M0.
 
 ## Treballar amb Claude Code
 
