@@ -56,7 +56,7 @@ flowchart TD
 | Multimèdia | Emmagatzematge d'objectes, separat de la base de dades |
 | Identitat | Preferentment un proveïdor compatible amb OpenID Connect |
 | Continguts | Gestor de continguts administrable; solució pendent de decidir |
-| Control de versions | Git i repositori privat a GitHub |
+| Control de versions | Git i repositori públic a GitHub ([ADR-0006](../adr/0006-repositori-public.md)) |
 | Automatització | GitHub Actions amb proves i controls de seguretat |
 | Documentació | MkDocs Material ([ADR-0005](../adr/0005-documentacio-mkdocs.md)) |
 
@@ -193,8 +193,9 @@ les responsabilitats reals del club.
 
 ## 9. Repositori i documentació
 
-Repositori privat a GitHub
-([ADR-0002](../adr/0002-github-i-flux-de-treball.md)):
+Repositori públic a GitHub, amb `main` protegida i els jobs del CI com a
+checks obligatoris ([ADR-0002](../adr/0002-github-i-flux-de-treball.md),
+[ADR-0006](../adr/0006-repositori-public.md)):
 
 ```text
 App/
@@ -246,6 +247,7 @@ producció.
   renovació.
 - Drets de publicació, conservació de dades, objectius de recuperació i
   resposta a incidents.
+- Llicència del codi del repositori públic.
 
 ## 13. Directrius per als agents de desenvolupament
 

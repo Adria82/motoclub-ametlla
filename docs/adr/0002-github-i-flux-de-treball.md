@@ -1,6 +1,8 @@
 # ADR-0002 — GitHub, issues i flux de treball per PR
 
-- **Estat:** Acceptat
+- **Estat:** Acceptat. Parcialment substituït: la visibilitat del
+  repositori per [ADR-0006](0006-repositori-public.md) i la numeració dels
+  esborranys per [ADR-0007](0007-esborranys-issues-per-slug.md)
 - **Data:** 2026-11-27
 
 ## Motiu

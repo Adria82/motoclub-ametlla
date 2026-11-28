@@ -56,5 +56,7 @@ nav:
       - ADR-0003 Agents i base de coneixement: adr/0003-agents-i-base-de-coneixement.md
       - ADR-0004 Idiomes: adr/0004-idiomes.md
       - ADR-0005 Documentació amb MkDocs: adr/0005-documentacio-mkdocs.md
+      - ADR-0006 Repositori públic: adr/0006-repositori-public.md
+      - ADR-0007 Esborranys d'issues per slug: adr/0007-esborranys-issues-per-slug.md
       - Plantilla: adr/plantilla.md
   - Com contribuir: contribuir.md
