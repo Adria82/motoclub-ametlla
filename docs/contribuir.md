@@ -13,6 +13,9 @@ documentació. Val igual per a persones i per als agents de Claude Code.
 3. Es fa el canvi en **commits atòmics** (vegeu més avall).
 4. S'obre un **PR** cap a `main` amb `Closes #<n>` a la descripció.
 5. El CI ha d'estar en verd i el canvi revisat abans de fusionar.
+6. Es fusiona amb **Rebase and merge**: els commits atòmics de la branca
+   arriben a `main` tal com són, en un historial lineal. No es fa servir
+   *squash*, que els ajuntaria en un de sol.
 
 ### Commits
 
