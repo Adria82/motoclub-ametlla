@@ -16,8 +16,11 @@ Plataforma digital del Moto Club l'Ametlla: web pública amb arxiu històric,
 
 - Fase: **M0 Fonaments**. Hi ha el mètode de treball (CLAUDE.md, agents,
   skills, base de coneixement, documentació i CI de documentació).
-- **Encara no hi ha codi d'aplicació.** El backend, el frontend i la base
-  de dades es creen als issues de M0 (`docs/projecte/pla-de-treball.md`).
+- **Backend:** esquelet buit a `backend/` (issue #1). Té els set mòduls
+  amb les tres capes, la configuració i la fàbrica d'aplicació. Encara no
+  té routers, base de dades ni import-linter.
+- El frontend i la base de dades es creen als issues següents de M0
+  (`docs/projecte/pla-de-treball.md`).
 
 ## 3. Arquitectura
 
@@ -50,10 +53,22 @@ i dependències cap al domini. Detall a `CLAUDE.md` §5 i
 | ADR-0005 | Documentació amb MkDocs Material | Acceptat | — |
 | ADR-0006 | Repositori públic i protecció de `main` | Acceptat | Substitueix parcialment ADR-0002 |
 | ADR-0007 | Esborranys d'issues identificats per slug | Acceptat | Substitueix parcialment ADR-0002 |
+| ADR-0008 | Eines del backend Python | Acceptat | — |
 
 ## 6. Patrons reutilitzables
 
-(Encara cap.)
+- **Fàbrica d'aplicació:** `motoclub/main.py` és l'arrel de composició.
+  `crear_aplicacion(configuracion)` rep la configuració com a paràmetre,
+  i així els tests creen aplicacions aïllades. Els routers es registren
+  aquí.
+- **Configuració:** `motoclub/compartido/configuracion.py`, amb
+  `pydantic-settings` i variables `MOTOCLUB_*` (referència a
+  `backend/.env.example`). És segura per defecte a producció: no publica
+  la documentació de l'API i no admet la depuració. Cap `dominio` no la
+  pot importar.
+- **Tests de configuració:** el *fixture* autouse de
+  `backend/tests/conftest.py` aïlla l'entorn (variables `MOTOCLUB_*`,
+  `.env` local i memòria cau).
 
 ## 7. Integracions externes
 
@@ -62,7 +77,9 @@ decisions pendents: `docs/projecte/arquitectura.md` §12.)
 
 ## 8. Problemes coneguts i solucions
 
-(Encara cap.)
+- **`fastapi dev` en segon pla a Windows:** amb la recàrrega activa crea
+  un procés de recàrrega i un de treball. Per alliberar el port cal
+  aturar tots dos.
 
 ## 9. Regles de negoci
 
@@ -76,3 +93,4 @@ estatutàries d'aprovació i renovació.)
 | 2026-11-27 | M0 | Creació del mètode de treball i de l'estructura del repositori |
 | 2026-11-28 | M0 | Repositori públic a GitHub i `main` protegida (ADR-0006) |
 | 2026-11-28 | M0 | Esborranys d'issues per slug i script de creació (ADR-0007) |
+| 2026-11-28 | M0 | Esquelet del backend amb uv, ruff, pytest i pydantic-settings (#1, ADR-0008) |
