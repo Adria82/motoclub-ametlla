@@ -235,7 +235,11 @@ de l'usuari i punters. El coneixement del projecte va sempre aquí.
 - Les tasques són **issues de GitHub** agrupats en **milestones** (vegeu
   `docs/projecte/pla-de-treball.md`).
 - `/planificar-issues [àmbit]` redacta esborranys d'issues i milestones a
-  `drafts/issues/` (fora de git). L'usuari els revisa i els crea a GitHub.
+  `drafts/issues/` (fora de git), identificats per slug i no per número.
+  L'usuari els revisa i els crea amb
+  `.claude/skills/planificar-issues/crear-a-github.ps1`, que posa els
+  números reals a les referències `#<slug>` (ADR-0007). L'agent no executa
+  mai aquest script.
 - `/implementar-issue <n> <branca>` porta un issue fins a commits i el text
   del PR.
 - **Branques:** amb issue, `<n>-<slug>` (la que crea GitHub des de l'issue o
@@ -253,9 +257,8 @@ de l'usuari i punters. El coneixement del projecte va sempre aquí.
 - L'agent **no** crea, edita ni tanca issues o PR, ni fusiona, ni fa
   rebase, ni crea etiquetes. Ho fa l'usuari.
 - Tot entra a `main` per PR amb el CI en verd. El PR inclou `Closes #<n>`.
-- GitHub comparteix la numeració entre issues i PR: crea tots els issues
-  d'una tanda abans d'obrir cap PR perquè els números dels esborranys
-  coincideixin.
+- `main` està protegida: cada job nou del CI s'afegeix com a check
+  obligatori en el mateix issue que el crea (ADR-0006).
 
 ## 10. Documentació
 
