@@ -58,5 +58,6 @@ nav:
       - ADR-0005 Documentació amb MkDocs: adr/0005-documentacio-mkdocs.md
       - ADR-0006 Repositori públic: adr/0006-repositori-public.md
       - ADR-0007 Esborranys d'issues per slug: adr/0007-esborranys-issues-per-slug.md
+      - ADR-0008 Eines del backend Python: adr/0008-eines-backend-python.md
       - Plantilla: adr/plantilla.md
   - Com contribuir: contribuir.md
