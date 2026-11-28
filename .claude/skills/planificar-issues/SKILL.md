@@ -1,6 +1,6 @@
 ---
 name: planificar-issues
-description: Redacta esborranys de milestones i issues de GitHub a drafts/issues/ perquè l'usuari els revisi i els creï a mà.
+description: Redacta esborranys de milestones i issues de GitHub a drafts/issues/ perquè l'usuari els revisi i els creï amb un script.
 argument-hint: "[àmbit o milestone, opcional]"
 disable-model-invocation: true
 ---
@@ -25,8 +25,8 @@ Parla amb l'usuari en castellà; els esborranys s'escriuen en català.
    - `gh pr list --state all --limit 50 --json number,title,state`
 3. Revisa el codi que tocaran els issues, per fer servir noms reals de
    mòduls, fitxers i ordres.
-4. Anota el número més alt entre issues i PR: GitHub comparteix la
-   numeració, i el primer esborrany serà aquest número + 1.
+4. Si `drafts/issues/` conté una tanda anterior (hi ha `creats.json`),
+   proposa a l'usuari esborrar-la abans d'escriure'n una de nova.
 
 ## 2. Proposa abans d'escriure
 
@@ -35,8 +35,10 @@ línia de per què) i espera el seu OK abans d'escriure els fitxers.
 
 ## 3. Escriu els esborranys
 
-Un fitxer per issue, `drafts/issues/NN-<slug>.md`, on `NN` és el número
-que tindrà a GitHub. Plantilla:
+Els esborranys s'identifiquen per **slug**, no per número (ADR-0007): el
+número el posa GitHub en crear l'issue. Un fitxer per issue,
+`drafts/issues/<slug>.md`, amb un slug curt en català, en minúscules i
+amb guions. Plantilla:
 
 ```markdown
 # <Títol: imperatiu i concís>
@@ -63,15 +65,33 @@ Etiquetes: `<etiqueta>`, `<etiqueta>` · Milestone: <títol o cap (backlog)>
 - README actualitzat (si escau).
 ```
 
-I un índex `drafts/issues/00-index.md` amb:
+Un fitxer `drafts/issues/tanda.json` amb el que necessita el script de
+creació:
 
-- Els milestones nous, cadascun amb títol, data d'inici i data límit
-  (`AAAA-MM-DD`) i la descripció llesta per enganxar.
-- Les etiquetes que cal crear, amb color i descripció.
-- La taula d'issues: número, títol, milestone i etiquetes.
-- L'ordre de creació i de treball i les dependències.
-- **Avís:** crear tots els issues de la tanda, en ordre, abans d'obrir cap
-  PR, perquè els números coincideixin.
+```json
+{
+  "milestones": [
+    { "titol": "M0 Fonaments", "data_limit": "AAAA-MM-DD", "descripcio": "..." }
+  ],
+  "etiquetes": [
+    { "nom": "backend", "color": "1D4ED8", "descripcio": "..." }
+  ],
+  "issues": ["<slug>", "<slug>"]
+}
+```
+
+- `milestones` i `etiquetes`: només els que la tanda fa servir o crea; el
+  script salta els milestones que ja existeixen i actualitza les
+  etiquetes. `data_limit` pot ser `null`.
+- `issues`: els slugs en l'ordre de creació.
+
+I un índex `drafts/issues/00-index.md` per a l'usuari amb:
+
+- Els milestones nous: títol, data límit i descripció.
+- Les etiquetes noves, amb color i descripció.
+- La taula d'issues: slug, títol, milestone i etiquetes.
+- L'ordre de treball i les dependències.
+- L'ordre per crear la tanda (vegeu el final).
 
 Si cal comentar issues existents, escriu `drafts/issues/comentaris.md` amb
 seccions `## #<n>: tancar` o `## #<n>: ampliar` i el text llest per
@@ -83,11 +103,24 @@ enganxar.
 - Fa servir noms reals de mòduls, funcions, rutes i ordres.
 - Sense dades personals ni secrets. Sense fets històrics inventats.
 - Mesurable: els criteris d'acceptació es poden comprovar.
-- Les referències a altres esborranys fan servir el futur `#N`.
+- Les referències a altres esborranys de la tanda s'escriuen `#<slug>`;
+  el script les substitueix pel número real. Les referències a issues que
+  ja existeixen a GitHub s'escriuen `#<n>`.
+- La línia `Etiquetes: ... · Milestone: ...` i la secció `## Context` són
+  obligatòries: el script les fa servir.
 - Les etiquetes habituals: `backend`, `frontend`, `documentacio`, `ci`,
   `seguretat`, `disseny`, `patrimoni`, `socis`, `pagaments`, `deute-tecnic`.
 
 ## Final
 
-Resumeix a l'usuari, en castellà, què s'ha escrit i en quin ordre ha de
-crear els milestones, les etiquetes i els issues.
+Resumeix a l'usuari, en castellà, què s'ha escrit i dona-li l'ordre per
+crear la tanda des de l'arrel del repositori:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\.claude\skills\planificar-issues\crear-a-github.ps1
+```
+
+**L'agent no executa mai aquest script**: crear issues, milestones i
+etiquetes ho fa l'usuari (ADR-0002). El script es pot tornar a executar
+sense duplicar res i desa els números assignats a
+`drafts/issues/creats.json`.
