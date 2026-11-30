@@ -16,10 +16,16 @@ build-backend = "uv_build"
 [dependency-groups]
 dev = [
     "fastapi-cli>=0.0.34,<0.0.35",
+    "grimp>=3.20,<4",
     "httpx2>=2.16.2,<3",
+    "import-linter>=2.17,<3",
     "pytest>=9.2.0,<10",
     "ruff>=0.17.6,<0.18",
 ]
+
+[tool.uv]
+# Mateixa versió menor de uv en local i al CI (setup-uv la llegeix d'aquí).
+required-version = ">=0.12,<0.13"
 
 [tool.fastapi]
 entrypoint = "motoclub.main:app"
@@ -49,3 +55,202 @@ select = [
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = ["-ra", "--strict-markers"]
+
+# Contractes d'arquitectura (ADR-0001, CLAUDE.md §5). Es comproven amb
+# `uv run lint-imports` i bloquegen el CI si es trenquen.
+[tool.importlinter]
+root_package = "motoclub"
+# Cal per poder prohibir paquets externs (fastapi, pydantic...) al domini i a
+# l'aplicació. grimp afegeix al graf qualsevol importació absoluta que no sigui
+# de `motoclub`, encara que el paquet no estigui instal·lat (p. ex. sqlalchemy):
+# prohibir-lo funciona igualment. Aquests contractes només tanquen una llista
+# de paquets coneguts; la llista blanca de la biblioteca estàndard (ADR-0009)
+# la comprova tests/arquitectura/test_dependencias_externas.py.
+include_external_packages = true
+
+# Capes de cada mòdul: les dependències apunten cap al domini
+# (infraestructura → aplicacion → dominio). Prohibeix també les importacions
+# indirectes. El comodí cobreix automàticament els mòduls nous, que han de
+# tenir les tres capes.
+[[tool.importlinter.contracts]]
+id = "capas"
+name = "Capes de cada mòdul: infraestructura > aplicacion > dominio"
+type = "layers"
+containers = ["motoclub.modulos.*"]
+layers = ["infraestructura", "aplicacion", "dominio"]
+
+# Domini pur: cap capa de domini no depèn de frameworks, de la configuració ni
+# de cap capa externa (`aplicacion`, `infraestructura`) de cap mòdul, ni de
+# l'arrel de composició. Tanca també les cadenes indirectes cap a les capes
+# externes d'altres mòduls que els contractes `protected` no veuen.
+[[tool.importlinter.contracts]]
+id = "dominio-puro"
+name = "El domini és Python pur (sense frameworks ni capes externes)"
+type = "forbidden"
+source_modules = ["motoclub.modulos.*.dominio"]
+forbidden_modules = [
+    "fastapi",
+    "starlette",
+    "pydantic",
+    "pydantic_settings",
+    "sqlalchemy",
+    "motoclub.compartido.configuracion",
+    "motoclub.modulos.*.aplicacion",
+    "motoclub.modulos.*.infraestructura",
+    "motoclub.main",
+]
+
+# Aplicació pura (ADR-0009): els casos d'ús, els DTO (dataclasses) i els
+# ports no depenen de frameworks, de la configuració, de cap `infraestructura`
+# ni de l'arrel de composició, tampoc indirectament. Sí que pot importar el
+# seu `dominio` i la fatxada `aplicacion` d'altres mòduls; el `dominio` d'un
+# altre mòdul el tanquen els contractes `aislamiento-dominio-*`. La llista de
+# frameworks és la mateixa que a `dominio-puro` (un test ho comprova); es
+# repeteix perquè cada capa tingui un contracte i un missatge d'error propis.
+[[tool.importlinter.contracts]]
+id = "aplicacion-pura"
+name = "L'aplicació és Python pur (sense frameworks ni infraestructura)"
+type = "forbidden"
+source_modules = ["motoclub.modulos.*.aplicacion"]
+forbidden_modules = [
+    "fastapi",
+    "starlette",
+    "pydantic",
+    "pydantic_settings",
+    "sqlalchemy",
+    "motoclub.compartido.configuracion",
+    "motoclub.modulos.*.infraestructura",
+    "motoclub.main",
+]
+
+# Nucli compartit mínim: `compartido` no pot dependre de cap mòdul.
+[[tool.importlinter.contracts]]
+id = "compartido-sin-modulos"
+name = "El nucli compartit no importa cap mòdul"
+type = "forbidden"
+source_modules = ["motoclub.compartido"]
+forbidden_modules = ["motoclub.modulos"]
+
+# L'arrel de composició (`motoclub.main`) munta l'aplicació i la injecció de
+# dependències: depèn de tot, i res no en pot dependre. Cap capa de cap mòdul
+# (tampoc `infraestructura`) ni el nucli compartit no la poden importar, ni
+# directament ni indirectament.
+[[tool.importlinter.contracts]]
+id = "main-solo-raiz"
+name = "Ni els mòduls ni el nucli compartit importen l'arrel de composició"
+type = "forbidden"
+source_modules = ["motoclub.modulos", "motoclub.compartido"]
+forbidden_modules = ["motoclub.main"]
+
+# Independència entre mòduls: el `dominio` i la `infraestructura` d'un mòdul
+# són privats; els altres mòduls només poden fer servir la seva `aplicacion`
+# (fatxada). Hi ha dos contractes per mòdul:
+# - `aislamiento-dominio-<m>`: el domini només l'importa el mateix mòdul.
+#   L'arrel de composició (`motoclub.main`) no hi té accés.
+# - `aislamiento-infraestructura-<m>`: la infraestructura l'importen el mateix
+#   mòdul i l'arrel de composició, que només munta adaptadors (routers,
+#   repositoris, integracions).
+# Regla estricta per ara: els esdeveniments de domini d'un altre mòdul tampoc
+# no es poden importar (viuen a `dominio`); caldrà revisar-ho quan n'hi hagi.
+# Aquests contractes només comproven les importacions directes. Una cadena
+# indirecta com `<a>.dominio` > `<b>.aplicacion` > `<b>.dominio` no la veuen:
+# la tanca `dominio-puro`, que prohibeix al domini importar cap `aplicacion`.
+# Cada mòdul nou necessita els seus dos contractes:
+# tests/arquitectura/test_estructura_modulos.py ho comprova.
+[[tool.importlinter.contracts]]
+id = "aislamiento-dominio-identidad-acceso"
+name = "identidad_acceso: dominio privat del mòdul"
+type = "protected"
+protected_modules = ["motoclub.modulos.identidad_acceso.dominio"]
+allowed_importers = ["motoclub.modulos.identidad_acceso"]
+
+[[tool.importlinter.contracts]]
+id = "aislamiento-infraestructura-identidad-acceso"
+name = "identidad_acceso: infraestructura privada (mòdul i arrel de composició)"
+type = "protected"
+protected_modules = ["motoclub.modulos.identidad_acceso.infraestructura"]
+allowed_importers = ["motoclub.modulos.identidad_acceso", "motoclub.main"]
+
+[[tool.importlinter.contracts]]
+id = "aislamiento-dominio-socios-familias"
+name = "socios_familias: dominio privat del mòdul"
+type = "protected"
+protected_modules = ["motoclub.modulos.socios_familias.dominio"]
+allowed_importers = ["motoclub.modulos.socios_familias"]
+
+[[tool.importlinter.contracts]]
+id = "aislamiento-infraestructura-socios-familias"
+name = "socios_familias: infraestructura privada (mòdul i arrel de composició)"
+type = "protected"
+protected_modules = ["motoclub.modulos.socios_familias.infraestructura"]
+allowed_importers = ["motoclub.modulos.socios_familias", "motoclub.main"]
+
+[[tool.importlinter.contracts]]
+id = "aislamiento-dominio-cuotas-pagos"
+name = "cuotas_pagos: dominio privat del mòdul"
+type = "protected"
+protected_modules = ["motoclub.modulos.cuotas_pagos.dominio"]
+allowed_importers = ["motoclub.modulos.cuotas_pagos"]
+
+[[tool.importlinter.contracts]]
+id = "aislamiento-infraestructura-cuotas-pagos"
+name = "cuotas_pagos: infraestructura privada (mòdul i arrel de composició)"
+type = "protected"
+protected_modules = ["motoclub.modulos.cuotas_pagos.infraestructura"]
+allowed_importers = ["motoclub.modulos.cuotas_pagos", "motoclub.main"]
+
+[[tool.importlinter.contracts]]
+id = "aislamiento-dominio-actividades"
+name = "actividades: dominio privat del mòdul"
+type = "protected"
+protected_modules = ["motoclub.modulos.actividades.dominio"]
+allowed_importers = ["motoclub.modulos.actividades"]
+
+[[tool.importlinter.contracts]]
+id = "aislamiento-infraestructura-actividades"
+name = "actividades: infraestructura privada (mòdul i arrel de composició)"
+type = "protected"
+protected_modules = ["motoclub.modulos.actividades.infraestructura"]
+allowed_importers = ["motoclub.modulos.actividades", "motoclub.main"]
+
+[[tool.importlinter.contracts]]
+id = "aislamiento-dominio-patrimonio-historico"
+name = "patrimonio_historico: dominio privat del mòdul"
+type = "protected"
+protected_modules = ["motoclub.modulos.patrimonio_historico.dominio"]
+allowed_importers = ["motoclub.modulos.patrimonio_historico"]
+
+[[tool.importlinter.contracts]]
+id = "aislamiento-infraestructura-patrimonio-historico"
+name = "patrimonio_historico: infraestructura privada (mòdul i arrel de composició)"
+type = "protected"
+protected_modules = ["motoclub.modulos.patrimonio_historico.infraestructura"]
+allowed_importers = ["motoclub.modulos.patrimonio_historico", "motoclub.main"]
+
+[[tool.importlinter.contracts]]
+id = "aislamiento-dominio-comunicaciones"
+name = "comunicaciones: dominio privat del mòdul"
+type = "protected"
+protected_modules = ["motoclub.modulos.comunicaciones.dominio"]
+allowed_importers = ["motoclub.modulos.comunicaciones"]
+
+[[tool.importlinter.contracts]]
+id = "aislamiento-infraestructura-comunicaciones"
+name = "comunicaciones: infraestructura privada (mòdul i arrel de composició)"
+type = "protected"
+protected_modules = ["motoclub.modulos.comunicaciones.infraestructura"]
+allowed_importers = ["motoclub.modulos.comunicaciones", "motoclub.main"]
+
+[[tool.importlinter.contracts]]
+id = "aislamiento-dominio-auditoria-admin"
+name = "auditoria_admin: dominio privat del mòdul"
+type = "protected"
+protected_modules = ["motoclub.modulos.auditoria_admin.dominio"]
+allowed_importers = ["motoclub.modulos.auditoria_admin"]
+
+[[tool.importlinter.contracts]]
+id = "aislamiento-infraestructura-auditoria-admin"
+name = "auditoria_admin: infraestructura privada (mòdul i arrel de composició)"
+type = "protected"
+protected_modules = ["motoclub.modulos.auditoria_admin.infraestructura"]
+allowed_importers = ["motoclub.modulos.auditoria_admin", "motoclub.main"]
