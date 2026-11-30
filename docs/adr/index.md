@@ -17,3 +17,4 @@ de nou que la substitueix, i l'anterior passa a l'estat
 | [ADR-0006](0006-repositori-public.md) | Repositori públic i protecció de `main` | Acceptat |
 | [ADR-0007](0007-esborranys-issues-per-slug.md) | Esborranys d'issues identificats per slug | Acceptat |
 | [ADR-0008](0008-eines-backend-python.md) | Eines del backend Python | Acceptat |
+| [ADR-0009](0009-dependencies-permeses-per-capa.md) | Dependències permeses per capa | Acceptat |
