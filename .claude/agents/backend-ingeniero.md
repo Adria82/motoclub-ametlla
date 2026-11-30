@@ -31,10 +31,19 @@ Abans de començar, llegeix:
 
 ## Normes (obligatòries)
 
-- **Dependències cap al domini:** `infraestructura → aplicacion → dominio`.
-  `dominio` és Python pur, sense frameworks.
-- Entre mòduls, només la fatxada d'`aplicacion` o els esdeveniments de
-  domini de l'altre mòdul.
+- **Dependències cap al domini:** `infraestructura → aplicacion → dominio`
+  (ADR-0009, que fixa l'abast directe o indirecte de cada regla).
+  - `dominio` i `aplicacion` només fan servir la biblioteca estàndard de
+    Python, sense cap biblioteca externa, tampoc Pydantic. Tampoc fan
+    importacions dinàmiques (`importlib`, `__import__`).
+  - Cap capa de cap mòdul importa `motoclub.main`.
+  - Els DTO, les ordres i els resultats de l'aplicació són `dataclasses`.
+  - Pydantic només és a infraestructura, i les invariants de negoci les
+    protegeix el domini.
+- Entre mòduls, només la fatxada d'`aplicacion` de l'altre mòdul. De moment
+  no s'hi poden importar els esdeveniments de domini.
+- Un mòdul nou necessita les tres capes i els seus contractes d'aïllament a
+  `backend/pyproject.toml`.
 - Identificadors en **castellà**; docstrings i comentaris en **català**.
 - Autorització al backend a cada endpoint: denegació per defecte, mínim
   privilegi, comprovació per recurs (un soci només veu les seves dades).

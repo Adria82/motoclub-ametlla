@@ -106,21 +106,46 @@ modulos/<modulo>/
 infraestructura ──▶ aplicacion ──▶ dominio
 ```
 
-- `dominio` no importa res d'`aplicacion` ni d'`infraestructura`, ni cap
-  framework (FastAPI, SQLAlchemy, Pydantic…). És Python pur.
-- `aplicacion` només depèn de `dominio`. Defineix les interfícies (ports) que
-  necessita; no coneix les implementacions.
-- `infraestructura` implementa els ports i exposa l'API HTTP. Pot dependre
-  d'`aplicacion` i de `dominio`.
+Dependències permeses per capa (ADR-0009). La puresa de `dominio` i
+`aplicacion` i l'ordre de capes valen per a les importacions **directes i
+indirectes**. L'aïllament entre mòduls només val per a les directes, perquè
+passar per la fatxada és legítim.
+
+- `dominio` és **Python pur: només la biblioteca estàndard**. No importa cap
+  biblioteca externa (ni FastAPI, ni SQLAlchemy, ni Pydantic, ni cap altra),
+  cap altra capa, `motoclub.main` ni la configuració. Protegeix les regles i
+  les invariants de negoci, encara que infraestructura ja hagi validat les
+  dades.
+- `aplicacion` depèn només del `dominio` del seu mòdul, de la fatxada
+  d'`aplicacion` d'altres mòduls, de la biblioteca estàndard i de les parts
+  pures de `compartido`. **Cap biblioteca externa, tampoc Pydantic.** Els
+  DTO, les ordres i els resultats són `dataclasses`.
+- `dominio` i `aplicacion` no fan importacions dinàmiques (`importlib`,
+  `__import__`). Cap capa de cap mòdul no importa `motoclub.main`.
+- `infraestructura` concentra els detalls tecnològics (FastAPI, Starlette,
+  Pydantic, SQLAlchemy…). Pot dependre d'`aplicacion` i de `dominio`.
+  Pydantic només s'hi fa servir per validar, serialitzar i deserialitzar als
+  adaptadors, que converteixen els esquemes en DTO de l'aplicació.
+- **Ports:** es defineixen a la capa interior que els necessita (repositoris
+  al `dominio`, serveis externs a l'`aplicacion`). Les implementacions són a
+  `infraestructura`.
 - **Entre mòduls**, només es pot fer servir la fatxada d'`aplicacion` d'un
-  altre mòdul o els seus esdeveniments de domini. Mai el seu `dominio` ni la
-  seva `infraestructura`.
+  altre mòdul. Mai el seu `dominio` (de moment, tampoc els esdeveniments) ni
+  la seva `infraestructura`.
 - Codi compartit: `motoclub/compartido/` (nucli compartit mínim, sense
-  lògica de negoci de cap mòdul).
+  lògica de negoci de cap mòdul i sense importar cap mòdul ni
+  `motoclub.main`). El domini i l'aplicació només en poden fer servir les
+  parts pures, és a dir, les que només depenen de la biblioteca estàndard.
+  La configuració no ho és mai.
 - La injecció de dependències es munta a l'arrel de composició
-  (`motoclub/main.py`).
-- Aquestes regles les comprova **import-linter al CI**. Un contracte que
-  falla bloqueja el PR.
+  (`motoclub/main.py`), que pot importar la `infraestructura` i
+  l'`aplicacion` dels mòduls, però mai el seu `dominio`.
+- Aquestes regles les comproven **import-linter** (`[tool.importlinter]` a
+  `backend/pyproject.toml`) i els tests d'arquitectura al CI. Un contracte o
+  un test que falla bloqueja el PR. **Un mòdul nou** necessita les tres
+  capes i els seus contractes d'aïllament al `pyproject.toml`.
+- Afegir una biblioteca externa al domini o a l'aplicació exigeix un ADR
+  nou.
 
 El frontend (`frontend/`) s'organitza per àrees (`areas/publica`,
 `areas/socios`, `areas/gestion`) i un `compartido/` amb el tema visual,
@@ -310,6 +335,7 @@ uv sync                      # dependències (i Python 3.13 si cal)
 uv run pytest                # tests
 uv run ruff check            # linter
 uv run ruff format --check   # format
+uv run lint-imports          # contractes d'arquitectura (import-linter)
 uv run fastapi dev           # API a http://127.0.0.1:8000
 ```
 
