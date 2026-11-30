@@ -1,5 +1,5 @@
-# Comprovacions a cada PR i a main. De moment només la documentació: els
-# jobs de backend, frontend i seguretat s'afegeixen amb els issues de M0.
+# Comprovacions a cada PR i a main: documentació i backend. Els jobs de
+# frontend i seguretat s'afegeixen amb els issues de M0.
 name: CI
 
 on:
@@ -21,15 +21,55 @@ jobs:
   docs:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: "3.13"
           cache: pip
           cache-dependency-path: docs/requirements.txt
       - run: pip install -r docs/requirements.txt
       - run: mkdocs build --strict
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: documentacio
           path: dist/docs
+
+  # Valida el backend amb les mateixes ordres que en local (README.md).
+  # L'informe JUnit dels tests es descarrega com a "informe-tests-backend"
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    # Equival a --locked a cada ordre uv: falla si uv.lock no és al dia
+    env:
+      UV_LOCKED: "1"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      # Memòria cau de uv amb uv.lock com a clau. Amb working-directory, setup-uv
+      # llegeix [tool.uv] required-version de backend/pyproject.toml i resol el
+      # glob relatiu a backend/. Python 3.13 l'instal·la uv a partir de
+      # backend/.python-version
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
+        with:
+          working-directory: backend
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - run: uv sync --locked
+      - run: uv run ruff check
+      - run: uv run ruff format --check
+      # Contractes d'arquitectura de [tool.importlinter] (pyproject.toml)
+      - run: uv run lint-imports
+      - run: uv run pytest --junitxml="$RUNNER_TEMP/junit-backend.xml"
+      # També quan fallen els tests, per poder-ne consultar el detall. Si falla
+      # un pas anterior a pytest no hi ha informe i no s'afegeix cap error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: ${{ !cancelled() }}
+        with:
+          name: informe-tests-backend
+          path: ${{ runner.temp }}/junit-backend.xml
+          if-no-files-found: ignore
