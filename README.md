@@ -54,6 +54,7 @@ uv sync                      # instal·la Python i les dependències
 uv run pytest                # tests
 uv run ruff check            # linter
 uv run ruff format --check   # format (sense --check, el corregeix)
+uv run lint-imports          # contractes d'arquitectura (import-linter)
 uv run fastapi dev           # arrenca l'API a http://127.0.0.1:8000
 ```
 
