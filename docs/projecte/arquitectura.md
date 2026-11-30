@@ -93,22 +93,49 @@ flowchart LR
 
 | Capa | Conté | Pot dependre de |
 |---|---|---|
-| `dominio` | Entitats, objectes valor, regles de negoci, esdeveniments de domini, ports de repositori | Res (Python pur, sense frameworks) |
-| `aplicacion` | Casos d'ús, DTO d'entrada i sortida, ports de serveis externs, fatxada pública del mòdul | `dominio` |
-| `infraestructura` | Routers FastAPI (`http/`), repositoris SQLAlchemy i migracions (`persistencia/`), adaptadors de proveïdors (`integraciones/`) | `aplicacion`, `dominio` |
+| `dominio` | Entitats, objectes valor, regles i invariants de negoci, esdeveniments de domini, ports de repositori | Només la biblioteca estàndard de Python i les parts pures de `compartido` |
+| `aplicacion` | Casos d'ús, DTO, ordres i resultats (`dataclasses`), ports de serveis externs, fatxada pública del mòdul | `dominio` del seu mòdul, fatxada d'`aplicacion` d'altres mòduls, biblioteca estàndard i parts pures de `compartido` |
+| `infraestructura` | Routers FastAPI i esquemes Pydantic (`http/`), repositoris SQLAlchemy i migracions (`persistencia/`), adaptadors de proveïdors (`integraciones/`) | `aplicacion` i `dominio` del seu mòdul, fatxada d'`aplicacion` d'altres mòduls, `compartido` i biblioteques tecnològiques |
+
+La taula completa, amb el que cada capa **no** pot importar, és a
+l'[ADR-0009](../adr/0009-dependencies-permeses-per-capa.md). En resum:
+
+- **"Python pur" vol dir només la biblioteca estàndard.** Ni el domini ni
+  l'aplicació poden importar cap biblioteca externa, tampoc Pydantic.
+- **Pydantic és només d'infraestructura.** Valida, serialitza i deserialitza
+  als adaptadors, que converteixen els esquemes en DTO de l'aplicació.
+- **El domini protegeix les invariants de negoci** encara que la
+  infraestructura ja hagi validat la forma de les dades.
+- **Els ports es defineixen a la capa interior que els necessita**
+  (repositoris al domini i serveis externs a l'aplicació). Les
+  implementacions són a infraestructura.
+- La puresa del domini i de l'aplicació i l'ordre de les capes es comproven
+  per a les dependències **directes i indirectes**. L'aïllament entre
+  mòduls només es comprova per a les directes, perquè passar per la fatxada
+  és legítim.
+- **Parts pures de `compartido`:** les que només depenen de la biblioteca
+  estàndard. La configuració no ho és mai.
+- El domini i l'aplicació no poden fer importacions dinàmiques (`importlib`,
+  `__import__`). Cap capa de cap mòdul no pot importar `motoclub.main`.
 
 Regles entre mòduls:
 
 - Un mòdul només pot fer servir la **fatxada d'`aplicacion`** d'un altre
-  mòdul o reaccionar als seus **esdeveniments de domini**.
+  mòdul.
 - Mai pot importar el `dominio` ni la `infraestructura` d'un altre mòdul.
+  De moment, tampoc els seus esdeveniments de domini. La manera d'exposar-los
+  es decidirà amb un ADR quan n'hi hagi el primer.
 - El codi realment comú va a `motoclub/compartido/`, sense lògica de negoci
-  de cap mòdul.
+  de cap mòdul. `compartido` no importa cap mòdul.
 - La injecció de dependències es munta a l'arrel de composició
-  (`motoclub/main.py`).
+  (`motoclub/main.py`). L'arrel pot importar la `infraestructura` i
+  l'`aplicacion` dels mòduls, però mai el seu `dominio`.
 
-Aquestes regles les comprova **import-linter** al CI: un contracte trencat
-bloqueja el PR.
+Aquestes regles les comproven **import-linter** (`[tool.importlinter]` a
+`backend/pyproject.toml`) i els tests d'arquitectura de `backend/tests/`,
+al job `backend` del CI. Un contracte o un test trencat bloqueja el PR. Cada
+mòdul nou necessita els seus contractes d'aïllament, i un test avisa si en
+falta algun.
 
 Estructura prevista:
 
