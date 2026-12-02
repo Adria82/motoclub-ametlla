@@ -52,7 +52,7 @@ flowchart TD
 | Frontend | Vue 3, TypeScript i Vuetify 3 |
 | Experiència mòbil | Disseny adaptable, preparat per a PWA |
 | Backend | Python i FastAPI, API REST modular |
-| Persistència | PostgreSQL |
+| Persistència | PostgreSQL, SQLAlchemy 2 i Alembic ([ADR-0010](../adr/0010-persistencia-i-entorn-local.md)) |
 | Multimèdia | Emmagatzematge d'objectes, separat de la base de dades |
 | Identitat | Preferentment un proveïdor compatible amb OpenID Connect |
 | Continguts | Gestor de continguts administrable; solució pendent de decidir |
@@ -95,7 +95,7 @@ flowchart LR
 |---|---|---|
 | `dominio` | Entitats, objectes valor, regles i invariants de negoci, esdeveniments de domini, ports de repositori | Només la biblioteca estàndard de Python i les parts pures de `compartido` |
 | `aplicacion` | Casos d'ús, DTO, ordres i resultats (`dataclasses`), ports de serveis externs, fatxada pública del mòdul | `dominio` del seu mòdul, fatxada d'`aplicacion` d'altres mòduls, biblioteca estàndard i parts pures de `compartido` |
-| `infraestructura` | Routers FastAPI i esquemes Pydantic (`http/`), repositoris SQLAlchemy i migracions (`persistencia/`), adaptadors de proveïdors (`integraciones/`) | `aplicacion` i `dominio` del seu mòdul, fatxada d'`aplicacion` d'altres mòduls, `compartido` i biblioteques tecnològiques |
+| `infraestructura` | Routers FastAPI i esquemes Pydantic (`http/`), models i repositoris SQLAlchemy (`persistencia/`), adaptadors de proveïdors (`integraciones/`) | `aplicacion` i `dominio` del seu mòdul, fatxada d'`aplicacion` d'altres mòduls, `compartido` i biblioteques tecnològiques |
 
 La taula completa, amb el que cada capa **no** pot importar, és a
 l'[ADR-0009](../adr/0009-dependencies-permeses-per-capa.md). En resum:
@@ -126,7 +126,9 @@ Regles entre mòduls:
   De moment, tampoc els seus esdeveniments de domini. La manera d'exposar-los
   es decidirà amb un ADR quan n'hi hagi el primer.
 - El codi realment comú va a `motoclub/compartido/`, sense lògica de negoci
-  de cap mòdul. `compartido` no importa cap mòdul.
+  de cap mòdul. `compartido` no importa cap mòdul. Hi ha la configuració i
+  la persistència comuna (`Base`, el motor i la fàbrica de sessions), que
+  no són parts pures ([ADR-0010](../adr/0010-persistencia-i-entorn-local.md)).
 - La injecció de dependències es munta a l'arrel de composició
   (`motoclub/main.py`). L'arrel pot importar la `infraestructura` i
   l'`aplicacion` dels mòduls, però mai el seu `dominio`.
@@ -142,9 +144,10 @@ Estructura prevista:
 ```text
 backend/
 ├── pyproject.toml
+├── migraciones/                   Alembic: una sola cadena de migracions
 ├── src/motoclub/
 │   ├── main.py                    arrel de composició i aplicació FastAPI
-│   ├── compartido/
+│   ├── compartido/                configuració i persistència
 │   └── modulos/
 │       └── <modulo>/
 │           ├── dominio/
@@ -230,6 +233,9 @@ App/
 ├── README.md
 ├── SECURITY.md
 ├── mkdocs.yml
+├── docker-compose.yml        PostgreSQL local
+├── .env.example              credencials locals de PostgreSQL (exemple)
+├── docker/                   scripts d'inicialització de PostgreSQL
 ├── .github/                  CI, plantilles d'issue i de PR
 ├── .claude/                  agents, skills i permisos
 ├── base-coneixement/         memòria permanent de l'arquitecte
@@ -246,7 +252,10 @@ codi. Les decisions rellevants queden justificades i són revisables.
 
 ## 10. Entorns i desplegament
 
-El desenvolupament comença en local. Més endavant hi haurà entorns separats
+El desenvolupament comença en local, amb PostgreSQL a Docker Compose i la
+mateixa imatge que el CI
+([ADR-0010](../adr/0010-persistencia-i-entorn-local.md)). Més endavant hi
+haurà entorns separats
 de desenvolupament, preproducció i producció, amb dades sintètiques fora de
 producció.
 

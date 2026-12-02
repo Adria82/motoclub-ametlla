@@ -18,3 +18,4 @@ de nou que la substitueix, i l'anterior passa a l'estat
 | [ADR-0007](0007-esborranys-issues-per-slug.md) | Esborranys d'issues identificats per slug | Acceptat |
 | [ADR-0008](0008-eines-backend-python.md) | Eines del backend Python | Acceptat |
 | [ADR-0009](0009-dependencies-permeses-per-capa.md) | Dependències permeses per capa | Acceptat |
+| [ADR-0010](0010-persistencia-i-entorn-local.md) | Persistència, migracions i entorn local de base de dades | Acceptat |

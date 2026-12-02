@@ -60,5 +60,6 @@ nav:
       - ADR-0007 Esborranys d'issues per slug: adr/0007-esborranys-issues-per-slug.md
       - ADR-0008 Eines del backend Python: adr/0008-eines-backend-python.md
       - ADR-0009 Dependències permeses per capa: adr/0009-dependencies-permeses-per-capa.md
+      - ADR-0010 Persistència i entorn local: adr/0010-persistencia-i-entorn-local.md
       - Plantilla: adr/plantilla.md
   - Com contribuir: contribuir.md
