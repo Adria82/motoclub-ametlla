@@ -63,8 +63,17 @@ Codi en castellà; documentació, comentaris, issues, PR i commits en català
 
 ## Generar la documentació en local
 
+Amb uv, sense instal·lar res (des de l'arrel del repositori):
+
+```bash
+uvx --python 3.13 --with-requirements docs/requirements.txt mkdocs serve   # http://127.0.0.1:8000
+uvx --python 3.13 --with-requirements docs/requirements.txt mkdocs build --strict
+```
+
+O bé amb pip, en un entorn virtual:
+
 ```bash
 pip install -r docs/requirements.txt
-mkdocs serve        # vista prèvia a http://127.0.0.1:8000
+mkdocs serve
 mkdocs build --strict
 ```
