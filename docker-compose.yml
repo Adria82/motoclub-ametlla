@@ -1,0 +1,35 @@
+# Entorn local de desenvolupament: només la base de dades PostgreSQL.
+# Ús (des de l'arrel): copia `.env.example` a `.env` i executa
+# `docker compose up -d`. Les credencials són només per a desenvolupament.
+#
+# Imatge oficial Debian (no Alpine), fixada per versió i digest. El job
+# `backend` del CI (.github/workflows/ci.yml) fa servir exactament la mateixa
+# imatge; un test (backend/tests/test_coherencia_configuracion.py) ho comprova.
+services:
+  postgres:
+    image: postgres:19.0-trixie@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?Defineix POSTGRES_USER al .env de l'arrel (vegeu .env.example)}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defineix POSTGRES_PASSWORD al .env de l'arrel (vegeu .env.example)}
+      POSTGRES_DB: ${POSTGRES_DB:?Defineix POSTGRES_DB al .env de l'arrel (vegeu .env.example)}
+    # Només accessible des de la mateixa màquina.
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      # Des de PostgreSQL 18, la imatge oficial desa les dades a
+      # /var/lib/postgresql/<major>/docker: el volum es munta al directori pare.
+      - motoclub_pg_datos:/var/lib/postgresql
+      # Scripts que només s'executen en crear el volum (creen motoclub_pruebas).
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    # `-h 127.0.0.1` força TCP: durant la inicialització el servidor temporal
+    # només escolta pel socket local i encara no s'ha de donar per llest.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+
+volumes:
+  motoclub_pg_datos:
