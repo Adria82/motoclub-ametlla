@@ -172,14 +172,41 @@ frontend/
 │   ├── areas/
 │   │   └── <area>/                publica, socios, gestion
 │   │       ├── rutas.ts           rutes de l'àrea (pàgines a demanda)
-│   │       └── paginas/
+│   │       ├── paginas/
+│   │       └── componentes/       components propis de l'àrea
 │   └── compartido/
 │       ├── i18n/                  vue-i18n; textos en català a mensajes/ca.ts
 │       ├── tema/                  tema visual
-│       ├── componentes/           components comuns
-│       └── api/                   client de l'API
+│       ├── componentes/           components usats per més d'una àrea
+│       └── api/                   client de l'API (cliente.ts) i un fitxer per recurs
 └── tests/                         mateixa estructura que src/
 ```
+
+### Comunicació entre el frontend i l'API
+
+- **Rutes de l'API.** Totes les rutes de l'API comencen per `/api`. El prefix
+  l'aplica només l'arrel de composició (`main.py`). Els routers dels mòduls
+  declaren les rutes sense prefix.
+- **Routers.** Cada router s'exposa amb una fàbrica
+  (`crear_router_<recurs>(obtener_<cas_d_us>)`) que rep una dependència de
+  FastAPI que retorna el cas d'ús. És l'arrel de composició qui munta
+  aquesta dependència amb els adaptadors reals. Així el router no coneix
+  l'estat de l'aplicació, i els tests li passen un cas d'ús amb dobles.
+- **Crides des del frontend.** Els components no criden mai `fetch`
+  directament: ho fan a través de `compartido/api/`.
+  - El client fa servir `fetch` nativ i rutes relatives a `/api`.
+  - Té un temps d'espera i no llança excepcions: retorna un resultat
+    discriminat (resposta o sense connexió).
+  - Cada recurs valida el cos que rep.
+- **Desenvolupament i producció.**
+  - En desenvolupament, el proxy de Vite redirigeix `/api` cap al backend,
+    i així el frontend i l'API comparteixen origen sense CORS.
+  - Com se serviran tots dos a producció depèn de l'allotjament
+    (decisió pendent, §12).
+- **Endpoint de salut.** `GET /api/salud` (mòdul `auditoria_admin`) és
+  públic. Només retorna l'estat global i el de la base de dades, sense cap
+  detall intern: `200` si tot funciona i `503` si la base de dades no
+  respon.
 
 Cap text visible no s'escriu directament a una plantilla: tot passa per
 i18n, i ho comprova el linter. Les rutes de socis i de gestió encara no
