@@ -16,9 +16,10 @@ Plataforma digital del Moto Club l'Ametlla: web pública amb arxiu històric,
 
 - Fase: **M0 Fonaments**. Hi ha el mètode de treball (CLAUDE.md, agents,
   skills, base de coneixement, documentació i CI de documentació).
-- **Backend:** esquelet buit a `backend/` (issue #1). Té els set mòduls
-  amb les tres capes, la configuració i la fàbrica d'aplicació. Encara no
-  té routers ni taules.
+- **Backend:** esquelet a `backend/` (issue #1). Té els set mòduls amb les
+  tres capes, la configuració i la fàbrica d'aplicació. Encara no té taules.
+  L'únic endpoint és `GET /api/salud` (mòdul `auditoria_admin`, issue #5,
+  PROC-001). És públic i no exposa cap detall intern.
 - **Persistència** (issue #4, ADR-0010):
   - PostgreSQL 19 (imatge Debian fixada per digest) a `docker-compose.yml`,
     amb les bases de dades `motoclub` i `motoclub_pruebas`.
@@ -26,6 +27,8 @@ Plataforma digital del Moto Club l'Ametlla: web pública amb arxiu històric,
     sessions són a `compartido/persistencia.py`.
   - Alembic a `backend/migraciones/`, amb una sola migració inicial buida.
   - `MOTOCLUB_BASE_DATOS_URL` és obligatòria (`SecretStr`).
+  - El motor té un `connect_timeout` de 5 s
+    (`TIEMPO_ESPERA_CONEXION_SEGUNDOS`). També val per a Alembic.
 - **Regles d'arquitectura comprovades** (issue #2, ADR-0009):
   - Contractes d'import-linter a `backend/pyproject.toml`: capes, domini i
     aplicació purs, nucli compartit, `motoclub.main` només com a arrel i
@@ -38,7 +41,10 @@ Plataforma digital del Moto Club l'Ametlla: web pública amb arxiu històric,
     amb vue-tsc. Node 26 a `.nvmrc` i `engine-strict` a `.npmrc`.
   - Tres pàgines buides (`/`, `/socios`, `/gestion`) i una 404, carregades
     a demanda. Les rutes de socis i gestió no estan protegides.
-  - Encara no té tema visual (M1) ni connexió amb el backend (#5).
+  - Encara no té tema visual (M1).
+  - `/gestion` mostra l'estat de salut del backend (#5).
+  - En desenvolupament, el proxy de Vite redirigeix `/api` cap a
+    `MOTOCLUB_API_URL` (per defecte `http://127.0.0.1:8000`).
 - **CI:** jobs `docs`, `backend` i `frontend`. Les accions estan fixades
   per SHA.
   - El job `backend` té un servei `postgres` i fa `uv sync --locked`,
@@ -63,9 +69,9 @@ i dependències cap al domini. Detall a `CLAUDE.md` §5 i
   Conventional Commits en català, sense menció a la IA (ADR-0002).
 - Documentació: MkDocs Material, guia a `docs/contribuir.md` (ADR-0005).
 - Repositori públic `Adria82/motoclub-ametlla`. `main` està protegida i
-  té com a checks obligatoris els jobs del CI (`docs` i `backend`;
-  `frontend` s'hi afegeix en fusionar l'issue #3). Cada job
-  nou s'afegeix a la regla en el mateix issue que el crea (ADR-0006).
+  té com a checks obligatoris els jobs del CI (`docs`, `backend` i
+  `frontend`, amb origen GitHub Actions). Cada job nou s'afegeix a la
+  regla en el mateix issue que el crea (ADR-0006).
 - Frontend: tot text visible passa per i18n
   (`vue/no-bare-strings-in-template` és un error del linter). Prettier fa
   el format i els fitxers de `frontend/` són sempre LF
@@ -147,6 +153,38 @@ i dependències cap al domini. Detall a `CLAUDE.md` §5 i
   4. Test a `frontend/tests/areas/<area>/` amb `montarConConectores`
      (`tests/utilidades/montar.ts`). Una clau de traducció inexistent fa
      fallar el test.
+- **Router d'un mòdul** (el model és `auditoria_admin/infraestructura/http/salud.py`):
+  1. La fàbrica `crear_router_<recurs>(obtener_<cas_d_us>)` és a
+     `infraestructura/http/`. Rep una dependència de FastAPI que retorna el
+     cas d'ús. El router declara les rutes sense `/api` i no llegeix mai
+     `app.state`.
+  2. A `main.py`, una dependència `obtener_<cas_d_us>(request)` llegeix
+     `request.app.state` (p. ex. el motor) i munta l'adaptador i el cas
+     d'ús. Després, `include_router(..., prefix=PREFIJO_API)`.
+  3. Els tests passen a la fàbrica una dependència amb dobles. No es fa
+     servir `dependency_overrides`.
+  4. Els tests de cada mòdul són a `backend/tests/modulos/<modulo>/`, amb
+     els dobles a `falsos.py`.
+- **Respostes públiques sense detalls interns:**
+  - L'error es registra al log amb `logging.getLogger(__name__)`, només
+    amb el tipus d'excepció i la primera línia de l'error del driver.
+  - La resposta només porta els camps del contracte.
+- **Client de l'API del frontend** (convenció a
+  `frontend/src/compartido/api/README.md`):
+  - `cliente.ts` fa servir `fetch` nativ, rutes relatives a `/api` i un
+    temps d'espera. No llança excepcions: retorna
+    `{ tipo: 'respuesta' | 'sinConexion' }`.
+  - Hi ha un fitxer per recurs, que valida el cos rebut.
+  - Els components no criden mai `fetch` directament.
+  - El temps d'espera d'una crida ha de ser més llarg que el pitjor temps
+    de resposta del backend. Per exemple, la salut espera 15 s i el
+    `connect_timeout` és de 5 s.
+- **Estats accessibles al frontend:**
+  - El missatge d'estat va en un `role="status"` amb `aria-live="polite"`.
+  - El color només és decoratiu.
+  - No es fa servir `v-alert`, que posa `role="alert"` i espera icones MDI.
+  - Mentre una acció està en curs, el botó porta `aria-disabled` amb una
+    guarda, i no `disabled`, perquè l'usuari de teclat no perdi el focus.
 - **Fàbriques del frontend:** `crearI18n()`, `crearVuetify(i18n)` i
   `crearEnrutador(historial)` creen instàncies noves, i així cada test té
   la seva amb un historial en memòria. L'arrel de composició és
@@ -198,7 +236,23 @@ decisions pendents: `docs/projecte/arquitectura.md` §12.)
 - **Configuració de Vitest:** importa `./vite.config.ts` amb l'extensió,
   perquè sense extensió Vite avisa (`configLoader: 'native'`).
 - **Veure el DOM del frontend sense navegador gràfic:**
-  `msedge --headless=new --dump-dom <url>`.
+  `msedge --headless=new --dump-dom <url>`. Amb `--virtual-time-budget`, el
+  temps és virtual i no venç cap `AbortSignal.timeout`. No serveix per
+  provar els temps d'espera.
+- **FastAPI 0.165 i els routers inclosos:** es registren de manera diferida
+  (`_IncludedRouter`) i `app.routes` no llista les seves rutes. Als tests
+  cal fer servir `app.openapi()["paths"]` o peticions.
+- **`compartido` → `main`:** com que `main` importa mòduls, una importació
+  d'aquest tipus trenca també `compartido-sin-modulos`, a més de
+  `main-solo-raiz`.
+- **Port tancat a Windows:** connectar a un port tancat de `127.0.0.1` no
+  falla a l'instant. Esgota el `connect_timeout` (5 s). A Linux, la
+  fallada és immediata.
+- **Ports ocupats en local:** `mkdocs serve` i `fastapi dev` fan servir
+  tots dos el port 8000. Cal arrencar l'API en un altre port i fer servir
+  `MOTOCLUB_API_URL` al frontend (`README.md`).
+- **PostgreSQL sense `.env` a l'arrel:**
+  `docker compose --env-file .env.example up -d --wait`.
 
 ## 9. Regles de negoci
 
@@ -216,3 +270,4 @@ estatutàries d'aprovació i renovació.)
 | 2026-11-30 | M0 | Contractes d'arquitectura, tests d'arquitectura i job `backend` al CI (#2, ADR-0009) |
 | 2026-12-02 | M0 | PostgreSQL local, SQLAlchemy 2, Alembic i tests amb PostgreSQL al CI (#4, ADR-0010) |
 | 2026-12-02 | M0 | Esquelet del frontend amb les tres àrees, i18n i job `frontend` al CI (#3, ADR-0011) |
+| 2026-12-02 | M0 | Frontend i backend connectats amb `GET /api/salud`, patró de routers i client de l'API (#5, PROC-001) |
