@@ -1,5 +1,6 @@
-# Comprovacions a cada PR i a main: documentació, backend i frontend. El job
-# de seguretat s'afegeix amb el seu issue de M0.
+# Comprovacions a cada PR i a main: documentació, backend i frontend. Els
+# controls de seguretat del repositori són funcions de GitHub fora d'aquest
+# workflow; vegeu SECURITY.md.
 name: CI
 
 on:
