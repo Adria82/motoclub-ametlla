@@ -1,5 +1,5 @@
-# Comprovacions a cada PR i a main: documentació i backend. Els jobs de
-# frontend i seguretat s'afegeixen amb els issues de M0.
+# Comprovacions a cada PR i a main: documentació, backend i frontend. El job
+# de seguretat s'afegeix amb el seu issue de M0.
 name: CI
 
 on:
@@ -98,3 +98,27 @@ jobs:
           name: informe-tests-backend
           path: ${{ runner.temp }}/junit-backend.xml
           if-no-files-found: ignore
+  
+  # Valida el frontend amb les mateixes ordres que en local (README.md).
+  # La versió de Node és la de frontend/.nvmrc
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Memòria cau de npm amb package-lock.json com a clau
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm test
+      # Inclou la comprovació de tipus (vue-tsc --build)
+      - run: npm run build
