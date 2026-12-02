@@ -43,9 +43,31 @@ jobs:
     defaults:
       run:
         working-directory: backend
-    # Equival a --locked a cada ordre uv: falla si uv.lock no és al dia
+    # PostgreSQL per a les migracions i els tests marcats `postgres`. Mateixa
+    # imatge (versió i digest) que docker-compose.yml; un test ho comprova.
+    # Les credencials són d'un contenidor efímer que només viu durant el job i
+    # no és accessible des de fora: no són secretes.
+    services:
+      postgres:
+        image: postgres:19.0-trixie@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e
+        env:
+          POSTGRES_USER: motoclub
+          POSTGRES_PASSWORD: ci-no-es-secreto
+          POSTGRES_DB: motoclub_pruebas
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U motoclub -d motoclub_pruebas"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     env:
+      # Equival a --locked a cada ordre uv: falla si uv.lock no és al dia
       UV_LOCKED: "1"
+      # Base de dades del servei postgres (el nom ha d'acabar en _pruebas)
+      MOTOCLUB_BASE_DATOS_URL: postgresql+psycopg://motoclub:ci-no-es-secreto@localhost:5432/motoclub_pruebas
+      # Un test `postgres` que fa skip es converteix en fallada (tests/conftest.py)
+      MOTOCLUB_EXIGIR_POSTGRES: "1"
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -64,6 +86,9 @@ jobs:
       - run: uv run ruff format --check
       # Contractes d'arquitectura de [tool.importlinter] (pyproject.toml)
       - run: uv run lint-imports
+      # Migracions contra el servei postgres (tests/test_migraciones.py en
+      # comprova també l'anada i tornada)
+      - run: uv run alembic upgrade head
       - run: uv run pytest --junitxml="$RUNNER_TEMP/junit-backend.xml"
       # També quan fallen els tests, per poder-ne consultar el detall. Si falla
       # un pas anterior a pytest no hi ha informe i no s'afegeix cap error
