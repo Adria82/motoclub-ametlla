@@ -1,0 +1,96 @@
+# Actualitzacions de versió de Dependabot (issue #6, versió mínima).
+#
+# Criteris comuns a tots els ecosistemes:
+# - Revisió mensual: un PR agrupat per ecosistema i mes amb les versions
+#   menors i els pegats. Les majors arriben en PR individuals, perquè cada
+#   canvi incompatible es revisi i es provi per separat (excepte a les
+#   accions de GitHub, vegeu el seu bloc).
+# - `cooldown`: una versió nova no es proposa fins que no fa 7 dies que s'ha
+#   publicat. Mitiga els paquets compromesos acabats de publicar, que
+#   normalment es retiren en pocs dies. No afecta les actualitzacions de
+#   seguretat (Dependabot alerts), que arriben de seguida.
+# - Prefix `chore` (Conventional Commits) amb l'àmbit `deps` o `deps-dev`.
+#   Els títols dels PR els escriu Dependabot en anglès (imposat per l'eina).
+# - Com a molt 5 PR oberts per ecosistema.
+#
+# No s'hi inclouen `docker` ni `docker-compose`: la imatge de PostgreSQL
+# continua actualitzant-se a mà (TD-008).
+version: 2
+
+updates:
+  # Accions de GitHub dels workflows de `.github/workflows/`. Estan fixades
+  # per SHA amb el comentari `# vX.Y.Z`, i Dependabot actualitza totes dues
+  # coses. Aquí s'agrupen també les majors: les accions són poques, el CI
+  # del mateix PR les prova, i cal treure les majors antigues que fan servir
+  # el runtime node20 (TD-004).
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      acciones:
+        patterns:
+          - "*"
+
+  # Backend (`uv`): desactivat de moment. Dependabot executa uv 0.13 i
+  # `backend/pyproject.toml` exigeix `required-version = ">=0.12,<0.13"`, de
+  # manera que les actualitzacions fallarien (TD-026). Les Dependabot alerts
+  # del backend no en depenen.
+
+  # Frontend: `package.json` i `package-lock.json` (ADR-0011).
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      menores-y-parches:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+    ignore:
+      # TD-014: typescript-eslint 8.74 només admet TypeScript `<6.1.0` i
+      # vue-tsc encara no funciona amb TypeScript 7. Es treu quan les eines
+      # ho admetin. També silencia les security updates de TypeScript
+      # >=6.1: les alerts de TypeScript s'han de revisar a mà.
+      - dependency-name: typescript
+        versions:
+          - ">=6.1.0"
+      # Els tipus de Node han de seguir la major de Node fixada a `.nvmrc`
+      # i a `engines` (ADR-0011). La major es puja a mà amb Node.
+      - dependency-name: "@types/node"
+        update-types:
+          - version-update:semver-major
+
+  # Documentació: `docs/requirements.txt` (MkDocs Material, versió exacta;
+  # ADR-0005).
+  - package-ecosystem: pip
+    directory: /docs
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      menores-y-parches:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
