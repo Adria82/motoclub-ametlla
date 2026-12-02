@@ -33,12 +33,21 @@ Plataforma digital del Moto Club l'Ametlla: web pública amb arxiu històric,
   - Tests d'arquitectura a `backend/tests/arquitectura/`: llista blanca de
     la biblioteca estàndard amb `grimp`, sense importacions dinàmiques,
     estructura de mòduls, i proves que els contractes detecten infraccions.
-- **CI:** jobs `docs` i `backend`. El job `backend` té un servei
-  `postgres` i fa `uv sync --locked`, ruff, `lint-imports`,
-  `alembic upgrade head` i pytest amb `MOTOCLUB_EXIGIR_POSTGRES=1`. Les
-  accions estan fixades per SHA i la versió de uv per `required-version`.
-- El frontend es crea en un issue següent de M0
-  (`docs/projecte/pla-de-treball.md`).
+- **Frontend:** esquelet a `frontend/` (issue #3, ADR-0011).
+  - Vite 8, Vue 3.5, Vuetify 4, Vue Router 5, vue-i18n 11 i TypeScript 6
+    amb vue-tsc. Node 26 a `.nvmrc` i `engine-strict` a `.npmrc`.
+  - Tres pàgines buides (`/`, `/socios`, `/gestion`) i una 404, carregades
+    a demanda. Les rutes de socis i gestió no estan protegides.
+  - Encara no té tema visual (M1) ni connexió amb el backend (#5).
+- **CI:** jobs `docs`, `backend` i `frontend`. Les accions estan fixades
+  per SHA.
+  - El job `backend` té un servei `postgres` i fa `uv sync --locked`,
+    ruff, `lint-imports`, `alembic upgrade head` i pytest amb
+    `MOTOCLUB_EXIGIR_POSTGRES=1`. La versió de uv es fixa amb
+    `required-version`.
+  - El job `frontend` llegeix Node de `.nvmrc` i fa `npm ci`, lint,
+    `format:check`, test i build. Fa servir `checkout` v7 i `setup-node`
+    v7, sense el runtime node20.
 
 ## 3. Arquitectura
 
@@ -54,9 +63,14 @@ i dependències cap al domini. Detall a `CLAUDE.md` §5 i
   Conventional Commits en català, sense menció a la IA (ADR-0002).
 - Documentació: MkDocs Material, guia a `docs/contribuir.md` (ADR-0005).
 - Repositori públic `Adria82/motoclub-ametlla`. `main` està protegida i
-  té com a checks obligatoris els jobs del CI (`docs`; `backend` s'hi
-  afegeix en fusionar l'issue #2). Cada job
+  té com a checks obligatoris els jobs del CI (`docs` i `backend`;
+  `frontend` s'hi afegeix en fusionar l'issue #3). Cada job
   nou s'afegeix a la regla en el mateix issue que el crea (ADR-0006).
+- Frontend: tot text visible passa per i18n
+  (`vue/no-bare-strings-in-template` és un error del linter). Prettier fa
+  el format i els fitxers de `frontend/` són sempre LF
+  (`frontend/.gitattributes`). Cap recurs no es carrega des d'un CDN
+  (ADR-0011).
 - Esborranys d'issues per slug (`drafts/issues/<slug>.md`, referències
   `#<slug>`); l'usuari els crea amb el script de `/planificar-issues`,
   que hi posa els números reals (ADR-0007).
@@ -75,6 +89,7 @@ i dependències cap al domini. Detall a `CLAUDE.md` §5 i
 | ADR-0008 | Eines del backend Python | Acceptat | — |
 | ADR-0009 | Dependències permeses per capa | Acceptat | Concreta ADR-0001 |
 | ADR-0010 | Persistència, migracions i entorn local de base de dades | Acceptat | — |
+| ADR-0011 | Eines del frontend | Acceptat | Concreta la pila de l'arquitectura §3 (Vuetify 4) |
 
 ## 6. Patrons reutilitzables
 
@@ -121,6 +136,22 @@ i dependències cap al domini. Detall a `CLAUDE.md` §5 i
   JUnit del CI. Als tests i a `migraciones/env.py`, la URL es manté com a
   `sqlalchemy.engine.URL` (emmascara la contrasenya) o com a `SecretStr`.
   Només es converteix a text dins de la mateixa crida que la necessita.
+- **Pàgina nova del frontend:**
+  1. Component a `frontend/src/areas/<area>/paginas/`.
+  2. Ruta al `rutas.ts` de l'àrea, carregada a demanda
+     (`() => import(...)`) i amb `meta.claveTitulo`, que dona el títol de
+     la pestanya.
+  3. Textos a `src/compartido/i18n/mensajes/ca.ts`. El tipus
+     `EsquemaMensajes` obliga els altres idiomes a tenir les mateixes
+     claus.
+  4. Test a `frontend/tests/areas/<area>/` amb `montarConConectores`
+     (`tests/utilidades/montar.ts`). Una clau de traducció inexistent fa
+     fallar el test.
+- **Fàbriques del frontend:** `crearI18n()`, `crearVuetify(i18n)` i
+  `crearEnrutador(historial)` creen instàncies noves, i així cada test té
+  la seva amb un historial en memòria. L'arrel de composició és
+  `src/main.ts`, juntament amb `src/router/` i `src/plugins/`. Les
+  traduccions de Vuetify són als missatges de vue-i18n, sota `$vuetify`.
 
 ## 7. Integracions externes
 
@@ -156,6 +187,18 @@ decisions pendents: `docs/projecte/arquitectura.md` §12.)
   inclou com a externs la biblioteca estàndard i també els paquets no
   instal·lats. Els contractes `forbidden` sobre paquets no instal·lats
   funcionen igualment.
+- **TypeScript 7 i el frontend:** `vue-tsc` falla amb TS 7
+  (`ERR_PACKAGE_PATH_NOT_EXPORTED`, perquè TS 7 no exposa l'API de JS) i
+  `typescript-eslint` no l'admet. Per això fem servir TS 6 (TD-014).
+- **Finals de línia i Prettier a Windows:** amb `core.autocrlf=true`, els
+  fitxers surten en CRLF i `format:check` falla. Ho resol
+  `frontend/.gitattributes` (`eol=lf`).
+- **Vitest i Vuetify:** cal `server.deps.inline: ['vuetify']` a la
+  configuració de Vitest.
+- **Configuració de Vitest:** importa `./vite.config.ts` amb l'extensió,
+  perquè sense extensió Vite avisa (`configLoader: 'native'`).
+- **Veure el DOM del frontend sense navegador gràfic:**
+  `msedge --headless=new --dump-dom <url>`.
 
 ## 9. Regles de negoci
 
@@ -172,3 +215,4 @@ estatutàries d'aprovació i renovació.)
 | 2026-11-28 | M0 | Esquelet del backend amb uv, ruff, pytest i pydantic-settings (#1, ADR-0008) |
 | 2026-11-30 | M0 | Contractes d'arquitectura, tests d'arquitectura i job `backend` al CI (#2, ADR-0009) |
 | 2026-12-02 | M0 | PostgreSQL local, SQLAlchemy 2, Alembic i tests amb PostgreSQL al CI (#4, ADR-0010) |
+| 2026-12-02 | M0 | Esquelet del frontend amb les tres àrees, i18n i job `frontend` al CI (#3, ADR-0011) |
