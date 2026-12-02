@@ -40,6 +40,9 @@ Issues previstos (esborranys a `drafts/issues/`):
 | Connectar frontend i backend amb un endpoint de salut | frontend, PostgreSQL |
 | Afegir controls de seguretat al CI | import-linter, frontend |
 
+Els controls de seguretat de M0 són funcions de GitHub; els controls
+bloquejants al CI s'ajornen (vegeu `SECURITY.md`).
+
 Els números d'issue els assigna GitHub en crear-los (ADR-0007).
 
 ## M1 Prototip visual
