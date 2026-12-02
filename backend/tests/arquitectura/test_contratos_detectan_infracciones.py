@@ -254,7 +254,9 @@ INFRACCIONES = [
     ),
     pytest.param(
         (Inyeccion("motoclub.compartido", "import motoclub.main"),),
-        {"main-solo-raiz"},
+        # `motoclub.main` importa els mòduls: a través seu, `compartido` també
+        # arriba indirectament a `motoclub.modulos`.
+        {"main-solo-raiz", "compartido-sin-modulos"},
         id="compartido-a-main",
     ),
     pytest.param(

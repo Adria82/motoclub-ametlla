@@ -5,9 +5,11 @@ from importlib.metadata import version
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine
+from sqlalchemy.engine import URL, make_url
 
 from motoclub.compartido.configuracion import Configuracion, Entorno
-from motoclub.main import TITULO_API, VERSION_API, crear_aplicacion
+from motoclub.main import PREFIJO_API, TITULO_API, VERSION_API, crear_aplicacion
+from tests.postgres import URL_BASE_DATOS_FICTICIA, configuracion_pruebas
 
 
 def test_la_aplicacion_arranca_y_publica_openapi() -> None:
@@ -62,3 +64,41 @@ def test_el_ciclo_de_vida_crea_y_libera_el_motor_sin_conectar() -> None:
         assert isinstance(motor, Engine)
         assert motor.pool.checkedout() == 0
         assert cliente.get("/openapi.json").status_code == 200
+
+
+def test_la_ruta_de_salud_es_api_salud() -> None:
+    # FastAPI registra els routers inclosos de manera diferida: les rutes es
+    # comproven amb l'esquema OpenAPI i amb peticions que no consulten la BD.
+    aplicacion = crear_aplicacion(Configuracion())
+    cliente = TestClient(aplicacion)
+
+    assert PREFIJO_API == "/api"
+    assert set(aplicacion.openapi()["paths"]["/api/salud"]) == {"get"}
+    assert cliente.post("/api/salud").status_code == 405
+    assert cliente.get("/salud").status_code == 404
+
+
+def test_salud_sin_base_de_datos_responde_503_sin_detalles_internos() -> None:
+    # La URL de conftest apunta a 127.0.0.1:9, on no hi ha cap servidor.
+    url = make_url(URL_BASE_DATOS_FICTICIA)
+
+    with TestClient(crear_aplicacion(Configuracion())) as cliente:
+        respuesta = cliente.get("/api/salud")
+
+    assert respuesta.status_code == 503
+    assert respuesta.json() == {"estado": "degradado", "base_datos": "error"}
+    for detalle in (url.password, url.username, url.database, str(url.port)):
+        assert detalle is not None
+        assert detalle not in respuesta.text
+    assert "Error" not in respuesta.text
+
+
+@pytest.mark.postgres
+def test_salud_con_postgresql_responde_200(url_base_datos_pruebas: URL) -> None:
+    aplicacion = crear_aplicacion(configuracion_pruebas(url_base_datos_pruebas))
+
+    with TestClient(aplicacion) as cliente:
+        respuesta = cliente.get("/api/salud")
+
+    assert respuesta.status_code == 200
+    assert respuesta.json() == {"estado": "correcto", "base_datos": "correcto"}
