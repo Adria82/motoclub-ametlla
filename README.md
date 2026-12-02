@@ -7,8 +7,8 @@ socis i gestió interna.
 ## Estat
 
 **M0 Fonaments.** El repositori conté el mètode de treball, la
-documentació, l'esquelet buit del backend i PostgreSQL local amb
-migracions. El frontend es crea en un issue de M0
+documentació, l'esquelet buit del backend, PostgreSQL local amb
+migracions i l'esquelet del frontend amb les tres àrees
 ([pla de treball](docs/projecte/pla-de-treball.md)).
 
 ## Documentació
@@ -32,7 +32,7 @@ base-coneixement/   memòria permanent de l'arquitecte
 docs/               documentació (MkDocs Material)
 docker/             scripts d'inicialització de PostgreSQL
 backend/            (M0) FastAPI
-frontend/           (M0) Vue 3 + Vuetify
+frontend/           (M0) Vue 3 + Vuetify 4
 ```
 
 ## Ordres
@@ -119,7 +119,24 @@ Si exportes `MOTOCLUB_BASE_DATOS_URL` a la sessió apuntant a la base de dades
 de desenvolupament, els tests `postgres` fallen en lloc de saltar-se. És
 intencionat: així mai no esborren les dades de desenvolupament.
 
-Les ordres del frontend s'hi afegiran amb el seu issue de M0.
+### Frontend
+
+Cal tenir Node 26 (la versió de `frontend/.nvmrc`). Amb una altra versió
+major, `npm ci` falla perquè `engine-strict` és actiu. Totes les ordres
+s'executen des de `frontend/`:
+
+```bash
+npm ci                 # instal·la les dependències del package-lock.json
+npm run dev            # servidor de desenvolupament a http://localhost:5173
+npm run lint           # ESLint (inclou la regla de textos sense traduir)
+npm run format:check   # format amb Prettier (npm run format el corregeix)
+npm test               # tests amb Vitest
+npm run build          # comprovació de tipus (vue-tsc) i build a dist/
+```
+
+Les pàgines són `/` (pública), `/socios` i `/gestion`. Cap text visible no
+s'escriu directament als components: els textos en català són a
+`src/compartido/i18n/mensajes/ca.ts`.
 
 ## Treballar amb Claude Code
 
