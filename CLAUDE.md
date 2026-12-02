@@ -364,4 +364,8 @@ npm test                     # Vitest
 npm run build                # vue-tsc i vite build
 ```
 
-Documentació: `mkdocs build --strict`.
+Documentació (des de l'arrel, sense instal·lar res):
+
+```bash
+uvx --python 3.13 --with-requirements docs/requirements.txt mkdocs build --strict
+```
