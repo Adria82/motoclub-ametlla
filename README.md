@@ -72,8 +72,27 @@ docker compose down -v       # atura i ESBORRA les dades locals
 Es creen dues bases de dades: `motoclub`, per desenvolupar, i
 `motoclub_pruebas`, per als tests.
 
+El projecte de Compose es diu `motoclub`: el contenidor surt com a
+`motoclub-postgres-1` i les dades es desen al volum `motoclub_pg_datos`.
+
 Si el port 5432 ja l'ocupa un altre PostgreSQL local, cal aturar-lo abans
 d'aixecar el del projecte.
+
+> [!NOTE]
+> **Si tens el volum antic `app_motoclub_pg_datos`.** Abans, el projecte
+> agafava el nom de la carpeta del clon en minúscules (`app` si la carpeta
+> es diu `App`). Si el teu clon té un altre nom, consulta el prefix amb
+> `docker volume ls` i canvia `app` per aquest prefix a les ordres de
+> sota. Amb el nom nou, Compose crea un volum nou i buit, i el contenidor
+> antic continua ocupant el port 5432. Per passar-hi (es perden les dades
+> locals, que són només de desenvolupament):
+>
+> ```bash
+> docker compose -p app down             # arrel; sense -v: esborraria el volum nou
+> docker compose up -d --wait            # crea motoclub_pg_datos (buit)
+> cd backend && uv run alembic upgrade head
+> docker volume rm app_motoclub_pg_datos # esborra el volum antic
+> ```
 
 > [!WARNING]
 > **Canviar la contrasenya local exigeix recrear el volum.**
