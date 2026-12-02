@@ -40,10 +40,20 @@ frontend/           (M0) Vue 3 + Vuetify 4
 
 ### Documentació
 
+Amb [uv](https://docs.astral.sh/uv/), sense instal·lar res (des de
+l'arrel):
+
+```bash
+uvx --python 3.13 --with-requirements docs/requirements.txt mkdocs serve          # vista prèvia a http://127.0.0.1:8000
+uvx --python 3.13 --with-requirements docs/requirements.txt mkdocs build --strict # el mateix que comprova el CI
+```
+
+O bé amb pip, en un entorn virtual:
+
 ```bash
 pip install -r docs/requirements.txt
-mkdocs serve          # vista prèvia a http://127.0.0.1:8000
-mkdocs build --strict # el mateix que comprova el CI
+mkdocs serve
+mkdocs build --strict
 ```
 
 ### Base de dades local
