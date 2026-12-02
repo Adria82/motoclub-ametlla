@@ -22,7 +22,12 @@ Plataforma digital del Moto Club l'Ametlla: web pública amb arxiu històric,
   PROC-001). És públic i no exposa cap detall intern.
 - **Persistència** (issue #4, ADR-0010):
   - PostgreSQL 19 (imatge Debian fixada per digest) a `docker-compose.yml`,
-    amb les bases de dades `motoclub` i `motoclub_pruebas`.
+    amb les bases de dades `motoclub` i `motoclub_pruebas`. El projecte de
+    Compose es diu `motoclub` (`name:`) i el volum, `motoclub_pg_datos`
+    (nom explícit). No es fa servir `container_name:`: el nom del
+    contenidor el deriva Compose (`motoclub-postgres-1`). Com que el nom
+    del projecte, el volum i el port són fixos, no hi pot haver dues còpies
+    del repositori aixecades alhora (TD-024).
   - SQLAlchemy 2 síncron amb psycopg 3. `Base`, el motor i la fàbrica de
     sessions són a `compartido/persistencia.py`.
   - Alembic a `backend/migraciones/`, amb una sola migració inicial buida.
@@ -209,7 +214,12 @@ decisions pendents: `docs/projecte/arquitectura.md` §12.)
   `COLUMNS` gran i `NO_COLOR=1`.
 - **`POSTGRES_PASSWORD` només s'aplica en crear el volum:** si es canvia
   després, l'autenticació falla. Cal `docker compose down -v` (esborra les
-  dades locals).
+  dades locals). Amb el nom explícit, el volum el continua gestionant
+  Compose i `down -v` l'esborra igualment.
+- **Nom del projecte de Compose:** sense `name:` a `docker-compose.yml`,
+  Compose fa servir el nom de la carpeta (`App` → `app`) com a prefix de
+  contenidors i volums. Un volum declarat sense `name:` rep aquest prefix
+  (p. ex. `app_motoclub_pg_datos`).
 - **PostgreSQL 18 o posterior a Docker:** el volum es munta a
   `/var/lib/postgresql`, no a `/var/lib/postgresql/data`.
 - **Healthcheck de PostgreSQL:** `pg_isready -h 127.0.0.1` (per TCP).
