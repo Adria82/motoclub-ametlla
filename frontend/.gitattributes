@@ -1,0 +1,3 @@
+# Normalitza els finals de línia a LF dins del repositori i a la còpia de
+# treball, perquè Prettier (que per defecte exigeix LF) no falli a Windows amb CRLF.
+* text=auto eol=lf
