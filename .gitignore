@@ -4,7 +4,7 @@ drafts/
 # Configuració local de Claude Code (credencials i permisos personals)
 .claude/settings.local.json
 
-# Documentació generada
+# Fitxers generats (documentació i frontend)
 dist/
 site/
 
@@ -23,7 +23,7 @@ __pycache__/
 .coverage
 htmlcov/
 
-# Node
+# Dependències de Node
 node_modules/
 
 # Editors i sistema
