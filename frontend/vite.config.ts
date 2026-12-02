@@ -5,6 +5,12 @@ import vue from '@vitejs/plugin-vue'
 import { defineConfig } from 'vite'
 import vuetify from 'vite-plugin-vuetify'
 
+// Adreça del backend on el servidor de desenvolupament redirigeix `/api`. Es
+// pot canviar amb la variable d'entorn `MOTOCLUB_API_URL`. No porta el prefix
+// `VITE_` expressament: només la fa servir el servidor de desenvolupament i
+// no ha d'arribar mai al codi que s'envia al navegador.
+const URL_API_DESARROLLO = process.env.MOTOCLUB_API_URL || 'http://127.0.0.1:8000'
+
 export default defineConfig({
   plugins: [
     vue(),
@@ -14,6 +20,16 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
+    },
+  },
+  server: {
+    proxy: {
+      // El backend ja serveix l'API a `/api`, per això no es reescriu el
+      // camí. Així el frontend fa les crides al mateix origen (sense CORS).
+      '/api': {
+        target: URL_API_DESARROLLO,
+        changeOrigin: true,
+      },
     },
   },
   define: {
