@@ -49,7 +49,7 @@ flowchart TD
 
 | Capa | Tecnologia o enfocament |
 |---|---|
-| Frontend | Vue 3, TypeScript i Vuetify 3 |
+| Frontend | Vue 3, TypeScript i Vuetify 4 ([ADR-0011](../adr/0011-eines-frontend.md)) |
 | Experiència mòbil | Disseny adaptable, preparat per a PWA |
 | Backend | Python i FastAPI, API REST modular |
 | Persistència | PostgreSQL, SQLAlchemy 2 i Alembic ([ADR-0010](../adr/0010-persistencia-i-entorn-local.md)) |
@@ -160,8 +160,31 @@ backend/
 ```
 
 El frontend s'organitza per àrees (`areas/publica`, `areas/socios`,
-`areas/gestion`) i un `compartido/` amb el tema visual, els components comuns
-i el client de l'API.
+`areas/gestion`) i un `compartido/` amb el tema visual, els components comuns,
+les traduccions i el client de l'API:
+
+```text
+frontend/
+├── src/
+│   ├── main.ts                    arrel de composició
+│   ├── router/                    enrutador i títol de la pestanya
+│   ├── plugins/                   configuració de Vuetify
+│   ├── areas/
+│   │   └── <area>/                publica, socios, gestion
+│   │       ├── rutas.ts           rutes de l'àrea (pàgines a demanda)
+│   │       └── paginas/
+│   └── compartido/
+│       ├── i18n/                  vue-i18n; textos en català a mensajes/ca.ts
+│       ├── tema/                  tema visual
+│       ├── componentes/           components comuns
+│       └── api/                   client de l'API
+└── tests/                         mateixa estructura que src/
+```
+
+Cap text visible no s'escriu directament a una plantilla: tot passa per
+i18n, i ho comprova el linter. Les rutes de socis i de gestió encara no
+estan protegides. Quan ho estiguin, la protecció al frontend només serà
+per a la navegació: l'autorització la fa sempre el backend.
 
 ## 6. Arxiu històric i gestió de continguts
 
