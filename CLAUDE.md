@@ -266,7 +266,9 @@ de l'usuari i punters. El coneixement del projecte va sempre aquí.
   números reals a les referències `#<slug>` (ADR-0007). L'agent no executa
   mai aquest script.
 - `/implementar-issue <n> <branca>` porta un issue fins a commits i el text
-  del PR.
+  del PR. És el camí per defecte per implementar qualsevol issue. Només la
+  pot llançar l'usuari: quan demani implementar un issue, l'agent li
+  recorda que creï la branca i la llanci, en lloc de seguir el flux a mà.
 - **Branques:** amb issue, `<n>-<slug>` (la que crea GitHub des de l'issue o
   `gh issue develop <n>`). Sense issue, `<tipus>/<slug>`.
 - **Commits atòmics**: un canvi lògic per commit, una frase en català amb

@@ -23,18 +23,42 @@ Parla amb l'usuari en castellà. Segueix el model de treball de `CLAUDE.md`
   digues-ho a l'usuari: la crea ell des de l'issue o amb
   `gh issue develop <n> --checkout`.
 
-## 3. Punt d'aturada: l'issue contra el codi actual
+## 3. Punt d'aturada obligatori: briefing abans d'implementar
 
-Contrasta l'issue amb el codi, la base de coneixement i els ADR. Si alguna
-cosa està desfasada, és ambigua o contradiu una decisió, **atura't**:
-proposa a l'usuari un comentari per a l'issue, llest per enganxar, i espera
-la seva resposta.
+Contrasta l'issue amb el codi, la base de coneixement i els ADR, i
+presenta sempre a l'usuari (en castellà) un briefing abans de delegar res:
+
+1. **Context:** la situació actual del sistema que toca l'issue (què hi ha
+   ara al codi, mòduls i capes afectats, ADR i deute tècnic relacionats).
+2. **Objectiu:** què pretén arreglar o aconseguir l'issue i per què, en
+   llenguatge planer.
+3. **Abast proposat:** què es farà i què queda fora.
+4. **Decisions prèvies:** les decisions que cal prendre abans d'implementar,
+   cadascuna amb les opcions, els pros i contres i la recomanació de
+   l'arquitecte. Si no n'hi ha cap, digues-ho explícitament.
+5. **Riscos:** seguretat, dades personals, migracions i impacte en altres
+   mòduls.
+
+Si alguna cosa de l'issue està desfasada, és ambigua o contradiu una
+decisió, proposa també un comentari per a l'issue, llest per enganxar.
+
+**Atura't i espera l'OK explícit de l'usuari** (i les seves respostes a
+les decisions) abans de passar al pas 4.
 
 ## 4. Implementa (fases 1–5)
 
 Delega a `backend-ingeniero` i/o `frontend-ingeniero` amb el context
 complet (context, objectiu, restriccions, criteris d'acceptació de
-l'issue). Els tests van amb el codi que proven.
+l'issue i les decisions preses al briefing del pas 3). Els tests van amb
+el codi que proven.
+
+**Porta oberta als imprevistos:** si un subagent detecta alguna cosa que el
+briefing no va contemplar (una decisió nova necessària, una contradicció
+amb el que s'havia decidit, un risc o un abast més gran del previst),
+s'atura i ho reporta. L'arquitecte ho presenta a l'usuari en castellà, amb
+les opcions i la seva recomanació, i no es reprèn la implementació fins que
+l'usuari decideix. Les observacions que no bloquegen van a l'informe del
+subagent i es presenten a l'usuari abans de la revisió.
 
 ## 5. Revisa (fase 6)
 
