@@ -3,14 +3,21 @@
 Aquí es munta la injecció de dependències i es registren els routers de la
 capa `infraestructura/http` de cada mòdul. De moment no n'hi ha cap.
 
+El motor de base de dades es crea en arrencar l'aplicació (`lifespan`), es
+desa a `app.state.motor` i s'allibera en aturar-la. Crear-lo no connecta a
+PostgreSQL: l'API arrenca encara que la base de dades estigui aturada.
+
 Arrencada en desenvolupament (des de `backend/`): `uv run fastapi dev`.
 """
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from importlib.metadata import version
 
 from fastapi import FastAPI
 
 from motoclub.compartido.configuracion import Configuracion, obtener_configuracion
+from motoclub.compartido.persistencia import crear_motor
 
 TITULO_API = "API del Moto Club l'Ametlla"
 VERSION_API = version("motoclub")
@@ -28,8 +35,19 @@ def crear_aplicacion(configuracion: Configuracion | None = None) -> FastAPI:
     """
     configuracion = configuracion or obtener_configuracion()
 
+    @asynccontextmanager
+    async def ciclo_de_vida(instancia: FastAPI) -> AsyncIterator[None]:
+        """Crea el motor de base de dades en arrencar i l'allibera en aturar."""
+        motor = crear_motor(configuracion)
+        instancia.state.motor = motor
+        try:
+            yield
+        finally:
+            motor.dispose()
+
     documentacion = configuracion.publica_documentacion_api
     aplicacion = FastAPI(
+        lifespan=ciclo_de_vida,
         title=TITULO_API,
         version=VERSION_API,
         description=DESCRIPCION_API,
