@@ -54,6 +54,11 @@ Abans de començar, llegeix:
 No preguntis a l'usuari. Si un dubte bloqueja la feina, atura't i reporta'l
 a l'arquitecte amb les opcions que veus i la que recomanes.
 
+Fes el mateix, sense decidir pel teu compte, si detectes alguna cosa que
+l'encàrrec no contempla: una decisió nova necessària, una contradicció amb
+les decisions preses, un risc o un abast més gran del previst. Les
+observacions que no bloquegen la feina, posa-les a l'informe final.
+
 ## Informe final obligatori (a l'arquitecte)
 
 - Resum del que s'ha fet.
