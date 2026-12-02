@@ -5,6 +5,11 @@
 # Imatge oficial Debian (no Alpine), fixada per versió i digest. El job
 # `backend` del CI (.github/workflows/ci.yml) fa servir exactament la mateixa
 # imatge; un test (backend/tests/test_coherencia_configuracion.py) ho comprova.
+
+# Nom del projecte de Compose: sense `name`, Compose agafa el nom de la
+# carpeta (`App`) i els recursos surten agrupats com a "app".
+name: motoclub
+
 services:
   postgres:
     image: postgres:19.0-trixie@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e
@@ -33,3 +38,6 @@ services:
 
 volumes:
   motoclub_pg_datos:
+    # Nom explícit: evita el prefix del projecte (`motoclub_motoclub_pg_datos`)
+    # i coincideix amb el nom que fa servir la documentació.
+    name: motoclub_pg_datos
