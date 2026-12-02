@@ -59,6 +59,19 @@ Plataforma digital del Moto Club l'Ametlla: web pública amb arxiu històric,
   - El job `frontend` llegeix Node de `.nvmrc` i fa `npm ci`, lint,
     `format:check`, test i build. Fa servir `checkout` v7 i `setup-node`
     v7, sense el runtime node20.
+- **Seguretat del repositori** (issue #6, versió mínima): només funcions
+  de GitHub; cap no és un check obligatori del CI (la *push protection*
+  bloqueja el push, no el PR):
+  - *secret scanning* amb *push protection*;
+  - CodeQL amb el *default setup* (sense workflow propi);
+  - Dependabot alerts i *security updates*;
+  - *private vulnerability reporting*.
+
+  `.github/dependabot.yml` proposa cada mes PR per a `github-actions`,
+  `npm` (frontend) i `pip` (docs). Agrupa les menors i els pegats (a
+  `github-actions`, també les majors), i espera 7 dies abans de proposar
+  una versió nova. El backend (`uv`) està desactivat (TD-026). Els controls bloquejants al CI estan ajornats
+  (TD-025). Detall a `SECURITY.md`.
 
 ## 3. Arquitectura
 
@@ -71,7 +84,8 @@ i dependències cap al domini. Detall a `CLAUDE.md` §5 i
 - Idiomes: codi en castellà, documentació en català, converses amb l'usuari
   en castellà (ADR-0004).
 - Git: issues i milestones a GitHub, branques `<n>-<slug>`, commits atòmics
-  Conventional Commits en català, sense menció a la IA (ADR-0002).
+  Conventional Commits en català (excepte els de Dependabot, en anglès,
+  imposat per l'eina), sense menció a la IA (ADR-0002).
 - Documentació: MkDocs Material, guia a `docs/contribuir.md` (ADR-0005).
 - Repositori públic `Adria82/motoclub-ametlla`. `main` està protegida i
   té com a checks obligatoris els jobs del CI (`docs`, `backend` i
@@ -258,6 +272,11 @@ decisions pendents: `docs/projecte/arquitectura.md` §12.)
 - **Port tancat a Windows:** connectar a un port tancat de `127.0.0.1` no
   falla a l'instant. Esgota el `connect_timeout` (5 s). A Linux, la
   fallada és immediata.
+- **Dependabot i `uv`:** Dependabot executa la seva pròpia versió d'uv i
+  respecta `[tool.uv] required-version`. Si la fita del projecte l'exclou,
+  les actualitzacions fallen. A més, Dependabot no fa servir les fites `<`
+  del `pyproject.toml` com a límit: quan proposa una versió que no hi cap,
+  les reescriu al mateix PR.
 - **Ports ocupats en local:** `mkdocs serve` i `fastapi dev` fan servir
   tots dos el port 8000. Cal arrencar l'API en un altre port i fer servir
   `MOTOCLUB_API_URL` al frontend (`README.md`).
@@ -281,3 +300,4 @@ estatutàries d'aprovació i renovació.)
 | 2026-12-02 | M0 | PostgreSQL local, SQLAlchemy 2, Alembic i tests amb PostgreSQL al CI (#4, ADR-0010) |
 | 2026-12-02 | M0 | Esquelet del frontend amb les tres àrees, i18n i job `frontend` al CI (#3, ADR-0011) |
 | 2026-12-02 | M0 | Frontend i backend connectats amb `GET /api/salud`, patró de routers i client de l'API (#5, PROC-001) |
+| 2026-12-02 | M0 | Controls de seguretat de GitHub i Dependabot, sense controls bloquejants al CI (#6, TD-025) |
