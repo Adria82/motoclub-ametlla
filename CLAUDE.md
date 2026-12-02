@@ -155,7 +155,7 @@ backend.
 
 ### 5.3 Pila tecnològica
 
-Vue 3 + TypeScript + Vuetify 3 · Python + FastAPI · PostgreSQL ·
+Vue 3 + TypeScript + Vuetify 4 (ADR-0011) · Python + FastAPI · PostgreSQL ·
 emmagatzematge d'objectes per a multimèdia · OIDC preferentment ·
 GitHub + GitHub Actions · MkDocs Material per a la documentació.
 
@@ -327,7 +327,7 @@ App/
 ├── docs/                     documentació (MkDocs)
 ├── drafts/                   esborranys d'issues (fora de git)
 ├── backend/                  (M0) FastAPI, paquet motoclub
-└── frontend/                 (M0) Vue 3 + Vuetify
+└── frontend/                 (M0) Vue 3 + Vuetify 4
 ```
 
 ### Ordres
@@ -353,5 +353,15 @@ uv run lint-imports          # contractes d'arquitectura (import-linter)
 uv run fastapi dev           # API a http://127.0.0.1:8000
 ```
 
-Documentació: `mkdocs build --strict`. Les ordres del frontend s'afegiran
-aquí i al `README.md` amb el seu issue de M0.
+Frontend (des de `frontend/`, amb Node 26 de `.nvmrc`; ADR-0011):
+
+```bash
+npm ci                       # dependències (falla amb una altra major de Node)
+npm run dev                  # http://localhost:5173
+npm run lint                 # ESLint (inclou vue/no-bare-strings-in-template)
+npm run format:check         # Prettier
+npm test                     # Vitest
+npm run build                # vue-tsc i vite build
+```
+
+Documentació: `mkdocs build --strict`.

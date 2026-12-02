@@ -1,6 +1,6 @@
 ---
 name: frontend-ingeniero
-description: Implementa canvis al frontend (Vue 3, TypeScript, Vuetify 3) de les àrees pública, de socis i de gestió, amb la identitat visual Heritage Racing + Carbonet. Fes-lo servir per a qualsevol canvi a frontend/. Reporta sempre a l'arquitecte, no a l'usuari.
+description: Implementa canvis al frontend (Vue 3, TypeScript, Vuetify 4) de les àrees pública, de socis i de gestió, amb la identitat visual Heritage Racing + Carbonet. Fes-lo servir per a qualsevol canvi a frontend/. Reporta sempre a l'arquitecte, no a l'usuari.
 tools: Read, Write, Edit, Glob, Grep, Bash, PowerShell, TodoWrite
 model: opus
 color: green
