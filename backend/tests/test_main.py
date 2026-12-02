@@ -4,6 +4,7 @@ from importlib.metadata import version
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import Engine
 
 from motoclub.compartido.configuracion import Configuracion, Entorno
 from motoclub.main import TITULO_API, VERSION_API, crear_aplicacion
@@ -50,3 +51,14 @@ def test_la_instancia_app_se_importa() -> None:
     from motoclub.main import app
 
     assert app.title == TITULO_API
+
+
+def test_el_ciclo_de_vida_crea_y_libera_el_motor_sin_conectar() -> None:
+    # La URL de conftest no té servidor: l'API ha d'arrencar igualment.
+    aplicacion = crear_aplicacion(Configuracion())
+
+    with TestClient(aplicacion) as cliente:
+        motor = aplicacion.state.motor
+        assert isinstance(motor, Engine)
+        assert motor.pool.checkedout() == 0
+        assert cliente.get("/openapi.json").status_code == 200

@@ -230,6 +230,18 @@ INFRACCIONES = [
         {"aplicacion-pura"},
         id="aplicacion-a-compartido-configuracion",
     ),
+    # Un sol cas (i un sol subprocés, TD-005) per a les dues capes.
+    pytest.param(
+        (
+            Inyeccion(f"{A}.dominio", "import motoclub.compartido.persistencia"),
+            Inyeccion(
+                f"{B}.aplicacion",
+                "from motoclub.compartido.persistencia import Base",
+            ),
+        ),
+        {"dominio-puro", "aplicacion-pura"},
+        id="dominio-y-aplicacion-a-compartido-persistencia",
+    ),
     pytest.param(
         (Inyeccion(f"{A}.dominio", "import motoclub.main"),),
         {"dominio-puro", "main-solo-raiz"},

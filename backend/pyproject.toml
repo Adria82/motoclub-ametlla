@@ -4,8 +4,11 @@ version = "0.1.0"
 description = "API de la plataforma digital del Moto Club l'Ametlla (monòlit modular)."
 requires-python = ">=3.13"
 dependencies = [
+    "alembic>=1.20.1,<1.21",
     "fastapi>=0.165.0,<0.166",
+    "psycopg[binary]>=3.3.9,<3.4",
     "pydantic-settings>=2.16.3,<3",
+    "sqlalchemy>=2.1.9,<2.2",
     "uvicorn[standard]>=0.55.0,<0.56",
 ]
 
@@ -20,6 +23,7 @@ dev = [
     "httpx2>=2.16.2,<3",
     "import-linter>=2.17,<3",
     "pytest>=9.2.0,<10",
+    "pyyaml>=6.0.4,<7",
     "ruff>=0.17.6,<0.18",
 ]
 
@@ -55,6 +59,34 @@ select = [
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = ["-ra", "--strict-markers"]
+markers = [
+    # Vegeu tests/conftest.py: sense BD de proves fa skip; amb
+    # MOTOCLUB_EXIGIR_POSTGRES=1 (CI) el skip es converteix en fallada.
+    "postgres: necessita una base de dades PostgreSQL de proves",
+]
+
+# Migracions d'esquema (Alembic, sense alembic.ini). S'executen des de
+# `backend/`: `uv run alembic upgrade head`. La URL de la base de dades no és
+# aquí: `migraciones/env.py` la llegeix de `Configuracion`
+# (`MOTOCLUB_BASE_DATOS_URL`).
+[tool.alembic]
+script_location = "%(here)s/migraciones"
+version_locations = ["%(here)s/migraciones/versiones"]
+# Data i hora al nom del fitxer perquè les migracions s'ordenin en llistar-les.
+file_template = "%%(year)d_%%(month).2d_%%(day).2d_%%(hour).2d%%(minute).2d-%%(rev)s_%%(slug)s"
+output_encoding = "utf-8"
+# Formata les migracions generades amb ruff, igual que la resta del codi.
+[[tool.alembic.post_write_hooks]]
+name = "ruff_check"
+type = "module"
+module = "ruff"
+options = "check --fix REVISION_SCRIPT_FILENAME"
+
+[[tool.alembic.post_write_hooks]]
+name = "ruff_format"
+type = "module"
+module = "ruff"
+options = "format REVISION_SCRIPT_FILENAME"
 
 # Contractes d'arquitectura (ADR-0001, CLAUDE.md §5). Es comproven amb
 # `uv run lint-imports` i bloquegen el CI si es trenquen.
@@ -79,9 +111,10 @@ type = "layers"
 containers = ["motoclub.modulos.*"]
 layers = ["infraestructura", "aplicacion", "dominio"]
 
-# Domini pur: cap capa de domini no depèn de frameworks, de la configuració ni
-# de cap capa externa (`aplicacion`, `infraestructura`) de cap mòdul, ni de
-# l'arrel de composició. Tanca també les cadenes indirectes cap a les capes
+# Domini pur: cap capa de domini no depèn de frameworks, de la configuració, de
+# la persistència compartida (motor i `Base` de SQLAlchemy) ni de cap capa
+# externa (`aplicacion`, `infraestructura`) de cap mòdul, ni de l'arrel de
+# composició. Tanca també les cadenes indirectes cap a les capes
 # externes d'altres mòduls que els contractes `protected` no veuen.
 [[tool.importlinter.contracts]]
 id = "dominio-puro"
@@ -95,18 +128,20 @@ forbidden_modules = [
     "pydantic_settings",
     "sqlalchemy",
     "motoclub.compartido.configuracion",
+    "motoclub.compartido.persistencia",
     "motoclub.modulos.*.aplicacion",
     "motoclub.modulos.*.infraestructura",
     "motoclub.main",
 ]
 
 # Aplicació pura (ADR-0009): els casos d'ús, els DTO (dataclasses) i els
-# ports no depenen de frameworks, de la configuració, de cap `infraestructura`
-# ni de l'arrel de composició, tampoc indirectament. Sí que pot importar el
-# seu `dominio` i la fatxada `aplicacion` d'altres mòduls; el `dominio` d'un
-# altre mòdul el tanquen els contractes `aislamiento-dominio-*`. La llista de
-# frameworks és la mateixa que a `dominio-puro` (un test ho comprova); es
-# repeteix perquè cada capa tingui un contracte i un missatge d'error propis.
+# ports no depenen de frameworks, de la configuració, de la persistència
+# compartida, de cap `infraestructura` ni de l'arrel de composició, tampoc
+# indirectament. Sí que pot importar el seu `dominio` i la fatxada
+# `aplicacion` d'altres mòduls; el `dominio` d'un altre mòdul el tanquen els
+# contractes `aislamiento-dominio-*`. La llista de frameworks és la mateixa
+# que a `dominio-puro` (un test ho comprova); es repeteix perquè cada capa
+# tingui un contracte i un missatge d'error propis.
 [[tool.importlinter.contracts]]
 id = "aplicacion-pura"
 name = "L'aplicació és Python pur (sense frameworks ni infraestructura)"
@@ -119,6 +154,7 @@ forbidden_modules = [
     "pydantic_settings",
     "sqlalchemy",
     "motoclub.compartido.configuracion",
+    "motoclub.compartido.persistencia",
     "motoclub.modulos.*.infraestructura",
     "motoclub.main",
 ]
