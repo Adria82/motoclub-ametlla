@@ -7,8 +7,9 @@ socis i gestió interna.
 ## Estat
 
 **M0 Fonaments.** El repositori conté el mètode de treball, la
-documentació, l'esquelet buit del backend, PostgreSQL local amb
-migracions i l'esquelet del frontend amb les tres àrees
+documentació, l'esquelet del backend, PostgreSQL local amb migracions i
+l'esquelet del frontend amb les tres àrees. Frontend i backend estan
+connectats per un endpoint de salut
 ([pla de treball](docs/projecte/pla-de-treball.md)).
 
 ## Documentació
@@ -137,6 +138,40 @@ npm run build          # comprovació de tipus (vue-tsc) i build a dist/
 Les pàgines són `/` (pública), `/socios` i `/gestion`. Cap text visible no
 s'escriu directament als components: els textos en català són a
 `src/compartido/i18n/mensajes/ca.ts`.
+
+En desenvolupament, Vite redirigeix les peticions a `/api` cap al backend
+(per defecte `http://127.0.0.1:8000`), sense reescriure el camí. Per fer
+servir una altra adreça, defineix `MOTOCLUB_API_URL` a l'entorn del procés
+abans de `npm run dev`. No es llegeix de cap fitxer `.env` i no arriba mai
+al build.
+
+### Arrencar-ho tot
+
+Amb les dependències ja instal·lades i els `.env` copiats (vegeu les
+seccions anteriors), en tres terminals:
+
+```bash
+docker compose up -d                          # 1. arrel: PostgreSQL
+cd backend && uv run alembic upgrade head \
+  && uv run fastapi dev                       # 2. API a http://127.0.0.1:8000
+cd frontend && npm run dev                    # 3. web a http://localhost:5173
+```
+
+La pàgina `http://localhost:5173/gestion` mostra l'estat de l'aplicació i de
+la base de dades, que consulta a `GET /api/salud`. Per comprovar-ho:
+
+- Amb tot arrencat, l'indicador diu *Correcte*.
+- Amb `docker compose stop` (la base de dades aturada), diu *Degradat*
+  després d'uns segons, i l'endpoint respon `503`.
+- Amb el backend aturat, diu *Sense connexió amb el backend*.
+
+Si el port 8000 està ocupat (per exemple, per `mkdocs serve`, que fa servir
+el mateix port), arrenca l'API en un altre port i indica-ho al frontend:
+
+```bash
+uv run fastapi dev --port 8001                          # des de backend/
+MOTOCLUB_API_URL=http://127.0.0.1:8001 npm run dev     # des de frontend/
+```
 
 ## Treballar amb Claude Code
 
