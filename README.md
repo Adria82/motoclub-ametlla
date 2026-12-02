@@ -7,8 +7,8 @@ socis i gestió interna.
 ## Estat
 
 **M0 Fonaments.** El repositori conté el mètode de treball, la
-documentació i l'esquelet buit del backend. El frontend i la base de
-dades es creen als issues de M0
+documentació, l'esquelet buit del backend i PostgreSQL local amb
+migracions. El frontend es crea en un issue de M0
 ([pla de treball](docs/projecte/pla-de-treball.md)).
 
 ## Documentació
@@ -30,6 +30,7 @@ dades es creen als issues de M0
 .github/            CI i plantilles d'issue i de PR
 base-coneixement/   memòria permanent de l'arquitecte
 docs/               documentació (MkDocs Material)
+docker/             scripts d'inicialització de PostgreSQL
 backend/            (M0) FastAPI
 frontend/           (M0) Vue 3 + Vuetify
 ```
@@ -44,13 +45,41 @@ mkdocs serve          # vista prèvia a http://127.0.0.1:8000
 mkdocs build --strict # el mateix que comprova el CI
 ```
 
+### Base de dades local
+
+Cal tenir Docker. PostgreSQL s'aixeca amb Docker Compose des de l'arrel
+del repositori, amb la mateixa imatge que fa servir el CI:
+
+```bash
+cp .env.example .env         # credencials només de desenvolupament
+docker compose up -d         # PostgreSQL a 127.0.0.1:5432
+docker compose ps            # ha de sortir "healthy"
+docker compose down          # atura (conserva les dades)
+docker compose down -v       # atura i ESBORRA les dades locals
+```
+
+Es creen dues bases de dades: `motoclub`, per desenvolupar, i
+`motoclub_pruebas`, per als tests.
+
+Si el port 5432 ja l'ocupa un altre PostgreSQL local, cal aturar-lo abans
+d'aixecar el del projecte.
+
+> [!WARNING]
+> **Canviar la contrasenya local exigeix recrear el volum.**
+> `POSTGRES_USER`, `POSTGRES_PASSWORD` i `POSTGRES_DB` només s'apliquen
+> quan es crea el volum. Si es canvien després, el backend falla amb
+> `password authentication failed`. Cal `docker compose down -v`, que
+> esborra les dades locals, i tornar a fer `docker compose up -d`.
+
 ### Backend
 
 Cal tenir [uv](https://docs.astral.sh/uv/) instal·lat; uv descarrega
 Python 3.13 si no hi és. Totes les ordres s'executen des de `backend/`:
 
 ```bash
+cp .env.example .env         # inclou MOTOCLUB_BASE_DATOS_URL (obligatòria)
 uv sync                      # instal·la Python i les dependències
+uv run alembic upgrade head  # aplica les migracions
 uv run pytest                # tests
 uv run ruff check            # linter
 uv run ruff format --check   # format (sense --check, el corregeix)
@@ -58,8 +87,37 @@ uv run lint-imports          # contractes d'arquitectura (import-linter)
 uv run fastapi dev           # arrenca l'API a http://127.0.0.1:8000
 ```
 
-La configuració es fa amb variables d'entorn `MOTOCLUB_*`. Per canviar-la
-en local, copia `.env.example` a `.env`.
+La configuració es fa amb variables d'entorn `MOTOCLUB_*` (referència a
+`backend/.env.example`). `MOTOCLUB_BASE_DATOS_URL` és obligatòria: sense
+aquesta variable l'API no arrenca. Si `backend/.env` i el `.env` de l'arrel
+tenen contrasenyes diferents, Alembic no es pot connectar. Els dos exemples
+ja vénen coherents.
+
+#### Migracions
+
+```bash
+uv run alembic revision -m "afegeix taula socios"   # nova migració buida
+uv run alembic upgrade head                         # aplica-les
+uv run alembic downgrade -1                         # desfà l'última
+```
+
+Les migracions són a `backend/migraciones/versiones/`. Escriu el missatge
+sense accents, perquè forma part del nom del fitxer. Revisa sempre a mà
+cada migració abans de fer-ne el commit.
+
+#### Tests amb PostgreSQL
+
+Els tests marcats `postgres` necessiten la base de dades de proves. Llegeixen
+la URL de l'entorn del procés, **mai** del `.env`, i només accepten bases de
+dades acabades en `_pruebas`. Sense la variable, se salten:
+
+```bash
+MOTOCLUB_BASE_DATOS_URL=postgresql+psycopg://motoclub:solo-desarrollo-cambiame@127.0.0.1:5432/motoclub_pruebas uv run pytest
+```
+
+Si exportes `MOTOCLUB_BASE_DATOS_URL` a la sessió apuntant a la base de dades
+de desenvolupament, els tests `postgres` fallen en lloc de saltar-se. És
+intencionat: així mai no esborren les dades de desenvolupament.
 
 Les ordres del frontend s'hi afegiran amb el seu issue de M0.
 
