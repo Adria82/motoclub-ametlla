@@ -317,6 +317,8 @@ App/
 ├── README.md                 presentació i posada en marxa
 ├── SECURITY.md               política de seguretat
 ├── mkdocs.yml                configuració de la documentació
+├── docker-compose.yml        PostgreSQL local (ADR-0010)
+├── docker/                   scripts d'inicialització de PostgreSQL
 ├── .github/                  CI, plantilles d'issue i de PR
 ├── .claude/                  agents, skills i permisos de Claude Code
 ├── base-coneixement/         memòria permanent de l'arquitecte
@@ -328,11 +330,21 @@ App/
 
 ### Ordres
 
-Backend (des de `backend/`, amb `uv`; ADR-0008):
+Base de dades local (des de l'arrel, amb `.env` copiat de `.env.example`;
+ADR-0010):
+
+```bash
+docker compose up -d         # PostgreSQL a 127.0.0.1:5432
+docker compose down          # atura (conserva les dades)
+```
+
+Backend (des de `backend/`, amb `uv` i `.env` copiat de `.env.example`;
+ADR-0008):
 
 ```bash
 uv sync                      # dependències (i Python 3.13 si cal)
-uv run pytest                # tests
+uv run alembic upgrade head  # aplica les migracions
+uv run pytest                # tests (els `postgres` se salten sense BD de proves)
 uv run ruff check            # linter
 uv run ruff format --check   # format
 uv run lint-imports          # contractes d'arquitectura (import-linter)
