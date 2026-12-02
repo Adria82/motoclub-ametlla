@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session
 from motoclub.compartido.configuracion import Configuracion
 from motoclub.compartido.persistencia import (
     CONVENCION_NOMBRES,
+    TIEMPO_ESPERA_CONEXION_SEGUNDOS,
     Base,
     crear_fabrica_sesiones,
     crear_motor,
@@ -49,6 +50,15 @@ def test_crear_motor_activa_pool_pre_ping() -> None:
     crear.assert_called_once()
     assert crear.call_args.kwargs["pool_pre_ping"] is True
     assert crear.call_args.kwargs["hide_parameters"] is True
+    assert crear.call_args.kwargs["connect_args"] == {
+        "connect_timeout": TIEMPO_ESPERA_CONEXION_SEGUNDOS
+    }
+
+
+def test_el_tiempo_de_espera_de_conexion_es_corto() -> None:
+    # Una base de dades caiguda s'ha de detectar ràpid (p. ex. a /api/salud)
+    # sense ocupar fils del threadpool durant minuts.
+    assert 1 <= TIEMPO_ESPERA_CONEXION_SEGUNDOS <= 10
 
 
 def test_el_motor_no_muestra_la_contrasena(motor: Engine) -> None:

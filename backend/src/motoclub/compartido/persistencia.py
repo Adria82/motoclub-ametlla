@@ -44,6 +44,21 @@ class Base(DeclarativeBase):
     metadata = MetaData(naming_convention=CONVENCION_NOMBRES)
 
 
+TIEMPO_ESPERA_CONEXION_SEGUNDOS = 5
+"""Temps màxim (en segons) per establir una connexió nova amb PostgreSQL.
+
+Sense límit, libpq espera el que digui el sistema operatiu (pot ser més d'un
+minut si l'host no respon) i cada petició ocupa un fil del *threadpool*
+mentrestant. Amb 5 s, una base de dades caiguda es detecta ràpid (p. ex. a
+`GET /api/salud`) i queda marge per a xarxes lentes. Es passa a psycopg com a
+`connect_timeout` i té prioritat sobre el mateix paràmetre a la URL.
+
+El client de salut del frontend (`TIEMPO_ESPERA_SALUD_MS` a
+`frontend/src/compartido/api/salud.ts`) espera més temps que aquest; si es
+canvia aquest valor, cal revisar-lo.
+"""
+
+
 def crear_motor(configuracion: Configuracion) -> Engine:
     """Crea el motor de SQLAlchemy a partir de la configuració.
 
@@ -51,6 +66,8 @@ def crear_motor(configuracion: Configuracion) -> Engine:
       recuperar-se si PostgreSQL s'ha reiniciat.
     - `hide_parameters`: els valors de les consultes no surten als errors ni
       als registres, perquè poden contenir dades personals.
+    - `connect_timeout`: temps màxim per connectar
+      (`TIEMPO_ESPERA_CONEXION_SEGUNDOS`).
 
     No connecta a la base de dades; la URL (amb la contrasenya) només es
     llegeix aquí i SQLAlchemy l'emmascara quan la mostra.
@@ -59,6 +76,7 @@ def crear_motor(configuracion: Configuracion) -> Engine:
         configuracion.base_datos_url.get_secret_value(),
         pool_pre_ping=True,
         hide_parameters=True,
+        connect_args={"connect_timeout": TIEMPO_ESPERA_CONEXION_SEGUNDOS},
     )
 
 
