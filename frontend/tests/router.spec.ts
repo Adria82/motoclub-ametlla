@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createMemoryHistory } from 'vue-router'
 
+import PaginaEstilo from '@/areas/gestion/paginas/PaginaEstilo.vue'
 import PaginaGestion from '@/areas/gestion/paginas/PaginaGestion.vue'
 import PaginaInicio from '@/areas/publica/paginas/PaginaInicio.vue'
 import PaginaNoEncontrada from '@/areas/publica/paginas/PaginaNoEncontrada.vue'
@@ -13,6 +14,7 @@ describe('enrutador', () => {
     ['/', 'inicio', PaginaInicio],
     ['/socios', 'socios', PaginaSocios],
     ['/gestion', 'gestion', PaginaGestion],
+    ['/gestion/estilo', 'gestion-estilo', PaginaEstilo],
     ['/no-existeix', 'no-encontrada', PaginaNoEncontrada],
   ])('resol %s a la ruta %s amb càrrega diferida', async (ruta, nombre, pagina) => {
     const enrutador = crearEnrutador(createMemoryHistory())

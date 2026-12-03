@@ -1,0 +1,207 @@
+/*
+ * Estils globals del tema Heritage Racing + Carbonet.
+ *
+ * - Tipus de lletra (OFL, empaquetats amb l'aplicació, només el subconjunt
+ *   `latin`, que inclou els caràcters del català: à, ç, l·l…).
+ * - Tokens de tipografia (`--mc-fuente-*`) connectats a Vuetify
+ *   (`--v-font-body`, `--v-font-heading`).
+ * - Classes utilitàries de textura i de vores esquinçades.
+ *
+ * Els colors surten sempre de les variables del tema de Vuetify
+ * (`rgb(var(--v-theme-<token>))`), definides a `temas.ts`.
+ */
+
+/* Titulars: Barlow Condensed (seminegreta i negreta, també en cursiva). */
+@import '@fontsource/barlow-condensed/latin-600.css';
+@import '@fontsource/barlow-condensed/latin-600-italic.css';
+@import '@fontsource/barlow-condensed/latin-700-italic.css';
+/* Text: Barlow. */
+@import '@fontsource/barlow/latin-400.css';
+@import '@fontsource/barlow/latin-400-italic.css';
+@import '@fontsource/barlow/latin-600.css';
+@import '@fontsource/barlow/latin-700.css';
+/* Anotacions manuscrites: Caveat. */
+@import '@fontsource/caveat/latin-600.css';
+
+/*
+ * Estils de base dins de la capa `vuetify-overrides`: passen per davant dels
+ * estils dels elements de Vuetify, però no de les seves classes utilitàries
+ * (`text-*`, `font-weight-*`…), que són a `vuetify-utilities`.
+ */
+@layer vuetify-overrides {
+  :root {
+    /* Tokens de tipografia. */
+    --mc-fuente-titular: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    --mc-fuente-texto: 'Barlow', 'Helvetica Neue', Arial, sans-serif;
+    --mc-fuente-anotacion: 'Caveat', cursive;
+
+    /* Vuetify llegeix aquestes variables per al text i els titulars. */
+    --v-font-body: var(--mc-fuente-texto);
+    --v-font-heading: var(--mc-fuente-titular);
+
+    /* Alçada de les vores esquinçades (a mòbil, més baixa: vegeu més avall). */
+    --mc-alto-rasgado: 18px;
+  }
+
+  /* A mòbil, vores esquinçades més baixes i lleugeres. */
+  @media (max-width: 599.98px) {
+    :root {
+      --mc-alto-rasgado: 10px;
+    }
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--mc-fuente-titular);
+    font-weight: 600;
+    line-height: 1.15;
+  }
+
+  /* Els titulars principals, amb la cursiva contundent dels cartells de curses. */
+  h1,
+  h2 {
+    font-style: italic;
+    font-weight: 700;
+  }
+
+  /*
+   * Enllaços de text. No s'aplica als components de Vuetify que es mostren
+   * com a `<a>` (`v-btn`, `v-list-item`, `v-card`… amb `to` o `href`): com
+   * que aquesta capa va darrere de `vuetify-components`, els pintaria de
+   * vermell sigui quina sigui l'especificitat.
+   */
+  a:not([class*='v-']) {
+    color: rgb(var(--v-theme-acento));
+  }
+}
+
+/*
+ * Vora dels camps (`v-text-field`, `v-select`…): Vuetify la pinta amb una
+ * opacitat de 0,38, que al tema `papel` només fa ~2,4:1 i no arriba al 3:1
+ * dels components (WCAG 1.4.11). S'apuja a 0,55 als dos temes (ho comprova
+ * `temas.spec.ts` amb `OPACIDAD_BORDE_CAMPO`).
+ *
+ * Va a la capa `vuetify-components`, i no a `vuetify-overrides`, perquè els
+ * estats de Vuetify (`:hover`, enfocat, error), més específics, continuïn
+ * guanyant-hi. `.v-field .v-field__outline` és més específic que la regla
+ * base de Vuetify, de manera que no depèn de l'ordre de càrrega del CSS.
+ */
+@layer vuetify-components {
+  .v-field .v-field__outline {
+    --v-field-border-opacity: 0.55;
+  }
+}
+
+/* --- Tipografia --------------------------------------------------------- */
+
+/** Text amb la lletra dels titulars, sense ser un encapçalament. */
+.texto-titular {
+  font-family: var(--mc-fuente-titular);
+  font-style: italic;
+  font-weight: 700;
+}
+
+/** Anotació manuscrita (només textos curts i decoratius, mai informació clau). */
+.texto-anotacion {
+  font-family: var(--mc-fuente-anotacion);
+  font-weight: 600;
+}
+
+/*
+ * Textures i vores, també dins de `vuetify-overrides`: les classes utilitàries
+ * de Vuetify (`pa-*`, `bg-*`…) a l'element hi guanyen.
+ */
+@layer vuetify-overrides {
+  /* --- Textures --------------------------------------------------------------
+   * Fons amb textura sobre el color `background` del tema actiu. Fan servir
+   * SVG estàtics (sense filtres que es calculin en temps d'execució) i molt
+   * subtils: no fan baixar cap parella de text per sota de l'AA (ho comprova
+   * un test amb `texturas.ts`).
+   */
+
+  .textura-papel,
+  .textura-grafito {
+    background-color: rgb(var(--v-theme-background));
+    color: rgb(var(--v-theme-on-background));
+    background-size: 240px 240px;
+  }
+
+  .textura-papel {
+    background-image: url('./recursos/textura-papel.svg');
+  }
+
+  .textura-grafito {
+    background-image: url('./recursos/textura-grafito.svg');
+  }
+
+  /* A mòbil i en mode de colors forçats, sense textura: només el color pla. */
+  @media (max-width: 599.98px), (forced-colors: active) {
+    .textura-papel,
+    .textura-grafito {
+      background-image: none;
+    }
+  }
+
+  /* --- Vores esquinçades -----------------------------------------------------
+   * Retallen la vora de l'element amb una màscara (no afegeixen cap element).
+   * El contingut ha de quedar lluny de la vora: la classe ja hi afegeix el
+   * marge interior necessari. El negre de les màscares només indica opacitat.
+   */
+
+  .borde-rasgado-superior,
+  .borde-rasgado-inferior,
+  .borde-rasgado-ambos {
+    /* Una capa per a cada vora (repetida en horitzontal) i un rectangle opac
+     * per a la resta; se solapen 1px perquè no quedi cap línia transparent. */
+    mask-repeat: repeat-x, no-repeat;
+    mask-size:
+      400px var(--mc-alto-rasgado),
+      100% calc(100% - var(--mc-alto-rasgado) + 1px);
+  }
+
+  .borde-rasgado-superior {
+    padding-top: calc(var(--mc-alto-rasgado) + 8px);
+    mask-image: url('./recursos/borde-rasgado-superior.svg'), linear-gradient(#000, #000);
+    mask-position:
+      left top,
+      left bottom;
+  }
+
+  .borde-rasgado-inferior {
+    padding-bottom: calc(var(--mc-alto-rasgado) + 8px);
+    mask-image: url('./recursos/borde-rasgado-inferior.svg'), linear-gradient(#000, #000);
+    mask-position:
+      left bottom,
+      left top;
+  }
+
+  .borde-rasgado-ambos {
+    padding-top: calc(var(--mc-alto-rasgado) + 8px);
+    padding-bottom: calc(var(--mc-alto-rasgado) + 8px);
+    mask-image:
+      url('./recursos/borde-rasgado-superior.svg'), url('./recursos/borde-rasgado-inferior.svg'),
+      linear-gradient(#000, #000);
+    mask-repeat: repeat-x, repeat-x, no-repeat;
+    mask-position:
+      left top,
+      left bottom,
+      left center;
+    mask-size:
+      400px var(--mc-alto-rasgado),
+      400px var(--mc-alto-rasgado),
+      100% calc(100% - 2 * var(--mc-alto-rasgado) + 2px);
+  }
+
+  /* En mode de colors forçats, les vores es mostren rectes. */
+  @media (forced-colors: active) {
+    .borde-rasgado-superior,
+    .borde-rasgado-inferior,
+    .borde-rasgado-ambos {
+      mask-image: none;
+    }
+  }
+}
