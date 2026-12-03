@@ -48,6 +48,7 @@ nav:
   - Projecte:
       - Visió: projecte/visio.md
       - Arquitectura: projecte/arquitectura.md
+      - Disseny: projecte/disseny.md
       - Pla de treball: projecte/pla-de-treball.md
   - Decisions (ADR):
       - adr/index.md
@@ -62,5 +63,6 @@ nav:
       - ADR-0009 Dependències permeses per capa: adr/0009-dependencies-permeses-per-capa.md
       - ADR-0010 Persistència i entorn local: adr/0010-persistencia-i-entorn-local.md
       - ADR-0011 Eines del frontend: adr/0011-eines-frontend.md
+      - ADR-0012 Tipografies i icones: adr/0012-tipografies-i-icones.md
       - Plantilla: adr/plantilla.md
   - Com contribuir: contribuir.md

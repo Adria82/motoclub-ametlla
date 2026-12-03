@@ -41,6 +41,7 @@ Codi en castellà; documentació, comentaris, issues, PR i commits en català
 | Visió, abast o públic de la plataforma | [Visió](projecte/visio.md) |
 | Mòdul, capa, tecnologia o integració | [Arquitectura](projecte/arquitectura.md) + ADR |
 | Decisió d'arquitectura o de tecnologia | ADR nou a `docs/adr/` |
+| Colors, tipografies, icones, textures o regles visuals | [Disseny](projecte/disseny.md) i `frontend/src/compartido/tema/README.md` |
 | Milestone o ordre de treball | [Pla de treball](projecte/pla-de-treball.md) |
 | Ordre per arrencar, provar o comprovar | `README.md` i `CLAUDE.md` §12 |
 | Convenció de codi, flux de treball o estil | Aquesta guia |
