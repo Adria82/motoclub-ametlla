@@ -51,14 +51,13 @@ Plataforma digital del Moto Club l'Ametlla: web pública amb arxiu històric,
   - En desenvolupament, el proxy de Vite redirigeix `/api` cap a
     `MOTOCLUB_API_URL` (per defecte `http://127.0.0.1:8000`).
 - **CI:** jobs `docs`, `backend` i `frontend`. Les accions estan fixades
-  per SHA.
+  per SHA, totes a majors sense el runtime node20, i les manté Dependabot.
   - El job `backend` té un servei `postgres` i fa `uv sync --locked`,
     ruff, `lint-imports`, `alembic upgrade head` i pytest amb
     `MOTOCLUB_EXIGIR_POSTGRES=1`. La versió de uv es fixa amb
     `required-version`.
   - El job `frontend` llegeix Node de `.nvmrc` i fa `npm ci`, lint,
-    `format:check`, test i build. Fa servir `checkout` v7 i `setup-node`
-    v7, sense el runtime node20.
+    `format:check`, test i build.
 - **Seguretat del repositori** (issue #6, versió mínima): només funcions
   de GitHub; cap no és un check obligatori del CI (la *push protection*
   bloqueja el push, no el PR):
