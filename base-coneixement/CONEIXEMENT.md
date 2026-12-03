@@ -1,6 +1,6 @@
 # Coneixement del projecte — estat actual
 
-Última actualització: 2026-12-02
+Última actualització: 2026-12-03
 
 Aquest fitxer descriu l'estat actual del sistema. Es **reescriu** quan
 l'estat canvia: ha de ser concís i veraç. Les decisions són als ADR
@@ -46,7 +46,12 @@ Plataforma digital del Moto Club l'Ametlla: web pública amb arxiu històric,
     amb vue-tsc. Node 26 a `.nvmrc` i `engine-strict` a `.npmrc`.
   - Tres pàgines buides (`/`, `/socios`, `/gestion`) i una 404, carregades
     a demanda. Les rutes de socis i gestió no estan protegides.
-  - Encara no té tema visual (M1).
+  - Tema visual Heritage Racing + Carbonet (issue #19, ADR-0012):
+    temes `carbon` (fosc, per defecte) i `papel` (clar), fonts OFL i
+    icones MDI empaquetades, textures, vores esquinçades, `LogotipoClub`,
+    `ConmutadorTema` i `SeccionPapel`. Guia visual a `/gestion/estilo`
+    (sense protegir, com tot `/gestion`). Detall a
+    `docs/projecte/disseny.md`.
   - `/gestion` mostra l'estat de salut del backend (#5).
   - En desenvolupament, el proxy de Vite redirigeix `/api` cap a
     `MOTOCLUB_API_URL` (per defecte `http://127.0.0.1:8000`).
@@ -114,6 +119,7 @@ i dependències cap al domini. Detall a `CLAUDE.md` §5 i
 | ADR-0009 | Dependències permeses per capa | Acceptat | Concreta ADR-0001 |
 | ADR-0010 | Persistència, migracions i entorn local de base de dades | Acceptat | — |
 | ADR-0011 | Eines del frontend | Acceptat | Concreta la pila de l'arquitectura §3 (Vuetify 4) |
+| ADR-0012 | Tipografies i icones del frontend | Acceptat | Concreta ADR-0011 (sense CDN) |
 
 ## 6. Patrons reutilitzables
 
@@ -160,6 +166,20 @@ i dependències cap al domini. Detall a `CLAUDE.md` §5 i
   JUnit del CI. Als tests i a `migraciones/env.py`, la URL es manté com a
   `sqlalchemy.engine.URL` (emmascara la contrasenya) o com a `SecretStr`.
   Només es converteix a text dins de la mateixa crida que la necessita.
+- **Tema visual** (`frontend/src/compartido/tema/`):
+  - Els colors només s'escriuen a `paleta.ts` i als SVG de `recursos/`.
+    Els components fan servir tokens: `color="primary"`, `bg-surface`,
+    `text-acento` o `rgb(var(--v-theme-…))`. Un test recorre `src/` i falla
+    si troba colors literals fora de `compartido/tema/`.
+  - Les parelles text/fons permeses són a `PAREJAS_CONTRASTE` (`temas.ts`)
+    i un test hi exigeix l'AA. Per a text vermell sobre fosc, `acento`, mai
+    `primary`.
+  - Una secció clara dins d'una pàgina fosca: `SeccionPapel` o
+    `<v-theme-provider theme="papel" with-background>`.
+  - La preferència de tema és a `localStorage` (`motoclub.tema`), validada,
+    i `main.ts` la passa a `crearVuetify(i18n, temaInicial)`.
+  - Icones: les de Vuetify surten de `mdi-svg`; les de l'aplicació, de
+    `ICONOS` (`iconos.ts`, amb `@mdi/js`).
 - **Pàgina nova del frontend:**
   1. Component a `frontend/src/areas/<area>/paginas/`.
   2. Ruta al `rutas.ts` de l'àrea, carregada a demanda
@@ -279,6 +299,34 @@ decisions pendents: `docs/projecte/arquitectura.md` §12.)
 - **Ports ocupats en local:** `mkdocs serve` i `fastapi dev` fan servir
   tots dos el port 8000. Cal arrencar l'API en un altre port i fer servir
   `MOTOCLUB_API_URL` al frontend (`README.md`).
+- **Vitest des de Git Bash a Windows:** `npx vitest` falla a tots els
+  tests amb «Vitest failed to find the current suite» (o `reading
+  'config'`). Des de PowerShell funciona.
+- **`npm ci` amb el servidor de Vite obert a Windows:** falla amb `EPERM`
+  perquè el binari de rolldown està bloquejat, i deixa `node_modules` a
+  mitges. Cal aturar `npm run dev` abans.
+- **Vuetify 4 i la tipografia:**
+  - No té `text-h1`…`text-h6`; ara són `text-display-*`,
+    `text-headline-*`, `text-title-*`…
+  - Les fonts es configuren amb les variables CSS `--v-font-body` i
+    `--v-font-heading`, no amb SASS.
+  - Els estils de components són a la capa `vuetify-components`, i la capa
+    `vuetify-overrides` els guanya sigui quina sigui l'especificitat. Per
+    això una regla global (p. ex. sobre `a`) pot pintar els components de
+    Vuetify que es mostren com a enllaç.
+- **Ordre de les capes CSS de Vuetify:** el navegador fixa l'ordre d'una
+  capa la primera vegada que la veu. Si el CSS d'un component `.vue`
+  arriba abans de `vuetify/styles`, `vuetify-core` (el reset) guanya als
+  components. Per això `main.ts` importa `./plugins/vuetify` abans
+  d'`App.vue`, i `tests/main.spec.ts` ho comprova.
+- **Vuetify calcula els `on-*` que falten** (blanc o negre segons la
+  luminància). Al tema es declaren tots perquè el test de contrast els
+  comprovi.
+- **Rutes de fitxers als tests amb jsdom:** `new URL(rel, import.meta.url)`
+  amb `fileURLToPath` pot fallar («The URL must be of scheme file»). Cal
+  fer servir `resolve(import.meta.dirname, …)`.
+- **Captures a 360 px amb Edge headless:** la finestra no baixa d'uns
+  500 px. Cal posar la pàgina en un `iframe` de 360 px.
 - **PostgreSQL sense `.env` a l'arrel:**
   `docker compose --env-file .env.example up -d --wait`.
 
@@ -300,3 +348,4 @@ estatutàries d'aprovació i renovació.)
 | 2026-12-02 | M0 | Esquelet del frontend amb les tres àrees, i18n i job `frontend` al CI (#3, ADR-0011) |
 | 2026-12-02 | M0 | Frontend i backend connectats amb `GET /api/salud`, patró de routers i client de l'API (#5, PROC-001) |
 | 2026-12-02 | M0 | Controls de seguretat de GitHub i Dependabot, sense controls bloquejants al CI (#6, TD-025) |
+| 2026-12-03 | M1 | Tema visual Heritage Racing + Carbonet, fonts i icones empaquetades i guia `/gestion/estilo` (#19, ADR-0012) |
