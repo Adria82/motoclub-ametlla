@@ -280,7 +280,7 @@ La proposta visual combinarà:
 - Fotografies històriques en blanc i negre o sèpia.
 - Il·lustracions amb carbonet.
 - Detalls en vermell de competició.
-- Blau i taronja procedents del logotip original.
+- Blau i vermell procedents del logotip original.
 - Titulars contundents amb personalitat esportiva.
 - Composicions editorials inspirades en revistes i àlbums històrics.
 - Transicions visuals entre il·lustracions i fotografies reals.
@@ -313,7 +313,8 @@ imatge sense perdre'n la identitat.
 - Blanc trencat: paper i memòria històrica.
 - Beix envellit: patrimoni i tradició.
 - Vermell: energia, competició i crides a l'acció.
-- Blau i taronja: identitat original del Moto Club.
+- Blau, vermell i crema: identitat original del Moto Club, presos del
+  logotip validat (`img/logo.svg`).
 
 Els colors definitius hauran d'harmonitzar amb el logotip del club.
 
