@@ -12,4 +12,11 @@ export const rutasGestion: RouteRecordRaw[] = [
     component: () => import('./paginas/PaginaGestion.vue'),
     meta: { claveTitulo: 'gestion.titulo' },
   },
+  {
+    // Guia d'estil del tema visual (referència interna per a qui desenvolupa).
+    path: '/gestion/estilo',
+    name: 'gestion-estilo',
+    component: () => import('./paginas/PaginaEstilo.vue'),
+    meta: { claveTitulo: 'gestion.estilo.titulo' },
+  },
 ]

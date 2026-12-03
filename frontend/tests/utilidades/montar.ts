@@ -5,6 +5,7 @@ import type { Component } from 'vue'
 import { createMemoryHistory } from 'vue-router'
 
 import { crearI18n } from '@/compartido/i18n'
+import type { NombreTema } from '@/compartido/tema/temas'
 import { crearVuetify } from '@/plugins/vuetify'
 import { crearEnrutador } from '@/router'
 
@@ -20,12 +21,28 @@ export function crearI18nEstricto() {
   })
 }
 
+/** Opcions de `montarConConectores`. */
+export interface OpcionesMontaje {
+  /** Tema global inicial de Vuetify (per defecte, el de l'aplicació). */
+  temaInicial?: NombreTema
+  /** Props del component. */
+  props?: Record<string, unknown>
+  /** Contingut de la ranura per defecte (HTML). */
+  ranura?: string
+}
+
 /** Munta un component amb tots els connectors de l'aplicació. */
-export function montarConConectores(componente: Component) {
+export function montarConConectores(componente: Component, opciones: OpcionesMontaje = {}) {
   const i18n = crearI18nEstricto()
   return mount(componente, {
+    props: opciones.props,
+    slots: opciones.ranura === undefined ? undefined : { default: opciones.ranura },
     global: {
-      plugins: [i18n, crearVuetify(i18n), crearEnrutador(createMemoryHistory())],
+      plugins: [
+        i18n,
+        crearVuetify(i18n, opciones.temaInicial),
+        crearEnrutador(createMemoryHistory()),
+      ],
     },
   })
 }

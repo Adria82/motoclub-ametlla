@@ -22,6 +22,13 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
+  build: {
+    // Cap recurs (fonts, textures, logotip) no s'incrusta com a URI `data:`:
+    // tots se serveixen com a fitxers del mateix origen. Així una futura CSP
+    // pot limitar `font-src` i `img-src` a `'self'` sense permetre `data:`
+    // (TD-015), i els fitxers es poden desar a la memòria cau per separat.
+    assetsInlineLimit: 0,
+  },
   server: {
     proxy: {
       // El backend ja serveix l'API a `/api`, per això no es reescriu el
