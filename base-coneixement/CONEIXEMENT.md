@@ -1,6 +1,6 @@
 # Coneixement del projecte — estat actual
 
-Última actualització: 2026-12-03
+Última actualització: 2026-12-12
 
 Aquest fitxer descriu l'estat actual del sistema. Es **reescriu** quan
 l'estat canvia: ha de ser concís i veraç. Les decisions són als ADR
@@ -57,6 +57,12 @@ Plataforma digital del Moto Club l'Ametlla: web pública amb arxiu històric,
     a `/gestion/estilo`
     (sense protegir, com tot `/gestion`). Detall a
     `docs/projecte/disseny.md`.
+  - Contracte de dades de l'arxiu històric (issue #20) a
+    `areas/publica/patrimonio/`: tipus, repositori asíncron i
+    implementació de demostració amb dades `[DEMO]` en JSON carregades a
+    demanda. `main.ts` proveeix el repositori de demostració. Encara cap
+    pàgina no el fa servir (#22–#25). Detall a
+    `docs/projecte/arxiu-historic.md`.
   - `/gestion` mostra l'estat de salut del backend (#5).
   - En desenvolupament, el proxy de Vite redirigeix `/api` cap a
     `MOTOCLUB_API_URL` (per defecte `http://127.0.0.1:8000`).
@@ -192,6 +198,25 @@ i dependències cap al domini. Detall a `CLAUDE.md` §5 i
     i `main.ts` la passa a `crearVuetify(i18n, temaInicial)`.
   - Icones: les de Vuetify surten de `mdi-svg`; les de l'aplicació, de
     `ICONOS` (`iconos.ts`, amb `@mdi/js`).
+  - Marcadors de posició d'imatges: `recursos/marcador-*.svg`, amb colors
+    de `PALETA` i sense contingut actiu (ho comprova un test). Dins d'un
+    `<img>`, `currentColor` no hereta el color del tema: el SVG ha de
+    portar els colors de la paleta.
+- **Dades d'un domini al frontend abans de l'API** (model:
+  `areas/publica/patrimonio/`):
+  - Interfície de repositori asíncrona amb resultats discriminats
+    (`respuesta` / `sinConexion`, i `noEncontrado` a les consultes per
+    slug), sense excepcions, i resultats `readonly`.
+  - Un `InjectionKey`, una funció `usar…()` per als components i el
+    `provide` a `main.ts`, l'únic lloc on es tria la implementació.
+  - La implementació de demostració és a `demo/` i només la pot importar
+    `main.ts` (un test recorre `src/`). El repositori en memòria de `demo/`
+    serveix també per als falsos dels tests (`tests/utilidades/patrimonio.ts`).
+  - `montarConConectores` i `montarAplicacion` accepten
+    `repositorioPatrimonio`; per defecte en creen un de demostració nou.
+  - Les dades `[DEMO]` porten la marca al nom i als textos lliures, mai
+    associen un esdeveniment real del club a una data o un lloc, i mai
+    són `autentico` (ho comproven tests).
 - **Pàgina nova del frontend:**
   1. Component a `frontend/src/areas/<area>/paginas/`, amb un sol `h1`.
   2. Ruta al `rutas.ts` de l'àrea, carregada a demanda
@@ -378,11 +403,25 @@ decisions pendents: `docs/projecte/arquitectura.md` §12.)
   un test), o el text secundari s'ha de pintar d'una altra manera.
 - **PostgreSQL sense `.env` a l'arrel:**
   `docker compose --env-file .env.example up -d --wait`.
+- **Accents i Windows PowerShell 5.1:** `Get-Content` i `Set-Content`
+  llegeixen els fitxers UTF-8 sense BOM com a ANSI i n'hi afegeixen un:
+  malmeten els accents. Cal editar amb les eines d'edició o passar
+  `-Encoding utf8` en llegir i en escriure.
+- **Importar `@/main` en un test** transforma tota l'aplicació: en fred i
+  amb la suite en paral·lel, passa dels 5 s del temps d'espera per defecte
+  de Vitest (TD-035).
 
 ## 9. Regles de negoci
 
-(Pendents de definir amb la junta: categories de socis, quotes, regles
-estatutàries d'aprovació i renovació.)
+- **Arxiu històric:** l'autenticitat del multimèdia té tres estats
+  (`autentico`, `recreacion`, `sinVerificar`); una recreació mai es
+  presenta com a autèntica; la procedència i els drets tenen un estat
+  `pendiente` explícit; un camp absent es mostra com a «pendent de
+  documentar». Les dates porten precisió i l'ordre cronològic és fix.
+  Detall a `docs/projecte/arxiu-historic.md`.
+- Pendents de definir amb la junta: categories de socis, quotes, regles
+  estatutàries d'aprovació i renovació, i si es pot publicar material amb
+  drets pendents (TD-037).
 
 ## 10. Historial d'evolució
 
@@ -399,3 +438,4 @@ estatutàries d'aprovació i renovació.)
 | 2026-12-02 | M0 | Controls de seguretat de GitHub i Dependabot, sense controls bloquejants al CI (#6, TD-025) |
 | 2026-12-03 | M1 | Tema visual Heritage Racing + Carbonet, fonts i icones empaquetades i guia `/gestion/estilo` (#19, ADR-0012) |
 | 2026-12-03 | M1 | Maquetació pública, rutes provisionals i accessibilitat de la navegació (#21) |
+| 2026-12-12 | M1 | Contracte de dades de l'arxiu històric, repositori injectat i dades `[DEMO]` (#20) |
