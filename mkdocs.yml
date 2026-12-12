@@ -49,6 +49,7 @@ nav:
       - Visió: projecte/visio.md
       - Arquitectura: projecte/arquitectura.md
       - Disseny: projecte/disseny.md
+      - Arxiu històric: projecte/arxiu-historic.md
       - Pla de treball: projecte/pla-de-treball.md
   - Decisions (ADR):
       - adr/index.md
