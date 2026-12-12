@@ -1,11 +1,15 @@
 // Utilitats per muntar components als tests amb els mateixos connectors que
-// l'aplicació (vue-i18n, Vuetify i l'enrutador en memòria).
+// l'aplicació (vue-i18n, Vuetify i l'enrutador en memòria) i els mateixos
+// serveis proveïts (el repositori de l'arxiu històric).
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { onTestFinished, vi } from 'vitest'
 import type { Component } from 'vue'
 import { createMemoryHistory, type Router } from 'vue-router'
 
 import App from '@/App.vue'
+import { crearRepositorioDemo } from '@/areas/publica/patrimonio/demo/repositorioDemo'
+import { CLAVE_REPOSITORIO_PATRIMONIO } from '@/areas/publica/patrimonio/inyeccion'
+import type { RepositorioPatrimonio } from '@/areas/publica/patrimonio/repositorio'
 import { crearI18n } from '@/compartido/i18n'
 import type { NombreTema } from '@/compartido/tema/temas'
 import { crearVuetify } from '@/plugins/vuetify'
@@ -31,6 +35,19 @@ export interface OpcionesMontaje {
   props?: Record<string, unknown>
   /** Contingut de la ranura per defecte (HTML). */
   ranura?: string
+  /**
+   * Repositori de l'arxiu històric (per defecte, un de demostració nou, com a
+   * `main.ts`). Els tests de les pàgines hi poden passar un de fals
+   * (`tests/utilidades/patrimonio.ts`).
+   */
+  repositorioPatrimonio?: RepositorioPatrimonio
+}
+
+/** Serveis que `main.ts` proveeix a l'aplicació, per a `global.provide`. */
+function serviciosProveidos(opciones: Pick<OpcionesMontaje, 'repositorioPatrimonio'>) {
+  return {
+    [CLAVE_REPOSITORIO_PATRIMONIO]: opciones.repositorioPatrimonio ?? crearRepositorioDemo(),
+  }
 }
 
 /**
@@ -68,6 +85,7 @@ export function montarConConectores(componente: Component, opciones: OpcionesMon
     slots: opciones.ranura === undefined ? undefined : { default: opciones.ranura },
     global: {
       plugins: [i18n, crearVuetify(i18n, opciones.temaInicial), crearEnrutadorDePrueba()],
+      provide: serviciosProveidos(opciones),
     },
   })
 }
@@ -83,11 +101,13 @@ export interface AplicacionMontada {
  * pàgina inicial s'hagi pintat, com en carregar la pàgina al navegador. Es
  * munta dins del document perquè el focus funcioni, i es desmunta en acabar
  * el test. `temaInicial` fa el paper de la preferència desada que llegeix
- * `main.ts` (per defecte, el tema de l'aplicació).
+ * `main.ts` (per defecte, el tema de l'aplicació). `repositorioPatrimonio` fa
+ * el paper del repositori que proveeix `main.ts` (per defecte, el de
+ * demostració).
  */
 export async function montarAplicacion(
   rutaInicial = '/',
-  opciones: Pick<OpcionesMontaje, 'temaInicial'> = {},
+  opciones: Pick<OpcionesMontaje, 'temaInicial' | 'repositorioPatrimonio'> = {},
 ): Promise<AplicacionMontada> {
   // jsdom no implementa `scrollIntoView` (enllaç de salt): se simula.
   if (!Element.prototype.scrollIntoView) {
@@ -102,7 +122,10 @@ export async function montarAplicacion(
   document.body.appendChild(contenedor)
   const envoltorio = mount(App, {
     attachTo: contenedor,
-    global: { plugins: [i18n, crearVuetify(i18n, opciones.temaInicial), enrutador] },
+    global: {
+      plugins: [i18n, crearVuetify(i18n, opciones.temaInicial), enrutador],
+      provide: serviciosProveidos(opciones),
+    },
   })
   onTestFinished(() => {
     envoltorio.unmount()

@@ -1,0 +1,25 @@
+[
+  {
+    "id": "fuente-01",
+    "slug": "font-documental-de-mostra-a",
+    "titulo": "[DEMO] Font documental de mostra A",
+    "descripcion": "[DEMO] Font inventada per a la demostració.",
+    "referencia": "[DEMO] Referència fictícia: no correspon a cap document real.",
+    "fecha": {
+      "anio": 1984,
+      "aproximada": false
+    }
+  },
+  {
+    "id": "fuente-02",
+    "slug": "testimoni-de-mostra-b",
+    "titulo": "[DEMO] Testimoni de mostra B",
+    "descripcion": "[DEMO] Testimoni inventat per a la demostració.",
+    "referencia": "[DEMO] Referència fictícia: no correspon a cap testimoni real."
+  },
+  {
+    "id": "fuente-03",
+    "slug": "publicacio-de-mostra-c",
+    "titulo": "[DEMO] Publicació de mostra C"
+  }
+]
