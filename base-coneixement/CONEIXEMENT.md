@@ -14,8 +14,9 @@ Plataforma digital del Moto Club l'Ametlla: web pública amb arxiu històric,
 
 ## 2. Estat actual
 
-- Fase: **M0 Fonaments**. Hi ha el mètode de treball (CLAUDE.md, agents,
-  skills, base de coneixement, documentació i CI de documentació).
+- Fase: **M1 Prototip visual** (M0 Fonaments, completada). Hi ha el mètode
+  de treball (CLAUDE.md, agents, skills, base de coneixement, documentació
+  i CI de documentació).
 - **Backend:** esquelet a `backend/` (issue #1). Té els set mòduls amb les
   tres capes, la configuració i la fàbrica d'aplicació. Encara no té taules.
   L'únic endpoint és `GET /api/salud` (mòdul `auditoria_admin`, issue #5,
@@ -44,12 +45,16 @@ Plataforma digital del Moto Club l'Ametlla: web pública amb arxiu històric,
 - **Frontend:** esquelet a `frontend/` (issue #3, ADR-0011).
   - Vite 8, Vue 3.5, Vuetify 4, Vue Router 5, vue-i18n 11 i TypeScript 6
     amb vue-tsc. Node 26 a `.nvmrc` i `engine-strict` a `.npmrc`.
-  - Tres pàgines buides (`/`, `/socios`, `/gestion`) i una 404, carregades
-    a demanda. Les rutes de socis i gestió no estan protegides.
+  - Web pública amb maquetació (capçalera, navegació i peu; issue #21) a
+    `/`, `/historia`, `/actividades`, `/hazte-socio`, `/actualidad` (les
+    quatre últimes, provisionals) i la 404. `/socios` i `/gestion` són
+    pàgines buides, sense maquetació i sense protegir. Totes es carreguen a
+    demanda. Detall a `docs/projecte/disseny.md`.
   - Tema visual Heritage Racing + Carbonet (issue #19, ADR-0012):
     temes `carbon` (fosc, per defecte) i `papel` (clar), fonts OFL i
     icones MDI empaquetades, textures, vores esquinçades, `LogotipoClub`,
-    `ConmutadorTema` i `SeccionPapel`. Guia visual a `/gestion/estilo`
+    `ConmutadorTema` (a la capçalera pública) i `SeccionPapel`. Guia visual
+    a `/gestion/estilo`
     (sense protegir, com tot `/gestion`). Detall a
     `docs/projecte/disseny.md`.
   - `/gestion` mostra l'estat de salut del backend (#5).
@@ -176,21 +181,42 @@ i dependències cap al domini. Detall a `CLAUDE.md` §5 i
     `primary`.
   - Una secció clara dins d'una pàgina fosca: `SeccionPapel` o
     `<v-theme-provider theme="papel" with-background>`.
+  - Textura segons el tema actiu: `usarTexturaTema()` (`textura-grafito` o
+    `textura-papel`, sortides de `TEXTURAS`). La capçalera i el peu públics
+    segueixen el tema global, sense `v-theme-provider` propi, amb el fons
+    `marco` (`bg-marco` i la classe de textura: la utilitat `bg-*`
+    substitueix el color de fons de la textura i en conserva la imatge).
+  - Elements no textuals (barres, focus, vores): `PAREJAS_NO_TEXTO`, amb
+    3:1 també sobre la textura. `acento` sobre `marco` només és no textual.
   - La preferència de tema és a `localStorage` (`motoclub.tema`), validada,
     i `main.ts` la passa a `crearVuetify(i18n, temaInicial)`.
   - Icones: les de Vuetify surten de `mdi-svg`; les de l'aplicació, de
     `ICONOS` (`iconos.ts`, amb `@mdi/js`).
 - **Pàgina nova del frontend:**
-  1. Component a `frontend/src/areas/<area>/paginas/`.
+  1. Component a `frontend/src/areas/<area>/paginas/`, amb un sol `h1`.
   2. Ruta al `rutas.ts` de l'àrea, carregada a demanda
      (`() => import(...)`) i amb `meta.claveTitulo`, que dona el títol de
-     la pestanya.
+     la pestanya i el de l'anunci de canvi de pàgina
+     (`claveTituloDeRuta`). Una pàgina pública és filla de la ruta pare de
+     `areas/publica/rutas.ts`. Una secció pendent pot fer servir
+     `PaginaEnConstruccion`.
   3. Textos a `src/compartido/i18n/mensajes/ca.ts`. El tipus
      `EsquemaMensajes` obliga els altres idiomes a tenir les mateixes
      claus.
   4. Test a `frontend/tests/areas/<area>/` amb `montarConConectores`
      (`tests/utilidades/montar.ts`). Una clau de traducció inexistent fa
-     fallar el test.
+     fallar el test. Per provar l'aplicació sencera (maquetació, focus,
+     navegació): `montarAplicacion(ruta, { temaInicial })` i `navegar()`.
+- **Maquetació d'una àrea:** una ruta pare amb el component de maquetació i
+  `meta.maquetacionPropia: true`; la maquetació posa el seu
+  `ContenidoPrincipal` (el `main`). Les rutes sense aquest camp es mostren
+  dins del `ContenidoPrincipal` d'`App.vue`. Cada pàgina té un sol `main`.
+- **Accessibilitat de la navegació:** `NavegacionAccesible` (a `App.vue`)
+  posa l'enllaç de salt i la regió `aria-live`. `usarNavegacionAccesible`
+  (`compartido/accesibilidad/navegacion.ts`) mou el focus a l'`h1` i
+  anuncia la pàgina en cada canvi de camí, però no a la càrrega inicial ni
+  quan només canvien la consulta o l'ancoratge. El router té un
+  `scrollBehavior` (posició desada, ancoratge o a dalt; mai suau).
 - **Router d'un mòdul** (el model és `auditoria_admin/infraestructura/http/salud.py`):
   1. La fàbrica `crear_router_<recurs>(obtener_<cas_d_us>)` és a
      `infraestructura/http/`. Rep una dependència de FastAPI que retorna el
@@ -223,6 +249,9 @@ i dependències cap al domini. Detall a `CLAUDE.md` §5 i
   - No es fa servir `v-alert`, que posa `role="alert"` i espera icones MDI.
   - Mentre una acció està en curs, el botó porta `aria-disabled` amb una
     guarda, i no `disabled`, perquè l'usuari de teclat no perdi el focus.
+  - Un botó amb una etiqueta que canvia segons l'estat (p. ex.
+    `ConmutadorTema`) no porta `aria-pressed`. Un botó commutador amb
+    `aria-pressed` té l'etiqueta fixa. Mai les dues coses alhora.
 - **Fàbriques del frontend:** `crearI18n()`, `crearVuetify(i18n)` i
   `crearEnrutador(historial)` creen instàncies noves, i així cada test té
   la seva amb un historial en memòria. L'arrel de composició és
@@ -327,6 +356,26 @@ decisions pendents: `docs/projecte/arquitectura.md` §12.)
   fer servir `resolve(import.meta.dirname, …)`.
 - **Captures a 360 px amb Edge headless:** la finestra no baixa d'uns
   500 px. Cal posar la pàgina en un `iframe` de 360 px.
+- **L'arrova a vue-i18n:** una `@` en un missatge (p. ex. un correu) dona
+  «Invalid linked format», perquè s'interpreta com un missatge enllaçat.
+  Cal escriure `{'@'}`.
+- **`router.isReady()` després de desmuntar l'aplicació:** quan es desmunta
+  l'última app, l'enrutador torna a `START_LOCATION` i un `isReady()`
+  demanat després no es resol mai. Als tests, la promesa es crea abans
+  d'instal·lar-lo.
+- **Càrrega diferida de rutes als tests:** si el test acaba abans que
+  l'enrutador carregui la ruta inicial, surt `EnvironmentTeardownError`.
+  `montarConConectores` ho espera.
+- **jsdom no implementa `window.scrollTo` ni `scrollIntoView`**, i el
+  `scrollBehavior` de l'enrutador crida `window.scrollTo`: les utilitats de
+  `tests/utilidades/montar.ts` els simulen.
+- **Enllaç de salt amb l'historial HTML5:** un `href="#…"` passa per
+  l'enrutador com una navegació nova. L'enllaç «Salta al contingut» enfoca
+  el `main` per JS amb `preventDefault`.
+- **`text-medium-emphasis` de Vuetify 4** pinta sempre amb
+  `on-background`, sigui quin sigui el fons. Un token de fons nou ha de
+  tenir un `on-*` igual que `on-background` (com `on-marco`, comprovat per
+  un test), o el text secundari s'ha de pintar d'una altra manera.
 - **PostgreSQL sense `.env` a l'arrel:**
   `docker compose --env-file .env.example up -d --wait`.
 
@@ -349,3 +398,4 @@ estatutàries d'aprovació i renovació.)
 | 2026-12-02 | M0 | Frontend i backend connectats amb `GET /api/salud`, patró de routers i client de l'API (#5, PROC-001) |
 | 2026-12-02 | M0 | Controls de seguretat de GitHub i Dependabot, sense controls bloquejants al CI (#6, TD-025) |
 | 2026-12-03 | M1 | Tema visual Heritage Racing + Carbonet, fonts i icones empaquetades i guia `/gestion/estilo` (#19, ADR-0012) |
+| 2026-12-03 | M1 | Maquetació pública, rutes provisionals i accessibilitat de la navegació (#21) |
