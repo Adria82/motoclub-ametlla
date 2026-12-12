@@ -18,9 +18,16 @@ cap component no escriu colors, tipografies ni mides a mà.
 | `carbon` (fosc) | Tema per defecte de tota l'aplicació: seccions de negre carbó i gris grafit |
 | `papel` (clar) | Seccions de paper dins d'una pàgina fosca (`SeccionPapel`), o tota l'aplicació si l'usuari el tria |
 
-El component `ConmutadorTema` alterna el tema de tota l'aplicació i desa la
+El component `ConmutadorTema` (a la capçalera pública i a `/gestion/estilo`)
+alterna el tema de tota l'aplicació i desa la
 preferència al navegador (`localStorage`, clau `motoclub.tema`). No és cap
 dada personal. Si no hi ha preferència o no és vàlida, s'aplica `carbon`.
+
+L'etiqueta i la icona del botó indiquen l'acció, és a dir, el tema contrari
+a l'actiu: «Tema clar» (sol) amb `carbon` i «Tema fosc» (lluna) amb `papel`.
+És un botó d'acció sense `aria-pressed`. El tema actiu es llegeix del tema
+global de Vuetify, no del `v-theme-provider` que l'envolti (una secció pot
+forçar un tema concret).
 
 ## Colors
 
@@ -64,6 +71,7 @@ color del text que hi va a sobre):
 | Token | Ús |
 |---|---|
 | `background`, `surface`, `surface-light`, `surface-bright`, `surface-variant` | Fons i superfícies |
+| `marco` | Fons de la capçalera i el peu públics. A `carbon` és igual que `background`; a `papel` és el beix envellit |
 | `primary` | Botons plens i fons d'acció, en vermell |
 | `secondary` | Accions secundàries |
 | `acento` | Text i enllaços en vermell |
@@ -88,6 +96,7 @@ Principals ràtios:
 | Text sobre `primary` (botó vermell) | 5,38 | 5,38 |
 | `acento` sobre el fons | 7,22 | 5,18 |
 | `acento` sobre la superfície | 6,28 | 5,55 |
+| Text sobre el marc | 16,06 | 14,32 |
 | `success` sobre el fons | 8,74 | 5,67 |
 | `info` sobre el fons | 8,65 | 7,07 |
 | `warning` sobre el fons | 9,33 | 5,22 |
@@ -96,6 +105,11 @@ Principals ràtios:
 La vora dels camps de formulari ha d'arribar a 3:1 (WCAG 1.4.11). Per
 això el tema hi posa una opacitat de 0,55, més alta que la de Vuetify. Un
 test comprova el 3:1 en els dos temes.
+
+Els elements no textuals (la barra de l'entrada activa, el contorn de focus,
+la vora dels botons `outlined`) són a `PAREJAS_NO_TEXTO`. Un test hi exigeix
+3:1, també sobre la textura. `acento` sobre `marco` només hi és com a parella
+no textual: amb la textura de paper fa 4,05:1, que no arriba a l'AA de text.
 
 Regles:
 
@@ -106,7 +120,9 @@ Regles:
 - El blau del logotip no és mai text sobre un fons fosc.
 - Els enllaços de text són de color `acento` i van subratllats. Els
   components de Vuetify que fan d'enllaç (botons, elements de llista,
-  targetes) conserven el seu propi color.
+  targetes) conserven el seu propi color. Excepció: els enllaços de la
+  navegació principal són `on-marco`, només se subratllen amb el
+  ratolí a sobre, i l'entrada activa es marca amb una barra `acento`.
 - El color no és mai l'únic portador d'informació: l'estat també es diu
   amb text.
 
@@ -149,6 +165,12 @@ Fonts amb llicència OFL, empaquetades amb l'aplicació:
 - En mode de colors forçats, les textures desapareixen i les vores es veuen
   rectes.
 - No hi ha cap animació.
+- Un element que segueix el tema actiu (la capçalera i el peu públics) tria
+  la textura amb `usarTexturaTema()` (`compartido/tema/usarTexturaTema.ts`).
+  La classe no s'escriu mai a mà.
+- La textura es pinta sobre el `background` del tema o sobre el color d'una
+  classe `bg-<token>` del mateix element (`FONDOS_CON_TEXTURA`: `background`
+  i `marco`).
 
 ## Logotip
 
@@ -158,6 +180,62 @@ Fonts amb llicència OFL, empaquetades amb l'aplicació:
   queda fora d'aquest sistema.
 - Té un text alternatiu traduït. Quan es repeteix o va al costat del nom del
   club, es marca com a decoratiu.
+
+## Web pública
+
+Totes les rutes públiques són filles d'una ruta pare amb la maquetació
+`MaquetacionPublica` (`frontend/src/areas/publica/componentes/`):
+capçalera, contingut principal i peu. L'àrea de socis i la gestió interna
+no la fan servir.
+
+| Ruta | Pàgina |
+|---|---|
+| `/` | Inici |
+| `/historia` | La nostra història (provisional, en construcció) |
+| `/actividades` | Activitats (provisional) |
+| `/hazte-socio` | Fes-te soci (provisional) |
+| `/actualidad` | Actualitat (provisional) |
+| qualsevol altra | Pàgina no trobada (404), també amb la maquetació |
+
+- **Capçalera:** segueix el tema global, igual que el peu. Tots dos, i el
+  panell del menú mòbil, tenen el fons `marco` amb la textura del tema:
+  negre carbó amb grafit a `carbon`, i beix envellit amb paper a `papel`,
+  perquè el marc es distingeixi del contingut en blanc trencat.
+  Porta el logotip enllaçat a l'inici, «Des de 1975», la navegació
+  principal, el botó «Àrea de socis», el `ConmutadorTema` i l'indicador
+  d'idioma «CA». L'indicador només informa: de moment l'únic idioma és el
+  català.
+- **Navegació:** una sola `nav` («Navegació principal»). A partir de
+  1145 px (punt `lg` de Vuetify) els enllaços i les accions (Àrea de socis,
+  tema i idioma) es veuen en línia. Per sota, el botó «Menú» els desplega
+  (`aria-expanded`), perquè a 360 px no caben a la barra. El menú es tanca
+  en canviar de pàgina, amb Escapada (el focus torna al botó) i quan el
+  focus surt de la navegació, perquè el panell no tapi l'element enfocat.
+  L'entrada activa porta `aria-current="page"` i una barra `acento`.
+- **Peu:** conté el club, el contacte i l'espai dels col·laboradors. Fins
+  que el club no validi les dades reals, són de demostració i porten
+  `[DEMO]`: un correu d'`example.org`, cap adreça ni telèfon, i caixes de
+  col·laboradors genèriques.
+- Les seccions encara pendents fan servir `PaginaEnConstruccion`, que pren el
+  títol de la ruta.
+
+## Accessibilitat de la navegació
+
+Val per a les tres àrees (`NavegacionAccesible` i `ContenidoPrincipal`, a
+`frontend/src/compartido/`):
+
+- El primer element enfocable de cada pàgina és l'enllaç «Salta al
+  contingut». Només es veu quan té el focus i porta al contingut principal
+  (`main#contenido-principal`).
+- Cada pàgina té un sol `main` i un sol `h1`.
+- En canviar de pàgina, el focus va a l'`h1` del contingut principal (o al
+  `main`, si no n'hi ha) i una regió `aria-live="polite"` anuncia «Pàgina
+  carregada: <títol>». No passa a la càrrega inicial ni quan només canvien
+  la consulta o l'ancoratge.
+- En navegar, el desplaçament torna a la posició anterior (enrere i
+  endavant), va a l'ancoratge si n'hi ha, o puja a dalt de tot. Mai és suau.
+- El focus dels controls de la capçalera és un contorn `acento` de 2 px.
+- Landmarks: `header`, `nav`, `main` i `footer`; cap no és dins del `main`.
 
 ## Recursos externs
 
