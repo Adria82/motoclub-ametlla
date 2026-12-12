@@ -1,0 +1,333 @@
+<script setup lang="ts">
+// Capçalera de la web pública: logotip, "Des de 1975", navegació principal,
+// accés a l'àrea de socis i indicador d'idioma.
+//
+// - Segueix el tema global, com el contingut i el peu: fosca amb `carbon` i
+//   clara amb `papel`. El fons és el token `marco` (igual que el fons del
+//   contingut amb `carbon`; beix envellit amb `papel`, perquè el marc es
+//   distingeixi del contingut) i porta la textura del tema actiu
+//   (`usarTexturaTema`). El commutador de tema (`ConmutadorTema`) canvia el
+//   tema de tota l'aplicació.
+// - Una sola `nav`. A partir de 1145 px (punt `lg` de Vuetify) els enllaços
+//   es veuen en línia; per sota, es despleguen amb el botó "Menú" (patró
+//   de divulgació: `aria-expanded` i `aria-controls`). El menú es tanca en
+//   canviar de pàgina, amb Escapada (que torna el focus al botó) i quan el
+//   focus surt de la `nav`, perquè el panell no tapi l'element enfocat
+//   (WCAG 2.4.11).
+// - L'entrada activa la marca l'enrutador amb `aria-current="page"`.
+// - L'idioma és només indicatiu: de moment l'única opció és el català.
+import { ref, useTemplateRef, watch } from 'vue'
+import { useRoute } from 'vue-router'
+
+import ConmutadorTema from '@/compartido/componentes/ConmutadorTema.vue'
+import LogotipoClub from '@/compartido/componentes/LogotipoClub.vue'
+import { ICONOS } from '@/compartido/tema/iconos'
+import { usarTexturaTema } from '@/compartido/tema/usarTexturaTema'
+
+/** Entrades de la navegació principal, en ordre. */
+const ENLACES = [
+  { nombreRuta: 'inicio', claveTexto: 'publica.titulo' },
+  { nombreRuta: 'historia', claveTexto: 'publica.historia.titulo' },
+  { nombreRuta: 'actividades', claveTexto: 'publica.actividades.titulo' },
+  { nombreRuta: 'hazte-socio', claveTexto: 'publica.hazteSocio.titulo' },
+  { nombreRuta: 'actualidad', claveTexto: 'publica.actualidad.titulo' },
+] as const
+
+/** `id` del panell desplegable del menú (per a `aria-controls`). */
+const ID_MENU = 'menu-publico'
+
+const menuAbierto = ref(false)
+const botonMenu = useTemplateRef<{ $el: HTMLElement }>('botonMenu')
+const navegacion = useTemplateRef<HTMLElement>('navegacion')
+const ruta = useRoute()
+const claseTextura = usarTexturaTema()
+
+// En canviar de pàgina, el menú es tanca (el focus ja va al títol nou).
+watch(
+  () => ruta.path,
+  () => {
+    menuAbierto.value = false
+  },
+)
+
+/** Tanca el menú desplegat i torna el focus al botó que l'obre. */
+function cerrarMenu() {
+  if (!menuAbierto.value) {
+    return
+  }
+  menuAbierto.value = false
+  botonMenu.value?.$el.focus()
+}
+
+/**
+ * Tanca el menú, sense moure el focus, quan el focus passa a un element de
+ * fora de la `nav` (p. ex. tabulant fins al contingut principal). Si no hi ha
+ * element de destí (`relatedTarget` nul: clic en una zona no enfocable, la
+ * finestra perd el focus o Safari, que no enfoca els botons en fer-hi clic),
+ * no es tanca: el focus no va a cap element que el panell pugui tapar i
+ * així un clic al botó "Menú" no el tanca i el torna a obrir.
+ */
+function alSalirFoco(evento: FocusEvent) {
+  const destino = evento.relatedTarget
+  if (destino instanceof Node && !navegacion.value?.contains(destino)) {
+    menuAbierto.value = false
+  }
+}
+</script>
+
+<template>
+  <header class="cabecera-publica bg-marco" :class="claseTextura">
+    <div class="cabecera-publica__barra">
+      <router-link
+        :to="{ name: 'inicio' }"
+        class="cabecera-publica__marca"
+        :aria-label="$t('publica.cabecera.enlaceInicio')"
+        data-prueba="enlace-marca"
+      >
+        <LogotipoClub :ancho="120" decorativo />
+      </router-link>
+      <span class="cabecera-publica__desde texto-titular">{{ $t('publica.cabecera.desde') }}</span>
+
+      <nav
+        ref="navegacion"
+        class="cabecera-publica__navegacion"
+        :aria-label="$t('publica.cabecera.navegacionPrincipal')"
+        @keydown.esc="cerrarMenu"
+        @focusout="alSalirFoco"
+      >
+        <v-btn
+          ref="botonMenu"
+          class="cabecera-publica__boton-menu"
+          variant="text"
+          :prepend-icon="menuAbierto ? ICONOS.cerrar : ICONOS.menu"
+          :aria-expanded="menuAbierto ? 'true' : 'false'"
+          :aria-controls="ID_MENU"
+          data-prueba="boton-menu"
+          @click="menuAbierto = !menuAbierto"
+        >
+          {{ $t('publica.cabecera.menu') }}
+        </v-btn>
+
+        <div
+          :id="ID_MENU"
+          class="cabecera-publica__menu bg-marco"
+          :class="[claseTextura, { 'cabecera-publica__menu--abierto': menuAbierto }]"
+        >
+          <ul class="cabecera-publica__enlaces">
+            <li v-for="enlace in ENLACES" :key="enlace.nombreRuta">
+              <router-link
+                :to="{ name: enlace.nombreRuta }"
+                class="cabecera-publica__enlace"
+                :data-prueba="`enlace-${enlace.nombreRuta}`"
+              >
+                {{ $t(enlace.claveTexto) }}
+              </router-link>
+            </li>
+          </ul>
+
+          <div class="cabecera-publica__acciones">
+            <v-btn
+              :to="{ name: 'socios' }"
+              variant="outlined"
+              :prepend-icon="ICONOS.carnet"
+              class="cabecera-publica__socios"
+              data-prueba="enlace-socios"
+            >
+              {{ $t('publica.cabecera.areaSocios') }}
+            </v-btn>
+
+            <ConmutadorTema class="cabecera-publica__tema" />
+
+            <span class="cabecera-publica__idioma texto-titular" data-prueba="indicador-idioma">
+              <span aria-hidden="true">{{ $t('publica.cabecera.idioma.abreviatura') }}</span>
+              <span class="d-sr-only">{{ $t('publica.cabecera.idioma.nombreAccesible') }}</span>
+            </span>
+          </div>
+        </div>
+      </nav>
+    </div>
+  </header>
+</template>
+
+<style scoped>
+/*
+ * Mòbil primer: per defecte, el menú és plegable; a partir de 1145 px (punt
+ * `lg` de Vuetify) els enllaços es mostren en línia. Els colors són tokens
+ * del tema global (`carbon` o `papel`): `marco` per al fons (classe
+ * `bg-marco`) i `on-marco` per al text. El panell desplegable porta el mateix
+ * fons i la mateixa textura que la capçalera; en línia és transparent i sense
+ * textura, perquè no es pinti dues vegades. Les vores són separadors
+ * decoratius.
+ */
+.cabecera-publica {
+  position: relative;
+  z-index: 10;
+  border-bottom: 1px solid rgba(var(--v-theme-on-marco), 0.16);
+}
+
+.cabecera-publica__barra {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 8px 12px;
+}
+
+.cabecera-publica__marca {
+  display: inline-flex;
+  flex: 0 0 auto;
+  border-radius: 4px;
+}
+
+.cabecera-publica__marca :deep(img) {
+  width: 88px;
+}
+
+.cabecera-publica__desde {
+  flex: 0 1 auto;
+  min-width: 0;
+  padding-left: 12px;
+  border-left: 1px solid rgba(var(--v-theme-on-marco), 0.4);
+  font-size: 1.125rem;
+  line-height: 1.1;
+  color: rgb(var(--v-theme-on-marco));
+}
+
+.cabecera-publica__navegacion {
+  margin-left: auto;
+}
+
+/* Panell desplegable: sota la barra, a tota l'amplada de la capçalera. */
+.cabecera-publica__menu {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  padding: 8px 12px 16px;
+  border-bottom: 1px solid rgba(var(--v-theme-on-marco), 0.16);
+}
+
+.cabecera-publica__menu--abierto {
+  display: block;
+}
+
+.cabecera-publica__enlaces {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cabecera-publica__enlace {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 4px;
+  border-radius: 4px;
+  color: rgb(var(--v-theme-on-marco));
+  font-family: var(--mc-fuente-titular);
+  font-size: 1.125rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.cabecera-publica__enlace:hover {
+  text-decoration: underline;
+}
+
+/*
+ * Entrada activa: una barra `acento` (sobre el marc amb textura, en el pitjor
+ * punt, 5,76:1 a `carbon` i 4,05:1 a `papel`; més que el 3:1 dels elements no
+ * textuals, `PAREJAS_NO_TEXTO`) i l'atribut `aria-current`. No depèn només
+ * del color: la barra és una forma.
+ */
+.cabecera-publica__enlace[aria-current='page']::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  bottom: 6px;
+  width: 32px;
+  height: 3px;
+  border-radius: 2px;
+  background-color: rgb(var(--v-theme-acento));
+}
+
+/*
+ * Indicador de focus: `acento` sobre el marc (les mateixes ràtios que la
+ * barra: 5,76:1 i 4,05:1 amb la textura). El mateix per als enllaços i per
+ * als botons (Menú, Àrea de socis i tema).
+ */
+.cabecera-publica__enlace:focus-visible,
+.cabecera-publica__marca:focus-visible,
+.cabecera-publica__boton-menu:focus-visible,
+.cabecera-publica__socios:focus-visible,
+.cabecera-publica__tema:focus-visible {
+  outline: 2px solid rgb(var(--v-theme-acento));
+  outline-offset: 2px;
+}
+
+.cabecera-publica__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.cabecera-publica__idioma {
+  color: rgb(var(--v-theme-on-marco));
+}
+
+@media (min-width: 1145px) {
+  .cabecera-publica__barra {
+    gap: 20px;
+    padding: 12px 24px;
+  }
+
+  .cabecera-publica__marca :deep(img) {
+    width: 120px;
+  }
+
+  .cabecera-publica__desde {
+    padding-left: 20px;
+    font-size: 1.375rem;
+  }
+
+  .cabecera-publica__boton-menu {
+    display: none;
+  }
+
+  .cabecera-publica__menu,
+  .cabecera-publica__menu--abierto {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: static;
+    padding: 0;
+    background-color: transparent;
+    background-image: none;
+    border-bottom: 0;
+  }
+
+  .cabecera-publica__enlaces {
+    display: flex;
+    gap: 8px;
+  }
+
+  .cabecera-publica__enlace {
+    padding: 0 8px;
+  }
+
+  .cabecera-publica__enlace[aria-current='page']::after {
+    left: 8px;
+    right: 8px;
+    width: auto;
+  }
+
+  .cabecera-publica__acciones {
+    margin-top: 0;
+  }
+}
+</style>

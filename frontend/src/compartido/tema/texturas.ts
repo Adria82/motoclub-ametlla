@@ -19,13 +19,23 @@ export interface Textura {
   archivo: string
   /** Classe CSS que l'aplica (definida a `estilos.css`). */
   clase: string
-  /** Tema sobre el qual es fa servir (en pinta el fons `background`). */
+  /** Tema sobre el qual es fa servir (en pinta un dels `FONDOS_CON_TEXTURA`). */
   tema: NombreTema
   /** Únic color de la textura. */
   tinta: string
   /** Opacitat composta màxima: totes les capes superposades en un punt (0–1). */
   opacidadMaxima: number
 }
+
+/**
+ * Tokens de fons que poden portar textura. Per defecte, la classe de textura
+ * pinta el `background` del tema; una classe `bg-<token>` al mateix element
+ * en substitueix el color (p. ex. `bg-marco` a la capçalera i al peu públics),
+ * perquè les classes utilitàries de Vuetify passen per davant de les de
+ * textura (`estilos.css`). Els tests comproven el contrast de les parelles
+ * sobre aquests fons en el pitjor punt de cada textura.
+ */
+export const FONDOS_CON_TEXTURA = ['background', 'marco'] as const
 
 export const TEXTURAS: readonly Textura[] = [
   {
@@ -45,3 +55,16 @@ export const TEXTURAS: readonly Textura[] = [
     opacidadMaxima: 0.09,
   },
 ]
+
+/**
+ * Classe CSS de la textura que correspon a un tema (`textura-papel` per a
+ * `papel`, `textura-grafito` per a `carbon`). Serveix als elements que
+ * segueixen el tema actiu i n'han de pintar el fons amb textura.
+ */
+export function claseTexturaDeTema(tema: NombreTema): string {
+  const textura = TEXTURAS.find((candidata) => candidata.tema === tema)
+  if (textura === undefined) {
+    throw new Error(`Cap textura per al tema "${tema}"`)
+  }
+  return textura.clase
+}

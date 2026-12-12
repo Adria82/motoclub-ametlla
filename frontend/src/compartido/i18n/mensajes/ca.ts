@@ -10,10 +10,59 @@ export default {
     },
     tema: {
       temaClaro: 'Tema clar',
+      temaOscuro: 'Tema fosc',
+    },
+    navegacion: {
+      saltarAlContenido: 'Salta al contingut',
+      paginaCargada: 'Pàgina carregada: {titulo}',
     },
   },
   publica: {
     titulo: 'Inici',
+    historia: {
+      titulo: 'La nostra història',
+    },
+    actividades: {
+      titulo: 'Activitats',
+    },
+    hazteSocio: {
+      titulo: 'Fes-te soci',
+    },
+    actualidad: {
+      titulo: 'Actualitat',
+    },
+    enConstruccion: {
+      mensaje: 'Aquesta secció està en construcció. Aviat hi trobaràs el contingut.',
+      volverInicio: "Torna a l'inici",
+    },
+    cabecera: {
+      enlaceInicio: "Moto Club l'Ametlla: pàgina d'inici",
+      desde: 'Des de 1975',
+      navegacionPrincipal: 'Navegació principal',
+      menu: 'Menú',
+      areaSocios: 'Àrea de socis',
+      idioma: {
+        abreviatura: 'CA',
+        nombreAccesible: 'Idioma: català',
+      },
+    },
+    pie: {
+      club: "Moto Club l'Ametlla",
+      lema: "Des de 1975 · L'Ametlla del Vallès",
+      contacto: {
+        titulo: 'Contacte',
+        correo: 'Correu electrònic',
+        // L'arrova s'escriu com a interpolació literal: sola, vue-i18n la
+        // interpreta com un missatge enllaçat (`@:clau`).
+        correoDemo: "[DEMO] contacte{'@'}example.org",
+      },
+      colaboradores: {
+        titulo: 'Col·laboradors',
+        nombreDemo: '[DEMO] Col·laborador {numero}',
+      },
+      avisoDemo:
+        "[DEMO] Dades de demostració: el contacte i els col·laboradors d'aquest peu no són reals.",
+    },
   },
   socios: {
     titulo: 'Àrea de socis',
@@ -46,7 +95,7 @@ export default {
       preferencia: {
         titulo: 'Preferència de tema',
         descripcion:
-          "El tema fosc (carbó) és el per defecte. El botó activa el tema clar (paper) a tota l'aplicació i el navegador recorda la preferència.",
+          "El tema fosc (carbó) és el per defecte. El botó alterna entre el tema fosc i el clar (paper) a tota l'aplicació, i el navegador recorda la preferència.",
       },
       logotipo: {
         titulo: 'Logotip',

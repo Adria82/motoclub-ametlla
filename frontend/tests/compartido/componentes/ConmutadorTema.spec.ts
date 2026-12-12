@@ -1,8 +1,10 @@
+import type { DOMWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { defineComponent, h } from 'vue'
 import { useTheme } from 'vuetify'
 
 import ConmutadorTema from '@/compartido/componentes/ConmutadorTema.vue'
+import { ICONOS } from '@/compartido/tema/iconos'
 import { CLAVE_PREFERENCIA_TEMA } from '@/compartido/tema/preferencia'
 import { montarConConectores } from '../../utilidades/montar'
 
@@ -18,6 +20,11 @@ const ConmutadorConTema = defineComponent({
   },
 })
 
+/** Traç SVG de la icona del botó. */
+function trazoIcono(boton: Pick<DOMWrapper<Element>, 'get'>) {
+  return boton.get('.v-icon svg path').attributes('d')
+}
+
 describe('ConmutadorTema', () => {
   beforeEach(() => {
     localStorage.clear()
@@ -27,12 +34,13 @@ describe('ConmutadorTema', () => {
     localStorage.clear()
   })
 
-  it('és un botó amb etiqueta traduïda, no premut amb el tema carbon', () => {
+  it('amb el tema carbon diu "Tema clar", sense aria-pressed', () => {
     const conmutador = montarConConectores(ConmutadorTema)
 
     const boton = conmutador.get('button')
     expect(boton.text()).toBe('Tema clar')
-    expect(boton.attributes('aria-pressed')).toBe('false')
+    expect(boton.attributes('aria-pressed')).toBeUndefined()
+    expect(trazoIcono(boton)).toBe(ICONOS.temaClaro)
   })
 
   it('té la icona com a element decoratiu', () => {
@@ -43,7 +51,7 @@ describe('ConmutadorTema', () => {
     expect(icono.find('svg path').exists()).toBe(true)
   })
 
-  it('canvia el tema global a papel, el desa i torna a carbon', async () => {
+  it('canvia el tema global a papel, el desa, diu "Tema fosc" i torna a carbon', async () => {
     const pagina = montarConConectores(ConmutadorConTema)
     const boton = pagina.get('button')
     expect(pagina.get('[data-prueba="tema-global"]').text()).toBe('carbon')
@@ -51,19 +59,26 @@ describe('ConmutadorTema', () => {
     await boton.trigger('click')
 
     expect(pagina.get('[data-prueba="tema-global"]').text()).toBe('papel')
-    expect(boton.attributes('aria-pressed')).toBe('true')
+    expect(boton.text()).toBe('Tema fosc')
+    expect(trazoIcono(boton)).toBe(ICONOS.temaOscuro)
+    expect(boton.attributes('aria-pressed')).toBeUndefined()
     expect(localStorage.getItem(CLAVE_PREFERENCIA_TEMA)).toBe('papel')
 
     await boton.trigger('click')
 
     expect(pagina.get('[data-prueba="tema-global"]').text()).toBe('carbon')
-    expect(boton.attributes('aria-pressed')).toBe('false')
+    expect(boton.text()).toBe('Tema clar')
+    expect(trazoIcono(boton)).toBe(ICONOS.temaClaro)
+    expect(boton.attributes('aria-pressed')).toBeUndefined()
     expect(localStorage.getItem(CLAVE_PREFERENCIA_TEMA)).toBe('carbon')
   })
 
-  it('es mostra premut si el tema inicial és papel', () => {
+  it('diu "Tema fosc" si el tema inicial és papel', () => {
     const conmutador = montarConConectores(ConmutadorTema, { temaInicial: 'papel' })
 
-    expect(conmutador.get('button').attributes('aria-pressed')).toBe('true')
+    const boton = conmutador.get('button')
+    expect(boton.text()).toBe('Tema fosc')
+    expect(trazoIcono(boton)).toBe(ICONOS.temaOscuro)
+    expect(boton.attributes('aria-pressed')).toBeUndefined()
   })
 })

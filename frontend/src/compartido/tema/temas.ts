@@ -71,6 +71,10 @@ const CARBON: DefinicionTema = {
     'on-surface-light': PALETA.blancoRoto,
     'surface-variant': PALETA.blancoRoto,
     'on-surface-variant': PALETA.negroCarbon,
+    // Marc de la web pública (capçalera i peu). Al carbó és igual que el fons:
+    // el marc no es distingeix del contingut.
+    marco: PALETA.negroCarbon,
+    'on-marco': PALETA.blancoRoto,
     // Vermell del logotip com a fons (botons plens). Com a text sobre fosc no
     // arriba a l'AA: per al text vermell cal fer servir `acento`.
     primary: PALETA.rojoLogo,
@@ -126,6 +130,10 @@ const PAPEL: DefinicionTema = {
     'on-surface-light': PALETA.negroCarbon,
     'surface-variant': PALETA.grisGrafito,
     'on-surface-variant': PALETA.blancoRoto,
+    // Marc de la web pública (capçalera i peu): paper envellit, perquè es
+    // distingeixi del contingut en blanc trencat.
+    marco: PALETA.beigeEnvejecido,
+    'on-marco': PALETA.negroCarbon,
     primary: PALETA.rojoLogo,
     'on-primary': PALETA.cremaLogo,
     'primary-darken-1': PALETA.rojoOscuro,
@@ -207,6 +215,13 @@ export const PAREJAS_CONTRASTE: readonly ParejaContraste[] = [
   { texto: 'on-surface-light', fondo: 'surface-light' },
   { texto: 'on-surface-bright', fondo: 'surface-bright' },
   { texto: 'on-surface-variant', fondo: 'surface-variant' },
+  // Marc de la web pública. El text secundari del marc (`text-medium-emphasis`)
+  // es pinta amb `on-background`, que és igual que `on-marco` als dos temes
+  // (ho comprova un test). `acento` sobre el marc NO és una parella de text:
+  // amb la textura de paper en el seu pitjor punt només fa 4,05:1 (vegeu
+  // `PAREJAS_NO_TEXTO`).
+  { texto: 'on-marco', fondo: 'marco' },
+  { texto: 'on-marco', fondo: 'marco', enfasis: 'media' },
   { texto: 'on-primary', fondo: 'primary' },
   { texto: 'on-primary-darken-1', fondo: 'primary-darken-1' },
   { texto: 'on-secondary', fondo: 'secondary' },
@@ -224,6 +239,22 @@ export const PAREJAS_CONTRASTE: readonly ParejaContraste[] = [
     { texto: token, fondo: 'surface' },
     { texto: `on-${token}`, fondo: token },
   ]),
+]
+
+/**
+ * Parelles d'elements NO textuals (WCAG 1.4.11: vores, indicadors i focus)
+ * amb el fons, que han d'arribar al 3:1 als dos temes, també sobre la
+ * textura en el seu pitjor punt (ho exigeix un test). `texto` és el color de
+ * l'element (p. ex. la barra o el contorn de focus).
+ *
+ * - `acento` sobre `marco`: barra de l'entrada activa i contorn de focus de
+ *   la capçalera pública. Com a text no arriba a l'AA amb la textura de
+ *   paper (4,05:1): no s'hi pot fer servir per a text.
+ * - `on-marco` sobre `marco`: vores dels botons `outlined` de la capçalera.
+ */
+export const PAREJAS_NO_TEXTO: readonly ParejaContraste[] = [
+  { texto: 'acento', fondo: 'marco' },
+  { texto: 'on-marco', fondo: 'marco' },
 ]
 
 /** Valor hexadecimal d'un token d'un tema. Llança un error si no existeix. */
