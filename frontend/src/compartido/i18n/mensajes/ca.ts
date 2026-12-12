@@ -22,6 +22,27 @@ export default {
     historia: {
       titulo: 'La nostra història',
     },
+    // Etiquetes de l'arxiu històric (`areas/publica/patrimonio/tipos.ts`).
+    patrimonio: {
+      tipoAcontecimiento: {
+        competicion: 'Competició',
+        actividadSocial: 'Activitat social',
+        concentracion: 'Concentració',
+        hito: 'Fita del club',
+      },
+      tipoMultimedia: {
+        fotografia: 'Fotografia',
+        cartel: 'Cartell',
+        recortePrensa: 'Retall de premsa',
+        documento: 'Document',
+      },
+      autenticidad: {
+        autentico: 'Material autèntic',
+        recreacion: 'Recreació artística',
+        sinVerificar: 'Autenticitat sense verificar',
+      },
+      pendienteDocumentar: 'Pendent de documentar',
+    },
     actividades: {
       titulo: 'Activitats',
     },

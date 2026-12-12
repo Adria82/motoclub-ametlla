@@ -1,0 +1,19 @@
+[
+  {
+    "id": "lugar-01",
+    "slug": "paratge-fictici-a",
+    "nombre": "[DEMO] Paratge fictici A",
+    "descripcion": "[DEMO] Lloc inventat per a la demostració."
+  },
+  {
+    "id": "lugar-02",
+    "slug": "indret-fictici-b",
+    "nombre": "[DEMO] Indret fictici B",
+    "descripcion": "[DEMO] Lloc inventat per a la demostració."
+  },
+  {
+    "id": "lugar-03",
+    "slug": "espai-fictici-c",
+    "nombre": "[DEMO] Espai fictici C"
+  }
+]

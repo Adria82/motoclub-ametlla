@@ -1,0 +1,25 @@
+[
+  {
+    "id": "persona-01",
+    "slug": "persona-de-mostra-a",
+    "nombre": "[DEMO] Persona de mostra A",
+    "descripcion": "[DEMO] Pilot fictici, inventat per a la demostració."
+  },
+  {
+    "id": "persona-02",
+    "slug": "persona-de-mostra-b",
+    "nombre": "[DEMO] Persona de mostra B",
+    "descripcion": "[DEMO] Organitzadora fictícia d'activitats, inventada per a la demostració."
+  },
+  {
+    "id": "persona-03",
+    "slug": "persona-de-mostra-c",
+    "nombre": "[DEMO] Persona de mostra C",
+    "descripcion": "[DEMO] Voluntari fictici, inventat per a la demostració."
+  },
+  {
+    "id": "persona-04",
+    "slug": "persona-de-mostra-d",
+    "nombre": "[DEMO] Persona de mostra D"
+  }
+]

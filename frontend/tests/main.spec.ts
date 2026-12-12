@@ -1,7 +1,10 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, onTestFinished, vi } from 'vitest'
+import type { App } from 'vue'
+
+import { usarRepositorioPatrimonio } from '@/areas/publica/patrimonio/inyeccion'
 
 const SRC = resolve(import.meta.dirname, '../src')
 
@@ -31,5 +34,34 @@ describe("ordre d'importació dels estils de Vuetify", () => {
 
     expect(modulos[0]).toBe('vuetify/styles')
     expect(modulos[1]).toBe('@/compartido/tema/estilos.css')
+  })
+})
+
+// `main.ts` és l'únic lloc on es tria la implementació del repositori de
+// l'arxiu històric: es comprova muntant l'aplicació real.
+describe("repositori de l'arxiu històric a l'arrel de composició", () => {
+  // Importar `main.ts` transforma tota l'aplicació: en fred i amb la resta de
+  // tests en paral·lel, pot passar dels 5 s per defecte.
+  it('main.ts proveeix un repositori que respon consultes', { timeout: 30000 }, async () => {
+    // jsdom no implementa `window.scrollTo`, que fa servir l'enrutador.
+    const desplazamiento = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined)
+    onTestFinished(() => desplazamiento.mockRestore())
+    const contenedor = document.createElement('div')
+    contenedor.id = 'app'
+    document.body.appendChild(contenedor)
+    onTestFinished(() => contenedor.remove())
+
+    await import('@/main')
+    // Vue desa l'aplicació muntada al contenidor (`__vue_app__`).
+    const aplicacion = (contenedor as unknown as { __vue_app__?: App }).__vue_app__
+    expect(aplicacion).toBeDefined()
+    onTestFinished(() => aplicacion?.unmount())
+    // Espera que l'enrutador hagi carregat la pàgina inicial abans d'acabar.
+    await aplicacion!.config.globalProperties.$router.isReady()
+
+    const repositorio = aplicacion!.runWithContext(() => usarRepositorioPatrimonio())
+    const resultado = await repositorio.listarDecadas()
+
+    expect(resultado.tipo).toBe('respuesta')
   })
 })

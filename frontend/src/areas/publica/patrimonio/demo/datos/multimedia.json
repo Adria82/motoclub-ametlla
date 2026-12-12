@@ -1,0 +1,200 @@
+[
+  {
+    "id": "multimedia-01",
+    "slug": "fotografia-de-mostra-1",
+    "titulo": "[DEMO] Fotografia de mostra 1",
+    "tipo": "fotografia",
+    "textoAlternativo": "[DEMO] Marcador de posició gris: no hi ha cap fotografia real.",
+    "descripcion": "[DEMO] Element de demostració pendent de verificar. No és una fotografia real.",
+    "fecha": {
+      "anio": 1979,
+      "mes": 6,
+      "dia": 17,
+      "aproximada": false
+    },
+    "autenticidad": "sinVerificar",
+    "procedencia": {
+      "estado": "documentada",
+      "descripcion": "[DEMO] Procedència fictícia: fons de demostració, sense cap original real.",
+      "autoria": "[DEMO] Persona de mostra C"
+    },
+    "derechos": {
+      "estado": "documentados",
+      "descripcion": "[DEMO] Drets d'ús ficticis: imatge de marcador de posició creada per a la demostració."
+    },
+    "archivo": {
+      "marcador": "horizontal"
+    }
+  },
+  {
+    "id": "multimedia-02",
+    "slug": "cartell-de-mostra-1",
+    "titulo": "[DEMO] Cartell de mostra 1",
+    "tipo": "cartel",
+    "textoAlternativo": "[DEMO] Marcador de posició gris vertical: no hi ha cap document real.",
+    "descripcion": "[DEMO] Recreació artística de demostració.",
+    "fecha": {
+      "anio": 1984,
+      "mes": 5,
+      "aproximada": false
+    },
+    "autenticidad": "recreacion",
+    "procedencia": {
+      "estado": "documentada",
+      "descripcion": "[DEMO] Recreació artística feta per a la demostració, no és material d'època.",
+      "autoria": "[DEMO] Il·lustradora fictícia"
+    },
+    "derechos": {
+      "estado": "documentados",
+      "descripcion": "[DEMO] Drets d'ús ficticis: imatge de marcador de posició creada per a la demostració."
+    },
+    "archivo": {
+      "marcador": "vertical"
+    }
+  },
+  {
+    "id": "multimedia-03",
+    "slug": "retall-de-premsa-de-mostra-1",
+    "titulo": "[DEMO] Retall de premsa de mostra 1",
+    "tipo": "recortePrensa",
+    "textoAlternativo": "[DEMO] Marcador de posició gris vertical: no hi ha cap document real.",
+    "descripcion": "[DEMO] Retall de demostració amb la procedència i els drets pendents.",
+    "autenticidad": "sinVerificar",
+    "procedencia": {
+      "estado": "pendiente"
+    },
+    "derechos": {
+      "estado": "pendiente"
+    },
+    "archivo": {
+      "marcador": "vertical"
+    }
+  },
+  {
+    "id": "multimedia-04",
+    "slug": "document-de-mostra-1",
+    "titulo": "[DEMO] Document de mostra 1",
+    "tipo": "documento",
+    "textoAlternativo": "[DEMO] Marcador de posició gris vertical: no hi ha cap document real.",
+    "fecha": {
+      "anio": 1977,
+      "aproximada": true
+    },
+    "autenticidad": "sinVerificar",
+    "procedencia": {
+      "estado": "documentada",
+      "descripcion": "[DEMO] Procedència fictícia: fons de demostració, sense cap original real."
+    },
+    "derechos": {
+      "estado": "pendiente"
+    },
+    "archivo": {
+      "marcador": "vertical"
+    }
+  },
+  {
+    "id": "multimedia-05",
+    "slug": "fotografia-de-mostra-2",
+    "titulo": "[DEMO] Fotografia de mostra 2",
+    "tipo": "fotografia",
+    "textoAlternativo": "[DEMO] Marcador de posició gris: no hi ha cap fotografia real.",
+    "autenticidad": "sinVerificar",
+    "procedencia": {
+      "estado": "pendiente"
+    },
+    "derechos": {
+      "estado": "documentados",
+      "descripcion": "[DEMO] Drets d'ús ficticis: imatge de marcador de posició creada per a la demostració."
+    },
+    "archivo": {
+      "marcador": "horizontal"
+    }
+  },
+  {
+    "id": "multimedia-06",
+    "slug": "fotografia-de-mostra-3",
+    "titulo": "[DEMO] Fotografia de mostra 3",
+    "tipo": "fotografia",
+    "textoAlternativo": "[DEMO] Marcador de posició gris: no hi ha cap fotografia real.",
+    "descripcion": "[DEMO] Recreació artística de demostració.",
+    "fecha": {
+      "anio": 2008,
+      "aproximada": false
+    },
+    "autenticidad": "recreacion",
+    "procedencia": {
+      "estado": "documentada",
+      "descripcion": "[DEMO] Recreació artística feta per a la demostració, no és material d'època.",
+      "autoria": "[DEMO] Il·lustradora fictícia"
+    },
+    "derechos": {
+      "estado": "documentados",
+      "descripcion": "[DEMO] Drets d'ús ficticis: imatge de marcador de posició creada per a la demostració."
+    },
+    "archivo": {
+      "marcador": "horizontal"
+    }
+  },
+  {
+    "id": "multimedia-07",
+    "slug": "fotografia-de-mostra-4",
+    "titulo": "[DEMO] Fotografia de mostra 4",
+    "tipo": "fotografia",
+    "textoAlternativo": "[DEMO] Marcador de posició gris: no hi ha cap fotografia real.",
+    "descripcion": "[DEMO] Element de demostració pendent de verificar. No és una fotografia real.",
+    "fecha": {
+      "anio": 1992,
+      "mes": 7,
+      "aproximada": false
+    },
+    "autenticidad": "sinVerificar",
+    "procedencia": {
+      "estado": "documentada",
+      "descripcion": "[DEMO] Procedència fictícia: fons de demostració, sense cap original real.",
+      "autoria": "[DEMO] Persona de mostra C"
+    },
+    "derechos": {
+      "estado": "documentados",
+      "descripcion": "[DEMO] Drets d'ús ficticis: imatge de marcador de posició creada per a la demostració."
+    },
+    "archivo": {
+      "marcador": "horizontal"
+    }
+  },
+  {
+    "id": "multimedia-08",
+    "slug": "cartell-de-mostra-2",
+    "titulo": "[DEMO] Cartell de mostra 2",
+    "tipo": "cartel",
+    "textoAlternativo": "[DEMO] Marcador de posició gris vertical: no hi ha cap document real.",
+    "autenticidad": "sinVerificar",
+    "procedencia": {
+      "estado": "pendiente"
+    },
+    "derechos": {
+      "estado": "pendiente"
+    },
+    "archivo": {
+      "marcador": "vertical"
+    }
+  },
+  {
+    "id": "multimedia-09",
+    "slug": "fotografia-de-mostra-5",
+    "titulo": "[DEMO] Fotografia de mostra 5",
+    "tipo": "fotografia",
+    "textoAlternativo": "[DEMO] Marcador de posició gris: no hi ha cap fotografia real.",
+    "descripcion": "[DEMO] Element de demostració sense data, pendent de verificar. No és una fotografia real.",
+    "autenticidad": "sinVerificar",
+    "procedencia": {
+      "estado": "pendiente"
+    },
+    "derechos": {
+      "estado": "documentados",
+      "descripcion": "[DEMO] Drets d'ús ficticis: imatge de marcador de posició creada per a la demostració."
+    },
+    "archivo": {
+      "marcador": "horizontal"
+    }
+  }
+]

@@ -1,0 +1,203 @@
+[
+  {
+    "id": "acontecimiento-01",
+    "slug": "fita-de-mostra-dels-primers-anys",
+    "titulo": "[DEMO] Fita de mostra dels primers anys",
+    "tipo": "hito",
+    "fecha": {
+      "anio": 1977,
+      "aproximada": true
+    },
+    "resumen": "[DEMO] Resum de demostració d'un esdeveniment inventat.",
+    "relato": "[DEMO] Text de demostració. Aquest esdeveniment és inventat i no descriu cap fet real del club: serveix per provar la cronologia i la fitxa.\n\nSegon paràgraf de mostra, per provar com es presenten els relats de més d'un paràgraf.",
+    "protagonistaIds": ["persona-01", "persona-02"],
+    "multimediaIds": ["multimedia-04"],
+    "fuenteIds": ["fuente-01"]
+  },
+  {
+    "id": "acontecimiento-02",
+    "slug": "competicio-de-trial-de-mostra-1",
+    "titulo": "[DEMO] Competició de trial de mostra 1",
+    "tipo": "competicion",
+    "fecha": {
+      "anio": 1979,
+      "mes": 6,
+      "dia": 17,
+      "aproximada": false
+    },
+    "resumen": "[DEMO] Resum de demostració d'un esdeveniment inventat.",
+    "relato": "[DEMO] Text de demostració. Aquest esdeveniment és inventat i no descriu cap fet real del club: serveix per provar la cronologia i la fitxa.\n\nSegon paràgraf de mostra, per provar com es presenten els relats de més d'un paràgraf.",
+    "lugarId": "lugar-01",
+    "protagonistaIds": ["persona-01"],
+    "multimediaIds": ["multimedia-01", "multimedia-03"],
+    "fuenteIds": ["fuente-01", "fuente-02"]
+  },
+  {
+    "id": "acontecimiento-03",
+    "slug": "sopar-social-de-mostra",
+    "titulo": "[DEMO] Sopar social de mostra",
+    "tipo": "actividadSocial",
+    "fecha": {
+      "anio": 1984,
+      "aproximada": false
+    },
+    "resumen": "[DEMO] Resum de demostració d'un esdeveniment inventat.",
+    "lugarId": "lugar-03",
+    "protagonistaIds": ["persona-02", "persona-03"],
+    "multimediaIds": [],
+    "fuenteIds": []
+  },
+  {
+    "id": "acontecimiento-04",
+    "slug": "concentracio-de-mostra-de-primavera",
+    "titulo": "[DEMO] Concentració de mostra de primavera",
+    "tipo": "concentracion",
+    "fecha": {
+      "anio": 1984,
+      "mes": 5,
+      "aproximada": false
+    },
+    "resumen": "[DEMO] Resum de demostració d'un esdeveniment inventat.",
+    "relato": "[DEMO] Text de demostració. Aquest esdeveniment és inventat i no descriu cap fet real del club: serveix per provar la cronologia i la fitxa.\n\nSegon paràgraf de mostra, per provar com es presenten els relats de més d'un paràgraf.",
+    "lugarId": "lugar-03",
+    "protagonistaIds": [],
+    "multimediaIds": ["multimedia-02"],
+    "fuenteIds": ["fuente-03"]
+  },
+  {
+    "id": "acontecimiento-05",
+    "slug": "competicio-de-trial-de-mostra-2",
+    "titulo": "[DEMO] Competició de trial de mostra 2",
+    "tipo": "competicion",
+    "fecha": {
+      "anio": 1984,
+      "mes": 5,
+      "dia": 12,
+      "aproximada": false
+    },
+    "resumen": "[DEMO] Resum de demostració d'un esdeveniment inventat.",
+    "relato": "[DEMO] Text de demostració. Aquest esdeveniment és inventat i no descriu cap fet real del club: serveix per provar la cronologia i la fitxa.\n\nSegon paràgraf de mostra, per provar com es presenten els relats de més d'un paràgraf.",
+    "lugarId": "lugar-01",
+    "protagonistaIds": ["persona-01", "persona-04"],
+    "multimediaIds": [],
+    "fuenteIds": []
+  },
+  {
+    "id": "acontecimiento-06",
+    "slug": "sortida-social-de-mostra",
+    "titulo": "[DEMO] Sortida social de mostra",
+    "tipo": "actividadSocial",
+    "fecha": {
+      "anio": 1988,
+      "mes": 10,
+      "dia": 2,
+      "aproximada": false
+    },
+    "protagonistaIds": ["persona-03"],
+    "multimediaIds": [],
+    "fuenteIds": []
+  },
+  {
+    "id": "acontecimiento-07",
+    "slug": "prova-esportiva-de-mostra",
+    "titulo": "[DEMO] Prova esportiva de mostra",
+    "tipo": "competicion",
+    "fecha": {
+      "anio": 1992,
+      "mes": 7,
+      "aproximada": false
+    },
+    "resumen": "[DEMO] Resum de demostració d'un esdeveniment inventat.",
+    "relato": "[DEMO] Text de demostració. Aquest esdeveniment és inventat i no descriu cap fet real del club: serveix per provar la cronologia i la fitxa.\n\nSegon paràgraf de mostra, per provar com es presenten els relats de més d'un paràgraf.",
+    "lugarId": "lugar-02",
+    "protagonistaIds": ["persona-04"],
+    "multimediaIds": ["multimedia-07", "multimedia-08"],
+    "fuenteIds": ["fuente-02"]
+  },
+  {
+    "id": "acontecimiento-08",
+    "slug": "concentracio-de-mostra-dels-noranta",
+    "titulo": "[DEMO] Concentració de mostra dels noranta",
+    "tipo": "concentracion",
+    "fecha": {
+      "anio": 1996,
+      "mes": 4,
+      "dia": 21,
+      "aproximada": false
+    },
+    "resumen": "[DEMO] Resum de demostració d'un esdeveniment inventat.",
+    "relato": "[DEMO] Text de demostració. Aquest esdeveniment és inventat i no descriu cap fet real del club: serveix per provar la cronologia i la fitxa.\n\nSegon paràgraf de mostra, per provar com es presenten els relats de més d'un paràgraf.",
+    "lugarId": "lugar-03",
+    "protagonistaIds": [],
+    "multimediaIds": ["multimedia-05"],
+    "fuenteIds": []
+  },
+  {
+    "id": "acontecimiento-09",
+    "slug": "fita-de-mostra-del-canvi-de-segle",
+    "titulo": "[DEMO] Fita de mostra del canvi de segle",
+    "tipo": "hito",
+    "fecha": {
+      "anio": 2003,
+      "aproximada": true
+    },
+    "resumen": "[DEMO] Resum de demostració d'un esdeveniment inventat.",
+    "relato": "[DEMO] Text de demostració. Aquest esdeveniment és inventat i no descriu cap fet real del club: serveix per provar la cronologia i la fitxa.\n\nSegon paràgraf de mostra, per provar com es presenten els relats de més d'un paràgraf.",
+    "protagonistaIds": ["persona-02"],
+    "multimediaIds": [],
+    "fuenteIds": ["fuente-03"]
+  },
+  {
+    "id": "acontecimiento-10",
+    "slug": "competicio-de-trial-de-mostra-3",
+    "titulo": "[DEMO] Competició de trial de mostra 3",
+    "tipo": "competicion",
+    "fecha": {
+      "anio": 2008,
+      "mes": 9,
+      "dia": 14,
+      "aproximada": false
+    },
+    "resumen": "[DEMO] Resum de demostració d'un esdeveniment inventat.",
+    "relato": "[DEMO] Text de demostració. Aquest esdeveniment és inventat i no descriu cap fet real del club: serveix per provar la cronologia i la fitxa.\n\nSegon paràgraf de mostra, per provar com es presenten els relats de més d'un paràgraf.",
+    "lugarId": "lugar-01",
+    "protagonistaIds": ["persona-01"],
+    "multimediaIds": ["multimedia-06"],
+    "fuenteIds": []
+  },
+  {
+    "id": "acontecimiento-11",
+    "slug": "jornada-de-portes-obertes-de-mostra",
+    "titulo": "[DEMO] Jornada de portes obertes de mostra",
+    "tipo": "actividadSocial",
+    "fecha": {
+      "anio": 2015,
+      "mes": 3,
+      "aproximada": false
+    },
+    "resumen": "[DEMO] Resum de demostració d'un esdeveniment inventat.",
+    "relato": "[DEMO] Text de demostració. Aquest esdeveniment és inventat i no descriu cap fet real del club: serveix per provar la cronologia i la fitxa.\n\nSegon paràgraf de mostra, per provar com es presenten els relats de més d'un paràgraf.",
+    "lugarId": "lugar-02",
+    "protagonistaIds": ["persona-03"],
+    "multimediaIds": ["multimedia-05"],
+    "fuenteIds": []
+  },
+  {
+    "id": "acontecimiento-12",
+    "slug": "trobada-de-mostra-recent",
+    "titulo": "[DEMO] Trobada de mostra recent",
+    "tipo": "concentracion",
+    "fecha": {
+      "anio": 2024,
+      "mes": 6,
+      "dia": 8,
+      "aproximada": false
+    },
+    "resumen": "[DEMO] Resum de demostració d'un esdeveniment inventat.",
+    "relato": "[DEMO] Text de demostració. Aquest esdeveniment és inventat i no descriu cap fet real del club: serveix per provar la cronologia i la fitxa.\n\nSegon paràgraf de mostra, per provar com es presenten els relats de més d'un paràgraf.",
+    "lugarId": "lugar-03",
+    "protagonistaIds": ["persona-02", "persona-03"],
+    "multimediaIds": [],
+    "fuenteIds": ["fuente-02"]
+  }
+]
