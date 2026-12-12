@@ -6,16 +6,17 @@ tipografies, icones, textures i vores. Es registra a `crearVuetify()`
 
 ## Fitxers
 
-| Fitxer           | Contingut                                                                                                        |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `paleta.ts`      | Colors base en hexadecimal. **Únic lloc** on s'escriuen colors (a més dels SVG de `recursos/`).                  |
-| `temas.ts`       | Temes `carbon` i `papel` (tokens → colors de la paleta) i parelles de contrast permeses.                         |
-| `contraste.ts`   | Luminància relativa i ràtio de contrast WCAG 2.x (funcions pures).                                               |
-| `texturas.ts`    | Tinta i opacitat màxima de cada textura, per comprovar-ne el contrast.                                           |
-| `preferencia.ts` | Lectura i escriptura validades del tema triat (`localStorage`, clau `motoclub.tema`).                            |
-| `iconos.ts`      | Icones de l'aplicació (`ICONOS`), traços SVG de `@mdi/js`.                                                       |
-| `estilos.css`    | Tipus de lletra, tokens de tipografia, textures i vores esquinçades.                                             |
-| `recursos/`      | `logo.svg` (còpia exacta de `docs/projecte/img/logo.svg`; no es modifica mai), textures i màscares de les vores. |
+| Fitxer               | Contingut                                                                                                        |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `paleta.ts`          | Colors base en hexadecimal. **Únic lloc** on s'escriuen colors (a més dels SVG de `recursos/`).                  |
+| `temas.ts`           | Temes `carbon` i `papel` (tokens → colors de la paleta) i parelles de contrast permeses (text i no textuals).    |
+| `contraste.ts`       | Luminància relativa i ràtio de contrast WCAG 2.x (funcions pures).                                               |
+| `texturas.ts`        | Tinta i opacitat màxima de cada textura, fons que poden portar textura i classe de la textura de cada tema.      |
+| `usarTexturaTema.ts` | Composable: classe de la textura del tema actiu, per als elements que segueixen el tema (capçalera i peu).       |
+| `preferencia.ts`     | Lectura i escriptura validades del tema triat (`localStorage`, clau `motoclub.tema`).                            |
+| `iconos.ts`          | Icones de l'aplicació (`ICONOS`), traços SVG de `@mdi/js`.                                                       |
+| `estilos.css`        | Tipus de lletra, tokens de tipografia, textures i vores esquinçades.                                             |
+| `recursos/`          | `logo.svg` (còpia exacta de `docs/projecte/img/logo.svg`; no es modifica mai), textures i màscares de les vores. |
 
 ## Temes
 
@@ -31,14 +32,15 @@ tipografies, icones, textures i vores. Es registra a `crearVuetify()`
 Tots dos temes tenen els mateixos tokens, cadascun amb el seu `on-*` (color
 del text a sobre):
 
-| Token                                                                         | Ús                                                                                  |
-| ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `background`, `surface`, `surface-light`, `surface-bright`, `surface-variant` | Fons i superfícies                                                                  |
-| `primary`                                                                     | Vermell del logotip (`#C8102E`), vermell de competició: botons plens i fons         |
-| `secondary`                                                                   | Crema del logotip (carbó) o blau del logotip (paper)                                |
-| `acento`                                                                      | **Text i enllaços en vermell**: vermell clar al carbó, vermell del logotip al paper |
-| `rojo-club`, `azul-club`, `crema-club`                                        | Colors del logotip com a fons de marca                                              |
-| `success`, `info`, `warning`, `error`                                         | Estats; serveixen com a text i com a fons                                           |
+| Token                                                                         | Ús                                                                                                |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `background`, `surface`, `surface-light`, `surface-bright`, `surface-variant` | Fons i superfícies                                                                                |
+| `marco`                                                                       | Marc de la web pública (capçalera i peu): igual que `background` al carbó, beix envellit al paper |
+| `primary`                                                                     | Vermell del logotip (`#C8102E`), vermell de competició: botons plens i fons                       |
+| `secondary`                                                                   | Crema del logotip (carbó) o blau del logotip (paper)                                              |
+| `acento`                                                                      | **Text i enllaços en vermell**: vermell clar al carbó, vermell del logotip al paper               |
+| `rojo-club`, `azul-club`, `crema-club`                                        | Colors del logotip com a fons de marca                                                            |
+| `success`, `info`, `warning`, `error`                                         | Estats; serveixen com a text i com a fons                                                         |
 
 Es fan servir així:
 
@@ -66,6 +68,17 @@ La vora dels camps (`v-text-field`, `v-select`…) té una opacitat de 0,55
 (`OPACIDAD_BORDE_CAMPO`, a `estilos.css`) en lloc del 0,38 de Vuetify,
 perquè arribi al 3:1 dels components (WCAG 1.4.11) als dos temes. Ho
 comprova un test.
+
+`PAREJAS_NO_TEXTO` (també a `temas.ts`) llista els elements no textuals
+(barres, contorns de focus, vores) que han d'arribar al 3:1 (WCAG 1.4.11),
+també sobre la textura. Per exemple, `acento` sobre `marco` hi és perquè
+la barra de l'entrada activa i el focus de la capçalera pública fan 4,05:1
+al paper amb la textura; per això **no** és una parella de text: al marc,
+el text vermell no està permès.
+
+El text secundari (`text-medium-emphasis`) de Vuetify sempre es pinta amb
+`on-background`, sigui quin sigui el fons. Per això `on-marco` és igual que
+`on-background` als dos temes (ho comprova un test).
 
 Els enllaços de text (`<a>` sense classes de Vuetify) es pinten amb
 `acento`. Els components de Vuetify que es mostren com a enllaç (`v-btn`,
@@ -100,12 +113,17 @@ Classes: `texto-titular` (lletra de titular sense ser un encapçalament) i
 
 ## Textures i vores
 
-| Classe                                                                    | Efecte                                                         |
-| ------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| `textura-papel`                                                           | Fons `background` amb taques i fibres de paper (per a `papel`) |
-| `textura-grafito`                                                         | Fons `background` amb traços de grafit (per a `carbon`)        |
-| `borde-rasgado-superior`, `borde-rasgado-inferior`, `borde-rasgado-ambos` | Retalla la vora amb una màscara i hi afegeix marge interior    |
+| Classe                                                                    | Efecte                                                      |
+| ------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `textura-papel`                                                           | Fons amb taques i fibres de paper (per a `papel`)           |
+| `textura-grafito`                                                         | Fons amb traços de grafit (per a `carbon`)                  |
+| `borde-rasgado-superior`, `borde-rasgado-inferior`, `borde-rasgado-ambos` | Retalla la vora amb una màscara i hi afegeix marge interior |
 
+- Per defecte, la textura es pinta sobre el `background` del tema. Amb una
+  classe `bg-<token>` al mateix element, sobre el color d'aquest token
+  (p. ex. `bg-marco textura-papel` a la capçalera i al peu públics). Els
+  tokens que poden portar textura són a `FONDOS_CON_TEXTURA`
+  (`texturas.ts`), i els tests en comproven el contrast en el pitjor punt.
 - Les textures són SVG estàtics (sense `feTurbulence`), molt subtils i en
   mosaic de 240 px. A mòbil (< 600 px) i en mode de colors forçats no es
   mostren. `opacidadMaxima` (`texturas.ts`) és l'opacitat composta de totes

@@ -1,0 +1,286 @@
+// Maquetació de la web pública: capçalera, navegació, contingut principal i
+// peu, muntada dins de l'aplicació sencera.
+import { flushPromises, type VueWrapper } from '@vue/test-utils'
+import { afterEach, describe, expect, it } from 'vitest'
+
+import { CLAVE_PREFERENCIA_TEMA } from '@/compartido/tema/preferencia'
+import type { NombreTema } from '@/compartido/tema/temas'
+import { montarAplicacion } from '../../utilidades/montar'
+
+/** Entrades de la navegació: ruta, nom de la ruta i text. */
+const ENTRADAS = [
+  ['/', 'inicio', 'Inici'],
+  ['/historia', 'historia', 'La nostra història'],
+  ['/actividades', 'actividades', 'Activitats'],
+  ['/hazte-socio', 'hazte-socio', 'Fes-te soci'],
+  ['/actualidad', 'actualidad', 'Actualitat'],
+] as const
+
+/**
+ * Comprova que la capçalera i el peu segueixen el tema global: cap
+ * `v-theme-provider` propi (el tema que els aplica és el de l'aplicació) i la
+ * textura del tema indicat, també al panell desplegable del menú.
+ */
+function esperarTemaMaquetacion(envoltorio: VueWrapper, tema: NombreTema) {
+  const textura = tema === 'papel' ? 'textura-papel' : 'textura-grafito'
+  const texturaContraria = tema === 'papel' ? 'textura-grafito' : 'textura-papel'
+  for (const selector of ['header', 'footer']) {
+    const elemento = envoltorio.get(selector)
+    const ambitoTema = elemento.element.closest('[class*="v-theme--"]')
+    expect(ambitoTema?.classList.contains('v-application'), selector).toBe(true)
+    expect(ambitoTema?.classList.contains(`v-theme--${tema}`), selector).toBe(true)
+    expect(elemento.classes(), selector).toContain(textura)
+    expect(elemento.classes(), selector).not.toContain(texturaContraria)
+    // Fons del marc (`marco`): beix envellit amb `papel`; amb `carbon`, igual
+    // que el fons del contingut (ho comprova `temas.spec.ts`).
+    expect(elemento.classes(), selector).toContain('bg-marco')
+  }
+  // El contingut no porta el fons del marc.
+  const principal = envoltorio.get('main')
+  expect(principal.classes()).not.toContain('bg-marco')
+  expect(principal.element.closest('.bg-marco')).toBeNull()
+  // El panell desplegable del menú també té el fons del marc i la textura del tema.
+  const idPanel = envoltorio.get('[data-prueba="boton-menu"]').attributes('aria-controls')!
+  const panel = envoltorio.get(`#${idPanel}`)
+  expect(panel.classes()).toContain('bg-marco')
+  expect(panel.classes()).toContain(textura)
+  expect(panel.classes()).not.toContain(texturaContraria)
+}
+
+describe('MaquetacionPublica', () => {
+  it('té les fites header, nav (amb nom), main i footer', async () => {
+    const { envoltorio } = await montarAplicacion('/')
+
+    expect(envoltorio.findAll('header')).toHaveLength(1)
+    expect(envoltorio.findAll('footer')).toHaveLength(1)
+    expect(envoltorio.findAll('main')).toHaveLength(1)
+    const navegaciones = envoltorio.findAll('nav')
+    expect(navegaciones).toHaveLength(1)
+    expect(navegaciones[0]!.attributes('aria-label')).toBe('Navegació principal')
+    // La capçalera, el contingut i el peu són germans: cap no és dins d'un altre.
+    expect(envoltorio.get('header').element.closest('main')).toBeNull()
+    expect(envoltorio.get('footer').element.closest('main')).toBeNull()
+  })
+
+  it("mostra el logotip enllaçat a l'inici, «Des de 1975» i l'indicador d'idioma", async () => {
+    const { envoltorio } = await montarAplicacion('/historia')
+    const cabecera = envoltorio.get('header')
+
+    const enlaceMarca = cabecera.get('[data-prueba="enlace-marca"]')
+    expect(enlaceMarca.element.tagName).toBe('A')
+    expect(enlaceMarca.attributes('href')).toBe('/')
+    expect(enlaceMarca.attributes('aria-label')).toBe("Moto Club l'Ametlla: pàgina d'inici")
+    expect(enlaceMarca.find('[data-prueba="logotipo-club"]').exists()).toBe(true)
+    expect(cabecera.text()).toContain('Des de 1975')
+
+    const idioma = cabecera.get('[data-prueba="indicador-idioma"]')
+    expect(idioma.get('[aria-hidden="true"]').text()).toBe('CA')
+    expect(idioma.get('.d-sr-only').text()).toBe('Idioma: català')
+    // Només és indicatiu: no és cap control.
+    expect(idioma.find('button, a, select').exists()).toBe(false)
+  })
+
+  it("enllaça a l'àrea de socis", async () => {
+    const { envoltorio } = await montarAplicacion('/')
+
+    const enlace = envoltorio.get('[data-prueba="enlace-socios"]')
+    expect(enlace.element.tagName).toBe('A')
+    expect(enlace.attributes('href')).toBe('/socios')
+    expect(enlace.text()).toBe('Àrea de socis')
+  })
+
+  it.each(ENTRADAS)(
+    "l'entrada que porta a %s (%s) hi navega i queda marcada com a activa",
+    async (ruta, nombre, texto) => {
+      // Es parteix d'una altra pàgina perquè l'entrada no comenci activa.
+      const { envoltorio, enrutador } = await montarAplicacion(ruta === '/' ? '/actualidad' : '/')
+      const enlace = envoltorio.get(`[data-prueba="enlace-${nombre}"]`)
+      expect(enlace.text()).toBe(texto)
+      expect(enlace.attributes('href')).toBe(ruta)
+      expect(enlace.attributes('aria-current')).toBeUndefined()
+
+      await enlace.trigger('click')
+      await flushPromises()
+
+      expect(enrutador.currentRoute.value.name).toBe(nombre)
+      expect(envoltorio.get('main h1').text()).toBe(texto)
+      const actual = envoltorio.get(`[data-prueba="enlace-${nombre}"]`)
+      expect(actual.attributes('aria-current')).toBe('page')
+      // Només una entrada és l'activa.
+      expect(envoltorio.findAll('nav [aria-current="page"]')).toHaveLength(1)
+    },
+  )
+
+  it('mostra la 404 dins de la maquetació pública, sense cap entrada activa', async () => {
+    const { envoltorio } = await montarAplicacion('/no-existeix')
+
+    expect(envoltorio.find('header').exists()).toBe(true)
+    expect(envoltorio.find('footer').exists()).toBe(true)
+    expect(envoltorio.get('main h1').text()).toBe('Pàgina no trobada')
+    expect(envoltorio.findAll('nav [aria-current="page"]')).toHaveLength(0)
+  })
+
+  it.each(['/socios', '/gestion', '/gestion/estilo'])(
+    'no mostra la maquetació pública a %s',
+    async (ruta) => {
+      const { envoltorio } = await montarAplicacion(ruta)
+
+      expect(envoltorio.find('header').exists()).toBe(false)
+      expect(envoltorio.find('nav').exists()).toBe(false)
+      expect(envoltorio.find('footer').exists()).toBe(false)
+      expect(envoltorio.find('main#contenido-principal').exists()).toBe(true)
+    },
+  )
+
+  describe('menú per a mòbil', () => {
+    it('el botó «Menú» obre i tanca el panell de la navegació', async () => {
+      const { envoltorio } = await montarAplicacion('/')
+      const boton = envoltorio.get('[data-prueba="boton-menu"]')
+      const idPanel = boton.attributes('aria-controls')!
+      const panel = envoltorio.get(`#${idPanel}`)
+
+      expect(boton.element.tagName).toBe('BUTTON')
+      expect(boton.text()).toBe('Menú')
+      expect(boton.element.closest('nav')).not.toBeNull()
+      expect(panel.element.closest('nav')).not.toBeNull()
+      expect(boton.attributes('aria-expanded')).toBe('false')
+
+      await boton.trigger('click')
+      expect(boton.attributes('aria-expanded')).toBe('true')
+      expect(panel.classes()).toContain('cabecera-publica__menu--abierto')
+
+      await boton.trigger('click')
+      expect(boton.attributes('aria-expanded')).toBe('false')
+      expect(panel.classes()).not.toContain('cabecera-publica__menu--abierto')
+    })
+
+    it('Escapada tanca el menú i torna el focus al botó', async () => {
+      const { envoltorio } = await montarAplicacion('/')
+      const boton = envoltorio.get('[data-prueba="boton-menu"]')
+      await boton.trigger('click')
+      const enlace = envoltorio.get<HTMLElement>('[data-prueba="enlace-historia"]')
+      enlace.element.focus()
+
+      await enlace.trigger('keydown', { key: 'Escape' })
+
+      expect(boton.attributes('aria-expanded')).toBe('false')
+      expect(document.activeElement).toBe(boton.element)
+    })
+
+    it('el menú es tanca en canviar de pàgina', async () => {
+      const { envoltorio } = await montarAplicacion('/')
+      const boton = envoltorio.get('[data-prueba="boton-menu"]')
+      await boton.trigger('click')
+
+      await envoltorio.get('[data-prueba="enlace-actividades"]').trigger('click')
+      await flushPromises()
+
+      expect(boton.attributes('aria-expanded')).toBe('false')
+    })
+
+    it('el menú es tanca, sense moure el focus, quan el focus surt de la navegació', async () => {
+      const { envoltorio } = await montarAplicacion('/historia')
+      const boton = envoltorio.get('[data-prueba="boton-menu"]')
+      await boton.trigger('click')
+      envoltorio.get<HTMLElement>('[data-prueba="enlace-actividades"]').element.focus()
+
+      // Moure el focus dins de la navegació no el tanca.
+      envoltorio.get<HTMLElement>('[data-prueba="enlace-socios"]').element.focus()
+      await flushPromises()
+      expect(boton.attributes('aria-expanded')).toBe('true')
+
+      const enlaceContenido = envoltorio.get<HTMLElement>('main a')
+      enlaceContenido.element.focus()
+      await flushPromises()
+
+      expect(boton.attributes('aria-expanded')).toBe('false')
+      expect(document.activeElement).toBe(enlaceContenido.element)
+    })
+  })
+
+  describe('commutador de tema', () => {
+    afterEach(() => {
+      localStorage.clear()
+    })
+
+    it('és a la capçalera, dins del panell de la navegació, al costat de l’idioma', async () => {
+      const { envoltorio } = await montarAplicacion('/')
+      const conmutador = envoltorio.get('header [data-prueba="conmutador-tema"]')
+      const idPanel = envoltorio.get('[data-prueba="boton-menu"]').attributes('aria-controls')!
+
+      expect(conmutador.element.tagName).toBe('BUTTON')
+      expect(conmutador.text()).toBe('Tema clar')
+      expect(conmutador.attributes('aria-pressed')).toBeUndefined()
+      expect(conmutador.element.closest(`#${idPanel}`)).not.toBeNull()
+      expect(conmutador.element.nextElementSibling?.getAttribute('data-prueba')).toBe(
+        'indicador-idioma',
+      )
+    })
+
+    it('canvia el tema global i en desa la preferència; la capçalera i el peu el segueixen', async () => {
+      const { envoltorio } = await montarAplicacion('/')
+      const aplicacion = envoltorio.get('.v-application')
+      const conmutador = envoltorio.get('header [data-prueba="conmutador-tema"]')
+      expect(aplicacion.classes()).toContain('v-theme--carbon')
+      esperarTemaMaquetacion(envoltorio, 'carbon')
+
+      await conmutador.trigger('click')
+      await flushPromises()
+
+      expect(aplicacion.classes()).toContain('v-theme--papel')
+      expect(conmutador.text()).toBe('Tema fosc')
+      expect(conmutador.attributes('aria-pressed')).toBeUndefined()
+      expect(localStorage.getItem(CLAVE_PREFERENCIA_TEMA)).toBe('papel')
+      esperarTemaMaquetacion(envoltorio, 'papel')
+
+      await conmutador.trigger('click')
+      await flushPromises()
+
+      expect(aplicacion.classes()).toContain('v-theme--carbon')
+      expect(conmutador.text()).toBe('Tema clar')
+      expect(localStorage.getItem(CLAVE_PREFERENCIA_TEMA)).toBe('carbon')
+      esperarTemaMaquetacion(envoltorio, 'carbon')
+    })
+
+    it('amb el tema inicial papel, la capçalera i el peu són clars i el botó diu "Tema fosc"', async () => {
+      const { envoltorio } = await montarAplicacion('/', { temaInicial: 'papel' })
+
+      expect(envoltorio.get('.v-application').classes()).toContain('v-theme--papel')
+      esperarTemaMaquetacion(envoltorio, 'papel')
+      expect(envoltorio.get('header [data-prueba="conmutador-tema"]').text()).toBe('Tema fosc')
+    })
+  })
+
+  describe('peu', () => {
+    it('mostra el contacte i els col·laboradors de demostració marcats amb [DEMO]', async () => {
+      const { envoltorio } = await montarAplicacion('/')
+      const pie = envoltorio.get('footer')
+
+      expect(pie.get('[data-prueba="pie-correo"]').text()).toBe('[DEMO] contacte@example.org')
+      const colaboradores = pie.findAll('[data-prueba="pie-colaborador"]')
+      expect(colaboradores.length).toBeGreaterThan(0)
+      for (const colaborador of colaboradores) {
+        expect(colaborador.text()).toMatch(/^\[DEMO\] Col·laborador \d+$/)
+      }
+      expect(pie.get('[data-prueba="pie-aviso-demo"]').text()).toMatch(/^\[DEMO\]/)
+    })
+
+    it('no conté cap telèfon ni cap correu fora d’example.org', async () => {
+      const { envoltorio } = await montarAplicacion('/')
+      const pie = envoltorio.get('footer')
+      expect(pie.find('a[href^="tel:"]').exists()).toBe(false)
+      expect(pie.find('a[href^="mailto:"]').exists()).toBe(false)
+      // Es mira cada text per separat: `text()` del peu els enganxa.
+      const textos = pie.findAll('p, li, span').map((elemento) => elemento.text())
+
+      for (const texto of textos) {
+        // Cap número de telèfon: més de 6 xifres seguides, ignorant espais,
+        // punts, guions i el signe `+`.
+        expect(texto.replace(/[\s.\-+]/g, '')).not.toMatch(/\d{7,}/)
+        for (const correo of texto.match(/\S+@\S+/g) ?? []) {
+          expect(correo).toMatch(/@example\.org$/)
+        }
+      }
+    })
+  })
+})

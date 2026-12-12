@@ -117,7 +117,9 @@
  */
 @layer vuetify-overrides {
   /* --- Textures --------------------------------------------------------------
-   * Fons amb textura sobre el color `background` del tema actiu. Fan servir
+   * Fons amb textura sobre el color `background` del tema actiu (o sobre el
+   * d'una classe `bg-<token>` del mateix element, que hi guanya: p. ex.
+   * `bg-marco`; vegeu `FONDOS_CON_TEXTURA` a `texturas.ts`). Fan servir
    * SVG estàtics (sense filtres que es calculin en temps d'execució) i molt
    * subtils: no fan baixar cap parella de text per sota de l'AA (ho comprova
    * un test amb `texturas.ts`).

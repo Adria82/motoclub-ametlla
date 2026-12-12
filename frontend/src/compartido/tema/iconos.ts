@@ -17,8 +17,12 @@ import {
   mdiCalendarMonth,
   mdiCardAccountDetails,
   mdiChevronRight,
+  mdiClose,
+  mdiEmailOutline,
   mdiMapMarker,
+  mdiMenu,
   mdiMotorbike,
+  mdiWeatherNight,
   mdiWeatherSunny,
 } from '@mdi/js'
 
@@ -31,14 +35,22 @@ export const ICONOS = {
   avanzar: mdiChevronRight,
   /** Carnet digital i àrea de socis. */
   carnet: mdiCardAccountDetails,
+  /** Tancar un panell o un menú desplegat. */
+  cerrar: mdiClose,
+  /** Correu electrònic (contacte). */
+  correo: mdiEmailOutline,
   /** Història del club. */
   historia: mdiBookOpenPageVariant,
   /** Lloc d'una activitat. */
   lugar: mdiMapMarker,
+  /** Obrir el menú de navegació (mòbil). */
+  menu: mdiMenu,
   /** Moto, motociclisme. */
   moto: mdiMotorbike,
   /** Socis i famílies. */
   socios: mdiAccountGroup,
-  /** Tema clar (conmutador de tema). */
+  /** Passar al tema clar (commutador de tema). */
   temaClaro: mdiWeatherSunny,
+  /** Passar al tema fosc (commutador de tema). */
+  temaOscuro: mdiWeatherNight,
 } as const

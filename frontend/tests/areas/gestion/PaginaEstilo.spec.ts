@@ -44,6 +44,12 @@ describe('PaginaEstilo', () => {
     expect(pagina.findAll('[data-prueba="logotipo-club"]').length).toBeGreaterThan(0)
   })
 
+  it('amb el tema inicial papel, el commutador diu "Tema fosc"', () => {
+    const pagina = montarConConectores(PaginaEstilo, { temaInicial: 'papel' })
+
+    expect(pagina.get('[data-prueba="conmutador-tema"]').text()).toBe('Tema fosc')
+  })
+
   it('mostra les parelles de contrast dels dos temes, totes amb AA', () => {
     const pagina = montarConConectores(PaginaEstilo)
 

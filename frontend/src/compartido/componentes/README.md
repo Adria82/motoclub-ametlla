@@ -22,10 +22,38 @@ mai (ho comprova un test).
 
 ## `ConmutadorTema`
 
-Botó que activa o desactiva el tema clar (`papel`) a tota l'aplicació i en
-desa la preferència al navegador. És un botó de commutació accessible:
-l'etiqueta és fixa ("Tema clar") i l'estat el diu `aria-pressed`. La icona
-és decorativa. De moment només és a `/gestion/estilo`.
+Botó que alterna el tema global entre `carbon` (fosc) i `papel` (clar) a
+tota l'aplicació i en desa la preferència al navegador. L'etiqueta i la
+icona indiquen l'acció, és a dir, el tema contrari a l'actiu: "Tema clar"
+(sol) amb `carbon` i "Tema fosc" (lluna) amb `papel`. És un botó d'acció
+normal, sense `aria-pressed`, perquè l'etiqueta ja canvia. El tema actiu es
+llegeix del tema global de Vuetify, no del `v-theme-provider` on estigui
+el botó. La icona és decorativa. És a la capçalera pública i a
+`/gestion/estilo`.
+
+## `NavegacionAccesible`
+
+Ajudes globals a la navegació, per a les tres àrees. Va una sola vegada a
+`App.vue`, com a primer fill de `v-app`:
+
+- l'enllaç "Salta al contingut", primer element enfocable de la pàgina, que
+  només es veu quan té el focus i porta el focus al `main` sense canviar
+  l'adreça;
+- una regió `role="status"` (`aria-live="polite"`) que anuncia la pàgina
+  nova en canviar de ruta;
+- el focus al primer `h1` del `main` (o al `main`, si no n'hi ha) en
+  canviar de ruta. No es mou a la càrrega inicial ni quan només canvien la
+  consulta o l'ancoratge.
+
+La lògica és a `compartido/accesibilidad/navegacion.ts`. Cada pàgina ha de
+tenir un sol `h1`.
+
+## `ContenidoPrincipal`
+
+El `<main>` de la pàgina (`v-main` amb `id="contenido-principal"` i
+`tabindex="-1"`), destí de l'enllaç de salt i del focus. Només n'hi pot
+haver un: el posa la maquetació de l'àrea (p. ex. `MaquetacionPublica`) o,
+si la ruta no té `meta.maquetacionPropia`, `App.vue`.
 
 ## `SeccionPapel`
 

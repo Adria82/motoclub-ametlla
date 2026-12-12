@@ -18,12 +18,13 @@ import {
   OPACIDAD_BORDE_CAMPO,
   opcionesTemaVuetify,
   PAREJAS_CONTRASTE,
+  PAREJAS_NO_TEXTO,
   TEMA_POR_DEFECTO,
   TEMAS,
   type NombreTema,
   type ParejaContraste,
 } from '@/compartido/tema/temas'
-import { TEXTURAS } from '@/compartido/tema/texturas'
+import { claseTexturaDeTema, FONDOS_CON_TEXTURA, TEXTURAS } from '@/compartido/tema/texturas'
 
 const CARPETA_TEMA = resolve(import.meta.dirname, '../../../src/compartido/tema')
 const RECURSOS = resolve(CARPETA_TEMA, 'recursos')
@@ -123,6 +124,47 @@ describe('temes', () => {
   })
 })
 
+describe('marc de la web pública', () => {
+  it('amb carbon, el marc és igual que el fons: cap canvi visual', () => {
+    expect(TEMAS.carbon.colors.marco).toBe(TEMAS.carbon.colors.background)
+    expect(TEMAS.carbon.colors['on-marco']).toBe(TEMAS.carbon.colors['on-background'])
+  })
+
+  it('amb papel, el marc és beix envellit i es distingeix del fons', () => {
+    expect(TEMAS.papel.colors.marco).toBe(PALETA.beigeEnvejecido)
+    expect(TEMAS.papel.colors['on-marco']).toBe(PALETA.negroCarbon)
+    expect(TEMAS.papel.colors.marco).not.toBe(TEMAS.papel.colors.background)
+  })
+
+  it('on-marco és igual que on-background als dos temes', () => {
+    // `text-medium-emphasis` de Vuetify pinta el text amb `on-background`
+    // sigui quin sigui el fons: al marc només és correcte si coincideixen.
+    for (const nombreTema of NOMBRES_TEMA) {
+      expect(TEMAS[nombreTema].colors['on-marco'], nombreTema).toBe(
+        TEMAS[nombreTema].colors['on-background'],
+      )
+    }
+  })
+
+  it('acento sobre el marc no és una parella de text permesa', () => {
+    // Amb la textura de paper en el pitjor punt només fa 4,05:1.
+    const declaradas = PAREJAS_CONTRASTE.map((pareja) => `${pareja.texto}|${pareja.fondo}`)
+    expect(declaradas).not.toContain('acento|marco')
+  })
+
+  it.each(
+    NOMBRES_TEMA.flatMap((nombreTema) =>
+      PAREJAS_NO_TEXTO.map(
+        (pareja) => [describirPareja(nombreTema, pareja), nombreTema, pareja] as const,
+      ),
+    ),
+  )('%s arriba al 3:1 dels elements no textuals', (_descripcion, nombreTema, pareja) => {
+    const { texto, fondo } = coloresDePareja(nombreTema, pareja)
+
+    expect(ratioContraste(texto, fondo)).toBeGreaterThanOrEqual(RATIO_MINIMO_NO_TEXTO)
+  })
+})
+
 describe('textures', () => {
   it.each(TEXTURAS.map((textura) => [textura.archivo, textura] as const))(
     "%s només fa servir la tinta declarada i no en supera l'opacitat màxima",
@@ -161,12 +203,16 @@ describe('textures', () => {
     },
   )
 
-  it.each(TEXTURAS.map((textura) => [textura.archivo, textura] as const))(
-    "%s manté l'AA de les parelles sobre el fons en el pitjor punt de la textura",
-    (_archivo, textura) => {
-      const parejasSobreFondo = PAREJAS_CONTRASTE.filter((pareja) => pareja.fondo === 'background')
-      expect(parejasSobreFondo.length).toBeGreaterThan(0)
-      for (const pareja of parejasSobreFondo) {
+  it.each(
+    TEXTURAS.flatMap((textura) =>
+      FONDOS_CON_TEXTURA.map((fondo) => [textura.archivo, fondo, textura] as const),
+    ),
+  )(
+    "%s manté l'AA de les parelles sobre %s en el pitjor punt de la textura",
+    (_archivo, fondoTextura, textura) => {
+      const parejas = PAREJAS_CONTRASTE.filter((pareja) => pareja.fondo === fondoTextura)
+      expect(parejas.length).toBeGreaterThan(0)
+      for (const pareja of parejas) {
         const { texto, fondo } = coloresDePareja(textura.tema, pareja)
         const fondoConTextura = mezclarColores(textura.tinta, fondo, textura.opacidadMaxima)
         expect(
@@ -176,6 +222,37 @@ describe('textures', () => {
       }
     },
   )
+
+  it.each(TEXTURAS.map((textura) => [textura.archivo, textura] as const))(
+    '%s manté el 3:1 dels elements no textuals en el pitjor punt de la textura',
+    (_archivo, textura) => {
+      const parejas = PAREJAS_NO_TEXTO.filter((pareja) =>
+        (FONDOS_CON_TEXTURA as readonly string[]).includes(pareja.fondo),
+      )
+      expect(parejas.length).toBeGreaterThan(0)
+      for (const pareja of parejas) {
+        const { texto, fondo } = coloresDePareja(textura.tema, pareja)
+        const fondoConTextura = mezclarColores(textura.tinta, fondo, textura.opacidadMaxima)
+        expect(
+          ratioContraste(texto, fondoConTextura),
+          describirPareja(textura.tema, pareja),
+        ).toBeGreaterThanOrEqual(RATIO_MINIMO_NO_TEXTO)
+      }
+    },
+  )
+})
+
+describe('textura de cada tema', () => {
+  it('cada tema té una textura i la classe correspon al seu tema', () => {
+    expect(claseTexturaDeTema('carbon')).toBe('textura-grafito')
+    expect(claseTexturaDeTema('papel')).toBe('textura-papel')
+    for (const nombreTema of NOMBRES_TEMA) {
+      const textura = TEXTURAS.find(
+        (candidata) => candidata.clase === claseTexturaDeTema(nombreTema),
+      )
+      expect(textura?.tema).toBe(nombreTema)
+    }
+  })
 })
 
 describe('vora dels camps', () => {
