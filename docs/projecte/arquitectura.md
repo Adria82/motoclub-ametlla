@@ -229,6 +229,9 @@ de publicació. Les aportacions dels socis són privades fins que es revisen i
 s'aproven. Les dades històriques públiques estan separades de la informació
 personal dels socis.
 
+El contracte de dades de l'arxiu i la proposta de model de domini per a M2
+són a [Arxiu històric](arxiu-historic.md).
+
 ## 7. Socis, quotes i pagaments
 
 La plataforma permetrà sol·licitar l'alta i renovar la condició de soci des

@@ -1,0 +1,186 @@
+# Arxiu històric
+
+L'arxiu històric és el cor de la plataforma ([visió](visio.md) §4). No és
+una col·lecció d'articles, sinó un conjunt d'entitats relacionades
+([arquitectura](arquitectura.md) §6) que reutilitzen la cronologia, les
+fitxes d'esdeveniment i les col·leccions temàtiques.
+
+Aquesta pàgina descriu el contracte de dades que fa servir el frontend. A
+M1 les dades surten de fitxers de demostració; a M2 sortiran de l'API del
+mòdul `patrimonio_historico` amb la mateixa forma, i les pàgines no
+canviaran.
+
+- **Codi:** `frontend/src/areas/publica/patrimonio/`. Detall per a
+  desenvolupadors al seu `README.md`.
+- **Dades de demostració:** `frontend/src/areas/publica/patrimonio/demo/datos/`.
+
+## Entitats
+
+Els camps opcionals porten `?`. **Un camp absent vol dir «pendent de
+documentar»**: les pàgines ho han de mostrar així, mai com un camp buit.
+Totes les entitats tenen un `id` estable i un `slug` per a les adreces.
+
+| Entitat | Camps |
+|---|---|
+| `Acontecimiento` | `titulo`, `tipo`, `fecha`, `resumen?`, `relato?` (text pla, paràgrafs separats per una línia en blanc), `lugarId?`, `protagonistaIds`, `multimediaIds`, `fuenteIds` |
+| `Persona` | `nombre`, `descripcion?` (paper o relació amb el club) |
+| `Lugar` | `nombre`, `descripcion?` |
+| `Fuente` | `titulo`, `descripcion?`, `referencia?` (on es pot consultar), `fecha?` |
+| `Coleccion` | `nombre`, `descripcion?`, `acontecimientoIds`, `multimediaIds` |
+| `ElementoMultimedia` | `titulo`, `tipo`, `textoAlternativo` (obligatori), `descripcion?`, `fecha?`, `autenticidad`, `procedencia`, `derechos`, `archivo` (`url`, `ancho`, `alto`) |
+
+Llistes tancades (les etiquetes visibles són a i18n):
+
+- **Tipus d'esdeveniment:** `competicion`, `actividadSocial`,
+  `concentracion`, `hito`.
+- **Tipus de multimèdia:** `fotografia`, `cartel`, `recortePrensa`,
+  `documento`. De moment només imatges: el vídeo, l'àudio i els testimonis
+  enregistrats ampliaran el tipus quan arribin.
+
+### Dates històriques
+
+Moltes dates de l'arxiu són incompletes («1979», «cap al 1980»). Per això
+una `FechaHistorica` té:
+
+- `anio`, obligatori;
+- `mes` (1–12) i `dia`, opcionals; no hi pot haver dia sense mes, i el dia
+  ha de ser vàlid per al mes (amb els anys de traspàs);
+- `aproximada`, que indica que la data no és segura.
+
+## Relacions
+
+- Totes les relacions van per identificador.
+- Un esdeveniment referencia el lloc, els protagonistes, el multimèdia i
+  les fonts. L'ordre de cada llista és l'ordre de presentació.
+- **La pertinença a una col·lecció només es desa a la col·lecció**, que pot
+  contenir esdeveniments i elements multimèdia. Un mateix esdeveniment o
+  element pot ser a diverses col·leccions sense duplicar-se.
+- La imatge principal d'un esdeveniment i la portada d'una col·lecció són
+  el primer element de la seva llista `multimediaIds`.
+
+## Autenticitat, procedència i drets
+
+Els originals històrics es conserven sense alteracions destructives i les
+recreacions artístiques s'han de diferenciar del material autèntic
+([visió](visio.md) §5.3).
+
+| Autenticitat | Significat |
+|---|---|
+| `autentico` | Original històric verificat |
+| `recreacion` | Il·lustració o recreació artística. **Mai** es pot presentar com a material d'època |
+| `sinVerificar` | Autenticitat no comprovada (p. ex. una aportació pendent de revisar) |
+
+La procedència i els drets d'ús tenen sempre un estat explícit, mai un camp
+buit:
+
+- **Procedència:** `documentada` (amb una descripció i, opcionalment,
+  l'autoria) o `pendiente`.
+- **Drets d'ús:** `documentados` (amb una descripció) o `pendiente`.
+
+## Cronologia
+
+- L'ordre és per any, mes i dia. Dins del mateix any, la data sense mes va
+  primer, i dins del mateix mes, la que no té dia. `aproximada` no afecta
+  l'ordre. Amb la mateixa data, es desempata pel slug.
+- Una dècada es representa pel seu primer any (1980 = anys 80).
+- L'esdeveniment anterior i el següent d'una fitxa es calculen sobre tota
+  la cronologia, sense tenir en compte els filtres.
+
+## Slugs
+
+- Minúscules ASCII, xifres i guions simples
+  (`^[a-z0-9]+(?:-[a-z0-9]+)*$`), únics per tipus d'entitat.
+- Cap slug d'esdeveniment no pot coincidir amb un segment reservat de
+  `/historia/<segment>` (ara, `colecciones`). Si s'afegeix una ruta nova
+  sota `/historia/`, cal afegir-ne el segment a `SEGMENTOS_RESERVADOS_HISTORIA`.
+
+## Repositori
+
+Les pàgines llegeixen l'arxiu a través de la interfície
+`RepositorioPatrimonio`:
+
+| Consulta | Retorna |
+|---|---|
+| `listarAcontecimientos(filtro?)` | Resums en ordre cronològic, filtrats per dècada, any i tipus (combinats amb «i») |
+| `listarDecadas(filtro?)` | Índex de dècades amb els seus anys, filtrable per tipus |
+| `obtenerAcontecimiento(slug)` | Fitxa: l'esdeveniment amb el lloc, els protagonistes, el multimèdia, les fonts, les col·leccions i l'anterior i el següent |
+| `listarColecciones()` | Resums de les col·leccions |
+| `obtenerColeccion(slug)` | La col·lecció amb els seus esdeveniments (en ordre cronològic) i el seu multimèdia |
+
+- Totes les consultes són asíncrones i **no llancen excepcions**. Retornen
+  `{ tipo: 'respuesta', datos }` o `{ tipo: 'sinConexion' }`, i les
+  consultes per slug també `{ tipo: 'noEncontrado' }`. És la mateixa
+  convenció que el client de l'API (`compartido/api/`).
+- Els resultats són de només lectura.
+- La implementació es tria en un únic punt, `src/main.ts`, i les pàgines
+  l'obtenen amb `usarRepositorioPatrimonio()`. Cap component no importa la
+  implementació de demostració, i un test ho comprova.
+
+## Dades de demostració
+
+Mentre no hi hagi material històric verificat i amb drets, el prototip fa
+servir dades `[DEMO]`:
+
+- Totes les entitats porten `[DEMO]` al nom principal i als textos lliures.
+- Les persones i els llocs són ficticis i genèrics. Cap fet, data, lloc ni
+  protagonista no es presenta com a real, i no es copia res de la maqueta.
+- Les col·leccions de la visió §4.2 hi apareixen pel nom, amb contingut
+  `[DEMO]`. Les que corresponen a activitats reals del club (Trial Indoor,
+  Pujada a Sant Bartomeu i Motocicletes clàssiques) no contenen cap
+  esdeveniment ni element amb data, perquè no se'ls atribueixi cap edició
+  inventada.
+- La imatge principal d'un esdeveniment no té data o té la mateixa data
+  que l'esdeveniment.
+- Cap element de la demostració no és `autentico`: cap material públic
+  s'afirma autèntic fins que hi hagi material real verificat. L'estat
+  `autentico` es prova amb repositoris falsos als tests.
+- Les imatges són marcadors de posició propis del tema
+  (`compartido/tema/recursos/marcador-*.svg`), sense aparença de material
+  d'època.
+- Els JSON es carreguen a demanda i no pesen a la càrrega inicial.
+
+Els tests de `frontend/tests/areas/publica/patrimonio/` comproven la marca
+`[DEMO]`, que totes les referències existeixin, el format dels slugs i que
+la demostració no faci servir `autentico`.
+
+## Proposta de model de domini per a M2
+
+!!! note "Esborrany"
+    Proposta de partida per dissenyar el mòdul `patrimonio_historico` a M2.
+    No és una decisió: les decisions es prendran amb un ADR quan es dissenyi
+    la persistència (TD-011).
+
+**Entitats.** `Acontecimiento`, `ElementoMultimedia` i `Coleccion` com a
+arrels, cadascuna amb el seu repositori. `Persona`, `Lugar` i `Fuente` com a
+entitats pròpies. L'`ElementoMultimedia` conserva l'original sense
+alteracions, amb les seves metadades.
+
+**Objectes valor.** `FechaHistorica` (valida la precisió i és ordenable),
+`Slug`, `Autenticidad`, `Procedencia`, `DerechosUso`, `TipoAcontecimiento`,
+`TipoMultimedia` i `ReferenciaArchivo` (clau d'emmagatzematge, mides i tipus
+MIME).
+
+**Invariants.**
+
+- El slug és únic per tipus, i el d'un esdeveniment no pot ser un segment
+  reservat.
+- Si hi ha dia, hi ha mes, i la data és vàlida.
+- Una recreació no passa mai a `autentico` per una edició.
+- Una col·lecció no repeteix membres.
+- Una aportació d'un soci no és pública fins que s'aprova (moderació).
+
+**Ports.** Repositoris per arrel al domini i l'emmagatzematge d'objectes com
+a port de l'aplicació. Els casos d'ús de lectura retornen les vistes de la
+secció [Repositori](#repositori) com a DTO (`dataclasses`), i l'adaptador
+del frontend n'ha de validar el cos rebut.
+
+**Pendent de decidir.**
+
+- Què passa quan s'esborra una entitat referenciada.
+- Si es pot publicar un element amb drets `pendiente`, o si cal un permís
+  explícit (decisió de la junta).
+- El tipus de les fonts (premsa, testimoni, document, publicació).
+- La paginació de les llistes.
+- Com se seleccionen els esdeveniments destacats de la pàgina d'inici.
+- Les dades de persones reals, que poden ser vives o menors: consentiment,
+  base legal (RGPD i LOPDGDD) i separació de les dades dels socis.
