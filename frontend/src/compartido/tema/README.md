@@ -6,17 +6,17 @@ tipografies, icones, textures i vores. Es registra a `crearVuetify()`
 
 ## Fitxers
 
-| Fitxer               | Contingut                                                                                                        |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `paleta.ts`          | Colors base en hexadecimal. **Únic lloc** on s'escriuen colors (a més dels SVG de `recursos/`).                  |
-| `temas.ts`           | Temes `carbon` i `papel` (tokens → colors de la paleta) i parelles de contrast permeses (text i no textuals).    |
-| `contraste.ts`       | Luminància relativa i ràtio de contrast WCAG 2.x (funcions pures).                                               |
-| `texturas.ts`        | Tinta i opacitat màxima de cada textura, fons que poden portar textura i classe de la textura de cada tema.      |
-| `usarTexturaTema.ts` | Composable: classe de la textura del tema actiu, per als elements que segueixen el tema (capçalera i peu).       |
-| `preferencia.ts`     | Lectura i escriptura validades del tema triat (`localStorage`, clau `motoclub.tema`).                            |
-| `iconos.ts`          | Icones de l'aplicació (`ICONOS`), traços SVG de `@mdi/js`.                                                       |
-| `estilos.css`        | Tipus de lletra, tokens de tipografia, textures i vores esquinçades.                                             |
-| `recursos/`          | `logo.svg` (còpia exacta de `docs/projecte/img/logo.svg`; no es modifica mai), textures i màscares de les vores. |
+| Fitxer               | Contingut                                                                                                                                                                |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `paleta.ts`          | Colors base en hexadecimal. **Únic lloc** on s'escriuen colors (a més dels SVG de `recursos/`).                                                                          |
+| `temas.ts`           | Temes `carbon` i `papel` (tokens → colors de la paleta) i parelles de contrast permeses (text i no textuals).                                                            |
+| `contraste.ts`       | Luminància relativa i ràtio de contrast WCAG 2.x (funcions pures).                                                                                                       |
+| `texturas.ts`        | Tinta i opacitat màxima de cada textura, fons que poden portar textura i classe de la textura de cada tema.                                                              |
+| `usarTexturaTema.ts` | Composable: classe de la textura del tema actiu, per als elements que segueixen el tema (capçalera i peu).                                                               |
+| `preferencia.ts`     | Lectura i escriptura validades del tema triat (`localStorage`, clau `motoclub.tema`).                                                                                    |
+| `iconos.ts`          | Icones de l'aplicació (`ICONOS`), traços SVG de `@mdi/js`.                                                                                                               |
+| `estilos.css`        | Tipus de lletra, tokens de tipografia, textures i vores esquinçades.                                                                                                     |
+| `recursos/`          | `logo.svg` (còpia exacta de `docs/projecte/img/logo.svg`; no es modifica mai), textures, màscares de les vores i marcadors de posició de les imatges (`marcador-*.svg`). |
 
 ## Temes
 
