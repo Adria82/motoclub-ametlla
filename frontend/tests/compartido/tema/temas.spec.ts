@@ -26,6 +26,7 @@ import {
 } from '@/compartido/tema/temas'
 import { claseTexturaDeTema, FONDOS_CON_TEXTURA, TEXTURAS } from '@/compartido/tema/texturas'
 
+import { escaparRegExp } from '../../utilidades/expresiones'
 import { contenidoActivoSvg } from '../../utilidades/svgSeguro'
 
 const RAIZ_SRC = resolve(import.meta.dirname, '../../../src')
@@ -39,11 +40,6 @@ const ESTILOS = readFileSync(resolve(CARPETA_TEMA, 'estilos.css'), 'utf-8')
  * baixa només un cop al principi (i el navegador la desa a la memòria cau).
  */
 const TAMANO_MAXIMO_TEXTURA = 40 * 1024
-
-/** Escapa un text per fer-lo servir dins d'una expressió regular. */
-function escaparRegExp(texto: string) {
-  return texto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-}
 
 /** Tots els components `.vue` de `src/`. */
 function componentesVue(carpeta: string): string[] {
