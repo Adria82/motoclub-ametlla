@@ -45,6 +45,15 @@ export const rutasPublica: RouteRecordRaw[] = [
         meta: { claveTitulo: 'publica.actualidad.titulo' },
       },
       {
+        // Invitació a aportar records històrics (enllaçada des de la pàgina
+        // d'inici; no és a la navegació principal). El formulari arribarà en
+        // un issue posterior.
+        path: 'comparte-recuerdos',
+        name: 'comparte-recuerdos',
+        component: PaginaEnConstruccion,
+        meta: { claveTitulo: 'publica.compartirRecuerdos.titulo' },
+      },
+      {
         // Ruta de reserva per a les adreces que no existeixen, també amb la
         // maquetació pública. Vue Router ordena les rutes per especificitat:
         // aquesta és la menys específica de totes i només casa si no ho fa

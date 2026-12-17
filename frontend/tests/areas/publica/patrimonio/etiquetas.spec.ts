@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   CLAVE_PENDIENTE_DOCUMENTAR,
+  claveAnioHistorico,
   claveAutenticidad,
   claveTipoAcontecimiento,
   claveTipoMultimedia,
@@ -26,6 +27,18 @@ describe("etiquetes de l'arxiu històric", () => {
     const { t } = crearI18nEstricto().global
 
     expect(t(clave)).not.toBe(clave)
+  })
+
+  it.each([
+    [{ anio: 1977, aproximada: false }, '1977'],
+    [{ anio: 1977, aproximada: true }, 'cap al 1977'],
+    // Només l'any, sigui quina sigui la precisió: sense separador de milers.
+    [{ anio: 1984, mes: 5, dia: 12, aproximada: false }, '1984'],
+    [{ anio: 1984, mes: 5, aproximada: true }, 'cap al 1984'],
+  ])('l’any de %o es mostra com «%s»', (fecha, texto) => {
+    const { t } = crearI18nEstricto().global
+
+    expect(t(claveAnioHistorico(fecha), { anio: fecha.anio })).toBe(texto)
   })
 
   it('les etiquetes dels estats d’autenticitat són diferents entre elles', () => {

@@ -28,6 +28,7 @@ describe('enrutador', () => {
     ['/actividades', 'actividades', PaginaEnConstruccion],
     ['/hazte-socio', 'hazte-socio', PaginaEnConstruccion],
     ['/actualidad', 'actualidad', PaginaEnConstruccion],
+    ['/comparte-recuerdos', 'comparte-recuerdos', PaginaEnConstruccion],
     ['/socios', 'socios', PaginaSocios],
     ['/gestion', 'gestion', PaginaGestion],
     ['/gestion/estilo', 'gestion-estilo', PaginaEstilo],
@@ -51,19 +52,24 @@ describe('enrutador', () => {
     expect(componente).toBe(pagina)
   })
 
-  it.each(['/', '/historia', '/actividades', '/hazte-socio', '/actualidad', '/no-existeix'])(
-    'mostra %s dins de la maquetació pública',
-    async (ruta) => {
-      const enrutador = crearEnrutador(createMemoryHistory())
+  it.each([
+    '/',
+    '/historia',
+    '/actividades',
+    '/hazte-socio',
+    '/actualidad',
+    '/comparte-recuerdos',
+    '/no-existeix',
+  ])('mostra %s dins de la maquetació pública', async (ruta) => {
+    const enrutador = crearEnrutador(createMemoryHistory())
 
-      await enrutador.push(ruta)
+    await enrutador.push(ruta)
 
-      const activa = enrutador.currentRoute.value
-      expect(activa.matched).toHaveLength(2)
-      expect(activa.matched[0]?.components?.default).toBe(MaquetacionPublica)
-      expect(activa.meta.maquetacionPropia).toBe(true)
-    },
-  )
+    const activa = enrutador.currentRoute.value
+    expect(activa.matched).toHaveLength(2)
+    expect(activa.matched[0]?.components?.default).toBe(MaquetacionPublica)
+    expect(activa.meta.maquetacionPropia).toBe(true)
+  })
 
   it.each(['/socios', '/gestion', '/gestion/estilo'])(
     'deixa %s fora de la maquetació pública',

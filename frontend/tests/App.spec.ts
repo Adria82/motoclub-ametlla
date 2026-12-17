@@ -63,22 +63,24 @@ describe('App: accessibilitat de la navegació', () => {
     expect(envoltorio.get('[data-prueba="anuncio-navegacion"]').text()).toBe('')
   })
 
+  // L'anunci fa servir el títol de la ruta (`meta.claveTitulo`); el focus va a
+  // l'`h1` de la pàgina, que a l'inici és el de la portada.
   it.each([
-    ['/', '/historia', 'La nostra història'],
-    ['/historia', '/socios', 'Àrea de socis'],
-    ['/socios', '/gestion', 'Gestió interna'],
-    ['/gestion', '/', 'Inici'],
-    ['/', '/no-existeix', 'Pàgina no trobada'],
+    ['/', '/historia', 'La nostra història', 'La nostra història'],
+    ['/historia', '/socios', 'Àrea de socis', 'Àrea de socis'],
+    ['/socios', '/gestion', 'Gestió interna', 'Gestió interna'],
+    ['/gestion', '/', 'Inici', '50 anys de passió per la moto'],
+    ['/', '/no-existeix', 'Pàgina no trobada', 'Pàgina no trobada'],
   ])(
     'en anar de %s a %s, enfoca el títol i anuncia la pàgina nova',
-    async (origen, destino, titulo) => {
+    async (origen, destino, titulo, textoH1) => {
       const { envoltorio, enrutador } = await montarAplicacion(origen)
 
       await navegar(enrutador, destino)
 
       const enfocado = document.activeElement as HTMLElement
       expect(enfocado.tagName).toBe('H1')
-      expect(enfocado.textContent?.trim()).toBe(titulo)
+      expect(enfocado.textContent?.replace(/\s+/g, ' ').trim()).toBe(textoH1)
       expect(enfocado.getAttribute('tabindex')).toBe('-1')
       expect(enfocado.closest('main')?.id).toBe('contenido-principal')
 

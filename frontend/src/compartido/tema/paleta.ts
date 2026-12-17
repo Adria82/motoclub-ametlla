@@ -21,6 +21,11 @@ export const PALETA = {
 
   /** Negre carbó: fons principal del tema fosc. */
   negroCarbon: '#161514',
+  /**
+   * Negre profund: més fosc que el negre carbó. Només per a la vinyeta del
+   * tema fosc (`vineta-carbon`), que enfosqueix les vores de la portada.
+   */
+  negroProfundo: '#0A0908',
   /** Gris grafit: superfícies (targetes, panells) sobre el negre carbó. */
   grisGrafito: '#24221F',
   /** Grafit clar: superfícies elevades i camps sobre el gris grafit. */
@@ -41,9 +46,10 @@ export const PALETA = {
 
   /**
    * Vermell per a text sobre fons fosc. El vermell del logotip només hi
-   * arriba a ~3:1, per sota de l'AA; aquest n'és una variant clara.
+   * arriba a ~3:1, per sota de l'AA; aquest n'és una variant clara i viva
+   * (4,67:1 sobre el negre carbó amb la textura de carbonet al màxim).
    */
-  rojoClaro: '#FF7A7A',
+  rojoClaro: '#FF5C5C',
   /** Vermell fosc: variant fosca del vermell del logotip (estat d'error al paper). */
   rojoOscuro: '#A50E26',
 

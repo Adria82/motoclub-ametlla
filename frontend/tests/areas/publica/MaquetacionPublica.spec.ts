@@ -3,6 +3,7 @@
 import { flushPromises, type VueWrapper } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
 
+import { TRAZO_MENU } from '@/compartido/tema/mascaras'
 import { CLAVE_PREFERENCIA_TEMA } from '@/compartido/tema/preferencia'
 import type { NombreTema } from '@/compartido/tema/temas'
 import { montarAplicacion } from '../../utilidades/montar'
@@ -89,6 +90,12 @@ describe('MaquetacionPublica', () => {
     expect(enlace.text()).toBe('Àrea de socis')
   })
 
+  it('la navegació principal no enllaça a «Comparteix records»', async () => {
+    const { envoltorio } = await montarAplicacion('/')
+
+    expect(envoltorio.get('nav').find('a[href="/comparte-recuerdos"]').exists()).toBe(false)
+  })
+
   it.each(ENTRADAS)(
     "l'entrada que porta a %s (%s) hi navega i queda marcada com a activa",
     async (ruta, nombre, texto) => {
@@ -103,11 +110,36 @@ describe('MaquetacionPublica', () => {
       await flushPromises()
 
       expect(enrutador.currentRoute.value.name).toBe(nombre)
-      expect(envoltorio.get('main h1').text()).toBe(texto)
+      // El títol de cada pàgina coincideix amb l'entrada, excepte a l'inici,
+      // on l'`h1` és el de la portada.
+      expect(envoltorio.get('main h1').text().replace(/\s+/g, ' ')).toBe(
+        ruta === '/' ? '50 anys de passió per la moto' : texto,
+      )
       const actual = envoltorio.get(`[data-prueba="enlace-${nombre}"]`)
       expect(actual.attributes('aria-current')).toBe('page')
       // Només una entrada és l'activa.
       expect(envoltorio.findAll('nav [aria-current="page"]')).toHaveLength(1)
+      // La brotxada decorativa va al text de l'entrada activa, i només a aquesta.
+      const textoActual = actual.get('.cabecera-publica__texto-enlace')
+      expect(textoActual.classes()).toContain(TRAZO_MENU.clase)
+      expect(envoltorio.findAll(`nav .${TRAZO_MENU.clase}`)).toHaveLength(1)
+      // L'activa no porta la brotxada del ratolí (continua vermella); les
+      // altres, sí: la mostren en passar-hi el ratolí o amb el focus.
+      expect(textoActual.classes()).not.toContain(TRAZO_MENU.claseAlPasar)
+      expect(envoltorio.findAll(`nav .${TRAZO_MENU.claseAlPasar}`)).toHaveLength(
+        ENTRADAS.length - 1,
+      )
+      // Entrada per entrada: la brotxada vermella va al text si i només si
+      // l'enllaç és l'actual; si no, hi va la del ratolí. (El botó «Àrea de
+      // socis» també és un `a` de la `nav`, però no és una entrada del menú.)
+      const enlaces = envoltorio.findAll('nav a.cabecera-publica__enlace')
+      expect(enlaces).toHaveLength(ENTRADAS.length)
+      for (const entrada of enlaces) {
+        const clases = entrada.get('span').classes()
+        const esActual = entrada.attributes('aria-current') === 'page'
+        expect(clases.includes(TRAZO_MENU.clase), entrada.text()).toBe(esActual)
+        expect(clases.includes(TRAZO_MENU.claseAlPasar), entrada.text()).toBe(!esActual)
+      }
     },
   )
 
@@ -118,6 +150,8 @@ describe('MaquetacionPublica', () => {
     expect(envoltorio.find('footer').exists()).toBe(true)
     expect(envoltorio.get('main h1').text()).toBe('Pàgina no trobada')
     expect(envoltorio.findAll('nav [aria-current="page"]')).toHaveLength(0)
+    expect(envoltorio.findAll(`nav .${TRAZO_MENU.clase}`)).toHaveLength(0)
+    expect(envoltorio.findAll(`nav .${TRAZO_MENU.claseAlPasar}`)).toHaveLength(ENTRADAS.length)
   })
 
   it.each(['/socios', '/gestion', '/gestion/estilo'])(

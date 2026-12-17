@@ -6,7 +6,9 @@
 //
 // Cada tema assigna colors de la paleta (`paleta.ts`) a tokens amb nom. Els
 // components fan servir els tokens: `color="primary"`, classes `bg-surface`,
-// `text-acento`… o `rgb(var(--v-theme-<token>))` als estils.
+// `text-acento`… o `rgb(var(--v-theme-<token>))` als estils. Vuetify genera,
+// per a cada token que no comença per `on-`, les classes `text-<token>`,
+// `bg-<token>` i `border-<token>` i la variable `--v-theme-<token>`.
 import type { ThemeDefinition } from 'vuetify'
 
 import { mezclarColores } from './contraste'
@@ -56,6 +58,16 @@ const OPACIDAD_TEXTO_SECUNDARIO = 0.72
  * i que la vora arriba al 3:1 als dos temes.
  */
 export const OPACIDAD_BORDE_CAMPO = 0.55
+
+/**
+ * Opacitat màxima de la vinyeta del tema `carbon` (classe `vineta-carbon` a
+ * `estilos.css`): a les cantonades, el negre profund (variable
+ * `color-vineta` del tema) tapa el fons en aquesta proporció. Només
+ * enfosqueix, i al tema `carbon` tot el text sobre el fons és més clar que el
+ * fons: el contrast només pot pujar (ho comprova `temas.spec.ts`). El tema
+ * `papel` no en té, perquè enfosquir-hi les vores en baixaria el contrast.
+ */
+export const OPACIDAD_VINETA = 0.85
 
 /** Tema fosc: negre carbó i gris grafit, amb text en blanc trencat. */
 const CARBON: DefinicionTema = {
@@ -113,6 +125,9 @@ const CARBON: DefinicionTema = {
     'theme-on-kbd': PALETA.blancoRoto,
     'theme-code': PALETA.grisGrafito,
     'theme-on-code': PALETA.blancoRoto,
+    // Color de la vinyeta (`vineta-carbon`). Vuetify el publica com a
+    // `--v-color-vineta` (components RGB), només dins d'aquest tema.
+    'color-vineta': PALETA.negroProfundo,
   },
 }
 
@@ -245,9 +260,9 @@ export const PAREJAS_CONTRASTE: readonly ParejaContraste[] = [
  * Parelles d'elements NO textuals (WCAG 1.4.11: vores, indicadors i focus)
  * amb el fons, que han d'arribar al 3:1 als dos temes, també sobre la
  * textura en el seu pitjor punt (ho exigeix un test). `texto` és el color de
- * l'element (p. ex. la barra o el contorn de focus).
+ * l'element (p. ex. la brotxada de l'entrada activa o el contorn de focus).
  *
- * - `acento` sobre `marco`: barra de l'entrada activa i contorn de focus de
+ * - `acento` sobre `marco`: brotxada de l'entrada activa i contorn de focus de
  *   la capçalera pública. Com a text no arriba a l'AA amb la textura de
  *   paper (4,05:1): no s'hi pot fer servir per a text.
  * - `on-marco` sobre `marco`: vores dels botons `outlined` de la capçalera.
