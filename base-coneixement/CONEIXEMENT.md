@@ -1,6 +1,6 @@
 # Coneixement del projecte — estat actual
 
-Última actualització: 2026-12-12
+Última actualització: 2026-12-17
 
 Aquest fitxer descriu l'estat actual del sistema. Es **reescriu** quan
 l'estat canvia: ha de ser concís i veraç. Les decisions són als ADR
@@ -46,8 +46,14 @@ Plataforma digital del Moto Club l'Ametlla: web pública amb arxiu històric,
   - Vite 8, Vue 3.5, Vuetify 4, Vue Router 5, vue-i18n 11 i TypeScript 6
     amb vue-tsc. Node 26 a `.nvmrc` i `engine-strict` a `.npmrc`.
   - Web pública amb maquetació (capçalera, navegació i peu; issue #21) a
-    `/`, `/historia`, `/actividades`, `/hazte-socio`, `/actualidad` (les
-    quatre últimes, provisionals) i la 404. `/socios` i `/gestion` són
+    `/`, `/historia`, `/actividades`, `/hazte-socio`, `/actualidad`,
+    `/comparte-recuerdos` (totes provisionals excepte `/`; l'última, fora de
+    la navegació, i el seu formulari és l'issue #30) i la 404.
+  - Pàgina d'inici (issue #22): portada (titular amb lletra de pinzell i
+    gra de guix, ADR-0013), accessos, introducció a l'arxiu
+    amb una selecció del repositori, activitats i notícies `[DEMO]` locals
+    (`areas/publica/inicio/`) i invitacions. Els enllaços a les fitxes
+    (`/historia/<slug>`) porten a la 404 fins a #23. `/socios` i `/gestion` són
     pàgines buides, sense maquetació i sense protegir. Totes es carreguen a
     demanda. Detall a `docs/projecte/disseny.md`.
   - Tema visual Heritage Racing + Carbonet (issue #19, ADR-0012):
@@ -60,8 +66,8 @@ Plataforma digital del Moto Club l'Ametlla: web pública amb arxiu històric,
   - Contracte de dades de l'arxiu històric (issue #20) a
     `areas/publica/patrimonio/`: tipus, repositori asíncron i
     implementació de demostració amb dades `[DEMO]` en JSON carregades a
-    demanda. `main.ts` proveeix el repositori de demostració. Encara cap
-    pàgina no el fa servir (#22–#25). Detall a
+    demanda. `main.ts` proveeix el repositori de demostració. De moment
+    només el fa servir la pàgina d'inici (#22). Detall a
     `docs/projecte/arxiu-historic.md`.
   - `/gestion` mostra l'estat de salut del backend (#5).
   - En desenvolupament, el proxy de Vite redirigeix `/api` cap a
@@ -130,7 +136,9 @@ i dependències cap al domini. Detall a `CLAUDE.md` §5 i
 | ADR-0009 | Dependències permeses per capa | Acceptat | Concreta ADR-0001 |
 | ADR-0010 | Persistència, migracions i entorn local de base de dades | Acceptat | — |
 | ADR-0011 | Eines del frontend | Acceptat | Concreta la pila de l'arquitectura §3 (Vuetify 4) |
-| ADR-0012 | Tipografies i icones del frontend | Acceptat | Concreta ADR-0011 (sense CDN) |
+| ADR-0012 | Tipografies i icones del frontend | Acceptat | Concreta ADR-0011 (sense CDN); ampliat per ADR-0013 |
+| ADR-0013 | Tipografia de pinzell per al titular de la portada | Acceptat | Amplia ADR-0012 (Kaushan Script, ús restringit); criteri de contrast del gra substituït per ADR-0014 |
+| ADR-0014 | Criteri de contrast del gra de guix del titular | Acceptat | Color mitjà en lloc del pitjor punt; forats transparents només al titular |
 
 ## 6. Patrons reutilitzables
 
@@ -202,6 +210,45 @@ i dependències cap al domini. Detall a `CLAUDE.md` §5 i
     de `PALETA` i sense contingut actiu (ho comprova un test). Dins d'un
     `<img>`, `currentColor` no hereta el color del tema: el SVG ha de
     portar els colors de la paleta.
+  - Text gran amb aire de cartell (ADR-0013 i ADR-0014): `texto-pincel`
+    (Kaushan Script, només al lema de `PortadaInicio`, ho comprova un
+    test), `grano-tiza` (màscara de gra) i `subrayado-pincel` (traç
+    `acento`). Els paràmetres són a `mascaras.ts` (`GRANO_TIZA`,
+    `TRAZO_PINCEL`) i les parelles permeses amb gra, a `PAREJAS_CON_GRANO`.
+  - Patró de màscara amb forats: una capa sencera a l'opacitat dels forats
+    i, a sobre, una capa opaca amb els forats (`evenodd`). El contrast es
+    valida amb el color mitjà (`opacidadMediaGrano`: `1 − cobertura ×
+    (1 − opacitatForats)`), i la cobertura declarada la verifica un test
+    amb la geometria real del SVG (mostreig `evenodd` de tota la capa, com el
+    navegador, i sense costures). El SVG es regenera amb `frontend/scripts/generar-grano-tiza.mjs`.
+    Tot desapareix amb `forced-colors` i `prefers-contrast: more`. El gra té
+    una variant per tema amb la mateixa geometria (forats a 0 a `carbon`, a
+    0,5 a `papel`).
+  - Variants d'estat amb màscara (menú): la classe va al `span` del text,
+    fill directe de l'element interactiu, i comparteix la regla del
+    pseudoelement amb `:where(:hover, :focus-visible) > .variant`; una regla
+    curta posterior només en canvia el color. Amb colors forçats o
+    `prefers-contrast: more`, tornen als indicadors nadius (subratllat o barra
+    sòlida).
+  - Recurs CSS segons el tema: cada `.v-theme--<tema>` defineix una propietat
+    heretada (`--mc-…: url(…)`) i la classe d'ús en fa `var(--mc-…, <per
+    defecte>)`. Guanya el tema més proper (temes niats, `v-theme-provider`
+    amb `with-background`, canvi de tema en calent). No serveix dins d'un
+    `v-theme-provider` sense `with-background`, que no afegeix la classe.
+  - Textures en mosaic: les capes del SVG són grups amb `opacity`, perquè
+    l'opacitat composta declarada (`opacidadMaxima`) sigui exacta encara que
+    els traços se solapin. La de carbonet es regenera amb
+    `frontend/scripts/generar-textura-grafito.mjs`. La pàgina d'inici aplica
+    la textura al contenidor de la pàgina perquè el mosaic sigui continu.
+    Milers de punts pesen poc com a subcamins de longitud zero amb moviments
+    relatius (~7 bytes per punt), i els núvols de vora difusa es fan amb
+    densitat de tocs dins d'un grup d'opacitat, sense filtres ni degradats.
+  - Decoració que depèn del tema (vinyeta i pinzellades vermelles, només a
+    `carbon`): propietat heretada definida a `.v-theme--carbon`, amb `none` a
+    `.v-theme--papel`. Les claus de `variables` d'un tema de Vuetify amb valor
+    `#hex` es publiquen com a components RGB (`--v-<clau>: r, g, b`) dins de
+    `.v-theme--<tema>`, i serveixen per a degradats amb colors de la paleta:
+    `rgba(var(--v-<clau>), a)`.
 - **Dades d'un domini al frontend abans de l'API** (model:
   `areas/publica/patrimonio/`):
   - Interfície de repositori asíncrona amb resultats discriminats
@@ -217,6 +264,26 @@ i dependències cap al domini. Detall a `CLAUDE.md` §5 i
   - Les dades `[DEMO]` porten la marca al nom i als textos lliures, mai
     associen un esdeveniment real del club a una data o un lloc, i mai
     són `autentico` (ho comproven tests).
+  - Les adreces de les pàgines de l'arxiu només es construeixen a
+    `patrimonio/enlaces.ts` (`rutaFichaAcontecimiento`).
+- **Dades de demostració locals d'una pàgina** (sense repositori, perquè el
+  seu mòdul encara no existeix): un fitxer TS propi
+  (`areas/publica/inicio/datosDemo.ts`), amb `[DEMO]` als textos, dates
+  fixes, llocs ficticis, un test que en comprova la marca i un avís visible.
+  Les targetes no enllacen enlloc mentre no hi hagi pàgines de detall.
+- **Patrons d'accessibilitat de la web pública** (pàgina d'inici):
+  - Estat d'una càrrega: un `<p role="status" aria-live="polite">` sempre
+    present, que es buida quan hi ha dades.
+  - Targeta enllaçada: l'enllaç és a l'`h3` i s'estén amb `::after
+    { inset: 0 }`; el focus es dibuixa al `::after`.
+  - Llistes sense pics (`list-style: none`): `role="list"`, perquè Safari
+    no en perdi la semàntica.
+  - Un títol en majúscules s'escriu en minúscules als missatges i es
+    transforma per CSS: alguns lectors de pantalla lletregen les paraules
+    en majúscules.
+  - Una data aproximada no porta `<time datetime>`.
+  - Dates de calendari (ISO d'un dia): `Intl` amb l'idioma actiu i en UTC
+    (`areas/publica/inicio/fechasCalendario.ts`).
 - **Pàgina nova del frontend:**
   1. Component a `frontend/src/areas/<area>/paginas/`, amb un sol `h1`.
   2. Ruta al `rutas.ts` de l'àrea, carregada a demanda
@@ -407,6 +474,29 @@ decisions pendents: `docs/projecte/arquitectura.md` §12.)
   llegeixen els fitxers UTF-8 sense BOM com a ANSI i n'hi afegeixen un:
   malmeten els accents. Cal editar amb les eines d'edició o passar
   `-Encoding utf8` en llegir i en escriure.
+- **Espais entre elements i noms accessibles:** un fill flex que només conté
+  espais no es pinta, i Vue elimina els espais entre elements separats per
+  salts de línia. El nom accessible i el `textContent` ajunten els textos
+  («1977[DEMO]…»). Cal un contenidor que no sigui flex i `{{ ' ' }}`
+  explícits.
+- **Utilitats de tipografia de Vuetify 4 sobre títols:** `text-title-*` és
+  a la capa `vuetify-utilities`, que guanya les regles base dels títols, i
+  els deixa amb `font-weight: 400`. En un `h2`/`h3` amb estil propi, la mida
+  es posa al CSS amb àmbit i no s'hi afegeix la utilitat.
+- **Fons en mosaic i Vuetify 4:** el reinici de Vuetify
+  (`@layer vuetify-core.reset`) posa `background-repeat: no-repeat` a tots
+  els elements. Una textura sense `background-repeat: repeat` explícit només
+  pinta el primer mosaic, a la cantonada superior esquerra.
+- **Indicadors pintats amb fons i colors forçats:** en mode `forced-colors`,
+  el navegador substitueix el `background-color` d'un pseudoelement
+  indicador (barra o brotxada de l'entrada activa) pel fons de la pàgina, i
+  desapareix. Cal `forced-color-adjust: none` i un color de sistema
+  (`Highlight`).
+- **`mask-image` retalla el contorn de focus** i els glifs que sobresurten
+  de la caixa (les cues d'una lletra de pinzell). La màscara va en un
+  `span` interior de l'element enfocable, amb farciment i marge negatiu.
+  Un SVG fet servir com a `<img>` o com a màscara només aporta l'alfa: els
+  colors que porti no compten.
 - **Importar `@/main` en un test** transforma tota l'aplicació: en fred i
   amb la suite en paral·lel, passa dels 5 s del temps d'espera per defecte
   de Vitest (TD-035).
@@ -419,6 +509,10 @@ decisions pendents: `docs/projecte/arquitectura.md` §12.)
   `pendiente` explícit; un camp absent es mostra com a «pendent de
   documentar». Les dates porten precisió i l'ordre cronològic és fix.
   Detall a `docs/projecte/arxiu-historic.md`.
+- **Destacats de l'arxiu:** `destacado` és una marca editorial (absent = no
+  destacat; no és «pendent de documentar»). La pàgina d'inici mostra fins a
+  sis destacats en ordre cronològic o, si no n'hi ha cap, els sis més
+  recents.
 - Pendents de definir amb la junta: categories de socis, quotes, regles
   estatutàries d'aprovació i renovació, i si es pot publicar material amb
   drets pendents (TD-037).
@@ -439,3 +533,4 @@ decisions pendents: `docs/projecte/arquitectura.md` §12.)
 | 2026-12-03 | M1 | Tema visual Heritage Racing + Carbonet, fonts i icones empaquetades i guia `/gestion/estilo` (#19, ADR-0012) |
 | 2026-12-03 | M1 | Maquetació pública, rutes provisionals i accessibilitat de la navegació (#21) |
 | 2026-12-12 | M1 | Contracte de dades de l'arxiu històric, repositori injectat i dades `[DEMO]` (#20) |
+| 2026-12-12 | M1 | Pàgina d'inici, destacats de l'arxiu i ruta provisional `/comparte-recuerdos` (#22); Kaushan Script i gra de guix al titular (ADR-0013 i ADR-0014); textures en mosaic real, gra de carbonet, vinyeta i pinzellades vermelles a la portada, i vermell `acento` del tema fosc a `#FF5C5C` |
