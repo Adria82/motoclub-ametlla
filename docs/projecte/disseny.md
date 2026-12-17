@@ -57,8 +57,9 @@ Els colors base només s'escriuen a `paleta.ts`:
 | Paper clar | `#FBF8F1` | Superfícies del tema `papel` |
 | Beix envellit | `#EDE3CF` | Superfícies secundàries del tema `papel` |
 | Tinta sèpia | `#5B4A32` | Només per a la textura de paper |
-| Vermell clar | `#FF7A7A` | Text vermell (`acento`) i `error` sobre fosc |
+| Vermell clar | `#FF5C5C` | Text vermell (`acento`) i `error` sobre fosc |
 | Vermell fosc | `#A50E26` | `error` sobre clar |
+| Negre profund | `#0A0908` | Només per a la vinyeta del tema `carbon` |
 | Verd clar i fosc | `#7CC47F` / `#2E6B30` | `success` |
 | Blau d'informació clar i fosc | `#8AB4F8` / `#1F4E9A` | `info` |
 | Ambre clar i fosc | `#E8B04A` / `#8A5A00` | `warning` |
@@ -94,19 +95,19 @@ Principals ràtios:
 | Text sobre la superfície | 13,97 | 17,19 |
 | Text secundari sobre la superfície | 7,85 | 7,03 |
 | Text sobre `primary` (botó vermell) | 5,38 | 5,38 |
-| `acento` sobre el fons | 7,22 | 5,18 |
-| `acento` sobre la superfície | 6,28 | 5,55 |
+| `acento` sobre el fons | 6,02 | 5,18 |
+| `acento` sobre la superfície | 5,24 | 5,55 |
 | Text sobre el marc | 16,06 | 14,32 |
 | `success` sobre el fons | 8,74 | 5,67 |
 | `info` sobre el fons | 8,65 | 7,07 |
 | `warning` sobre el fons | 9,33 | 5,22 |
-| `error` sobre el fons | 7,22 | 6,87 |
+| `error` sobre el fons | 6,02 | 6,87 |
 
 La vora dels camps de formulari ha d'arribar a 3:1 (WCAG 1.4.11). Per
 això el tema hi posa una opacitat de 0,55, més alta que la de Vuetify. Un
 test comprova el 3:1 en els dos temes.
 
-Els elements no textuals (la barra de l'entrada activa, el contorn de focus,
+Els elements no textuals (la brotxada de l'entrada activa, el contorn de focus,
 la vora dels botons `outlined`) són a `PAREJAS_NO_TEXTO`. Un test hi exigeix
 3:1, també sobre la textura. `acento` sobre `marco` només hi és com a parella
 no textual: amb la textura de paper fa 4,05:1, que no arriba a l'AA de text.
@@ -121,10 +122,38 @@ Regles:
 - Els enllaços de text són de color `acento` i van subratllats. Els
   components de Vuetify que fan d'enllaç (botons, elements de llista,
   targetes) conserven el seu propi color. Excepció: els enllaços de la
-  navegació principal són `on-marco`, només se subratllen amb el
-  ratolí a sobre, i l'entrada activa es marca amb una barra `acento`.
+  navegació principal són `on-marco`, amb el ratolí a sobre o el focus
+  mostren una brotxada `on-marco`, i l'entrada activa es marca amb una
+  brotxada `acento`.
 - El color no és mai l'únic portador d'informació: l'estat també es diu
   amb text.
+
+### Text gran amb gra de guix
+
+El gra de guix (`grano-tiza`, vegeu [Textures i vores](#textures-i-vores))
+buida la lletra als forats al tema `carbon` (allà el text no es veu) i la
+deixa a mitja opacitat al tema `papel` (tinta gastada). Per això el contrast
+es mesura amb el **color mitjà** de la lletra, amb l'opacitat mitjana
+`1 − cobertura × (1 − opacitat dels forats)`: 0,82 a `carbon` i 0,91 a
+`papel`. És una excepció a l'AA estricte, acotada per
+l'[ADR-0014](../adr/0014-criteri-de-contrast-del-gra-de-guix.md):
+
+- Només el poden portar les parelles de `PAREJAS_CON_GRANO` (`mascaras.ts`),
+  en text gran (≥ 24 px, o 18,66 px en negreta), decoratiu i redundant, i
+  de moment només al titular de la portada.
+- Un test hi exigeix, amb el color mitjà, el 3:1 del text gran, i el 4,5:1
+  al text principal, en els dos temes, sobre el fons pla i sobre el pitjor
+  punt de la textura.
+- Amb colors forçats o amb `prefers-contrast: more`, el gra desapareix i la
+  lletra es veu sencera.
+
+| Parella amb gra (color mitjà, sobre la textura) | `carbon` | `papel` |
+|---|---|---|
+| Text sobre el fons | 8,92 | 11,44 |
+| `acento` sobre el fons | 3,58 | 4,20 |
+
+`acento` amb gra no arriba al 4,5:1 en cap tema: només és vàlid com a text
+gran.
 
 ## Tipografia
 
@@ -135,11 +164,20 @@ Fonts amb llicència OFL, empaquetades amb l'aplicació:
 | Titulars | Barlow Condensed | 600, i 600 i 700 en cursiva |
 | Text | Barlow | 400, 400 en cursiva, 600 i 700 |
 | Anotacions manuscrites | Caveat | 600 |
+| Lema de pinzell del titular de la portada | Kaushan Script | 400 |
 
 - Els encapçalaments (`h1`–`h6`) fan servir la lletra de titular. La classe
   `texto-titular` l'aplica a un text que no és un encapçalament.
 - `texto-anotacion` és només per a anotacions breus i decoratives, mai per a
   text llarg ni per a informació important.
+- `texto-pincel` (Kaushan Script, token `--mc-fuente-pincel`) és només per al
+  lema del titular de la portada («de passió per la moto»), en minúscules i a
+  24 px o més (ADR-0013). Qualsevol altre ús necessita una regla nova en
+  aquesta guia o un ADR. Només s'importa el subconjunt `latin`, que inclou
+  els caràcters del català.
+- Pes de Kaushan Script al `dist/`: 34,74 kB en `woff2`, més 28,29 kB del
+  `woff` de reserva, que els navegadors actuals no descarreguen. La font
+  només es descarrega a les pàgines que la fan servir.
 
 ## Icones
 
@@ -155,11 +193,67 @@ Fonts amb llicència OFL, empaquetades amb l'aplicació:
 | Recurs | Ús |
 |---|---|
 | `textura-papel` | Taques i fibres de paper envellit, per al tema `papel` |
-| `textura-grafito` | Traços de grafit, per al tema `carbon` |
+| `textura-grafito` | Gra de paper de carbonet per al tema `carbon`: motes fines, núvols suaus i ratllades llargues |
+| `brochazos-rojos` (classe `brochazos-rojos`) | Pinzellades vermelles decoratives a la cantonada de la portada, només a `carbon` |
+| classe `vineta-carbon` | Enfosquiment de les vores de la portada, només a `carbon` |
 | `borde-rasgado-superior`, `-inferior`, `-ambos` | Vores esquinçades entre seccions |
+| `grano-tiza`, `grano-tiza-papel` (classe `grano-tiza`) | Màscara de gra de guix per a text gran, una variant per tema |
+| `trazo-pincel` (classe `subrayado-pincel`) | Traç de pinzell `acento` sota un text |
+| `trazo-menu` (classes `subrayado-menu` i `subrayado-menu-al-pasar`) | Brotxada corba de la navegació: `acento` a l'entrada activa, `on-marco` en passar-hi el ratolí o amb el focus |
 
-- Les textures són SVG estàtics molt subtils, i no fan baixar el contrast
-  del text per sota de l'AA.
+Gra de guix i traç de pinzell (`mascaras.ts`):
+
+- Només en text gran (≥ 24 px) i, el gra, només amb les parelles de
+  `PAREJAS_CON_GRANO` (vegeu [Text gran amb gra de guix](#text-gran-amb-gra-de-guix)).
+- El gra és un mosaic de 240 px (160 px a mòbil) amb traços secs gairebé
+  horitzontals, esquerdes i motes: una capa sencera a l'opacitat dels forats
+  i, a sobre, una capa opaca amb els forats. Els forats cobreixen ~17 % de
+  la superfície. Un test en calcula l'àrea real a partir del SVG i comprova
+  que el mosaic no té costures.
+- Hi ha una variant per tema, amb la mateixa geometria: forats buits a
+  `carbon` (`grano-tiza.svg`) i a mitja opacitat a `papel`
+  (`grano-tiza-papel.svg`). Cada classe de tema (`.v-theme--<tema>`) defineix
+  la propietat heretada `--mc-grano-tiza`, i la classe `grano-tiza` en fa
+  servir el valor, de manera que guanya el tema més proper.
+- Els SVG els genera `frontend/scripts/generar-grano-tiza.mjs` (determinista,
+  menys de 8 kB cadascun). Si se'n canvien els paràmetres,
+  `GRANO_TIZA.coberturaHuecos` ha de ser igual o més gran que la cobertura
+  que imprimeix.
+- El traç de pinzell del lema és dins la màscara i també surt gastat.
+- Mai sobre un element enfocable ni sobre l'element que rep el focus: una
+  `mask-image` retalla el contorn de focus i els glifs que sobresurten. Es
+  posa en un `span` interior, amb farciment i marge negatiu.
+- Amb colors forçats o amb `prefers-contrast: more`, el gra, el traç i la
+  inclinació del lema desapareixen.
+
+- Les textures són SVG estàtics en mosaic (`background-repeat: repeat`
+  explícit, perquè el reinici de Vuetify el treu), i no fan baixar el
+  contrast del text per sota de l'AA al seu pitjor punt. La de carbonet hi
+  arriba fins a una opacitat del 10 %; el límit (~11 %) el marca `acento`
+  com a text sobre el fons fosc.
+- La textura de carbonet la genera `frontend/scripts/generar-textura-grafito.mjs`
+  (determinista): un mosaic de 360 px amb milers de motes, núvols fets de
+  tocs densos i poques ratllades, sense filtres ni degradats (~38 kB). Les
+  seves capes són grups amb `opacity`, de manera que l'opacitat declarada és
+  exacta encara que els elements se solapin.
+- **Vinyeta** (`vineta-carbon`): un degradat radial cap a `negroProfundo`
+  (`#0A0908`, fins al 85 %) a les vores de la portada, pintat en un
+  pseudoelement que s'esvaeix fins a 0 als últims 200 px de baix, perquè no
+  hi hagi cap salt de to amb la secció següent. Com que tot el text
+  permès al tema `carbon` és més clar que el fons, enfosquir només n'augmenta
+  el contrast; un test ho comprova. No es mostra al tema `papel`, a mòbil ni
+  amb colors forçats.
+- **Pinzellades vermelles** (`brochazos-rojos`, generades per
+  `frontend/scripts/generar-brochazos-rojos.mjs`): `rojoLogo` al 85 %, en un
+  pseudoelement darrere del contingut. Una màscara les esvaeix abans de la
+  caixa del text, de manera que mai no queden sota cap text ni sota el focus;
+  a 1280 px només ocupen el marge. No es mostren al tema `papel`, a mòbil, amb
+  colors forçats ni amb `prefers-contrast: more`.
+- La pàgina d'inici aplica la textura del tema al contenidor de la pàgina, i
+  no a cada secció, perquè el mosaic sigui continu. Les seccions, tret de la
+  de paper de l'arxiu, no tenen fons propi; els accessos destacats se
+  separen de la portada amb una línia fina (`on-background` al 16 %, a
+  l'amplada del contingut).
 - A mòbil (menys de 600 px), les textures no es mostren i les vores
   esquinçades són més baixes.
 - En mode de colors forçats, les textures desapareixen i les vores es veuen
@@ -195,6 +289,7 @@ no la fan servir.
 | `/actividades` | Activitats (provisional) |
 | `/hazte-socio` | Fes-te soci (provisional) |
 | `/actualidad` | Actualitat (provisional) |
+| `/comparte-recuerdos` | Comparteix els teus records (provisional, fora de la navegació; el formulari és l'issue #30) |
 | qualsevol altra | Pàgina no trobada (404), també amb la maquetació |
 
 - **Capçalera:** segueix el tema global, igual que el peu. Tots dos, i el
@@ -211,13 +306,70 @@ no la fan servir.
   (`aria-expanded`), perquè a 360 px no caben a la barra. El menú es tanca
   en canviar de pàgina, amb Escapada (el focus torna al botó) i quan el
   focus surt de la navegació, perquè el panell no tapi l'element enfocat.
-  L'entrada activa porta `aria-current="page"` i una barra `acento`.
+  L'entrada activa porta `aria-current="page"` i una brotxada corba
+  `acento` sota el text, en línia i al menú plegable (classe
+  `subrayado-menu`, màscara `trazo-menu.svg`, generada per
+  `frontend/scripts/generar-trazo-menu.mjs`). El cos de la brotxada no baixa
+  de ~3 px, perquè valgui com a indicador no textual (3:1). Amb colors
+  forçats o `prefers-contrast: more` passa a una barra sòlida de 4 px, amb
+  el color de sistema `Highlight` en mode forçat. En passar el ratolí o amb
+  el focus de teclat, les entrades no actives mostren la mateixa brotxada en
+  `on-marco` (classe `subrayado-menu-al-pasar`), a més del contorn de focus;
+  l'activa continua vermella. Amb colors forçats o `prefers-contrast: more`,
+  aquesta brotxada desapareix i el text se subratlla.
 - **Peu:** conté el club, el contacte i l'espai dels col·laboradors. Fins
   que el club no validi les dades reals, són de demostració i porten
   `[DEMO]`: un correu d'`example.org`, cap adreça ni telèfon, i caixes de
   col·laboradors genèriques.
 - Les seccions encara pendents fan servir `PaginaEnConstruccion`, que pren el
   títol de la ruta.
+
+### Pàgina d'inici
+
+Segueix el concepte de la [visió](visio.md) §6 i la direcció de la maqueta,
+sense copiar-ne les dates ni els fets. Cada secció és un component propi de
+`frontend/src/areas/publica/componentes/`, en aquest ordre:
+
+| Secció | Component | Contingut |
+|---|---|---|
+| Portada | `PortadaInicio` | L'`h1` «50 anys de passió per la moto» (en majúscules per CSS), «Des de 1975 · L'Ametlla del Vallès», una presentació que només diu el que recull la visió §1, i les crides a `/historia` i `/hazte-socio` |
+| Accessos destacats | `AccesosDestacados` | Quatre targetes: història, activitats, fes-te soci i àrea de socis (`/socios`) |
+| Introducció a l'arxiu | `IntroduccionArchivo` | Secció clara (`SeccionPapel`) amb «Explora l'arxiu» (`/historia`) i una cronologia breu de l'arxiu que enllaça a les fitxes |
+| Properes activitats | `ProximasActividades` | Tres activitats `[DEMO]`, amb enllaç a `/actividades` |
+| Notícies | `NoticiasInicio` | Tres notícies `[DEMO]`, amb enllaç a `/actualidad` |
+| Participa | `InvitacionesInicio` | Invitacions a fer-se soci (`/hazte-socio`) i a compartir records (`/comparte-recuerdos`) |
+
+- **Titular:** «50 anys» en Barlow Condensed 700 cursiva i el lema
+  «de passió per la moto» en `texto-pincel`, inclinat −4° (`skewY`, que no desplaça el text en horitzontal i el manté sempre dins la seva columna), amb «de passió» en
+  `acento` i el traç de pinzell a sota. El gra de guix és en un `span`
+  dins l'`h1`, no a l'`h1`, perquè no retalli el contorn de focus. A les
+  traduccions, la part destacada del lema ha d'anar al principi o al final.
+
+- **Selecció de l'arxiu:** surt del repositori (`obtenerSeleccionDestacados`,
+  `areas/publica/inicio/destacados.ts`). Són els esdeveniments `destacado`,
+  fins a sis i en ordre cronològic; si no n'hi ha cap, els sis més recents.
+  Per això el títol és neutre («Una selecció de l'arxiu»). Cada fita mostra
+  l'any i el títol, i enllaça a la fitxa amb `rutaFichaAcontecimiento`.
+  Mentre carrega, si no hi ha connexió o si no hi ha cap esdeveniment, ho
+  anuncia una regió `role="status"` que sempre és al document.
+- **Activitats i notícies:** dades `[DEMO]` locals de la pàgina
+  (`areas/publica/inicio/datosDemo.ts`) amb dates fixes, llocs ficticis i
+  un avís visible que no són reals. Les targetes no són enllaços, perquè
+  encara no hi ha pàgines de detall. Les dates es formaten amb `Intl` en
+  l'idioma actiu i en UTC (`fechasCalendario.ts`); la insignia de calendari
+  és decorativa i el lector de pantalla llegeix la data sencera.
+- **Imatges:** marcadors de posició del tema, decoratius (`alt=""`), amb
+  `width` i `height`. La de la portada es carrega de seguida; la resta,
+  amb `loading="lazy"` i `decoding="async"`. El collage de l'arxiu només es
+  mostra a partir de 1145 px.
+- **Títols i landmarks:** un sol `h1` (el de la portada, que rep el focus en
+  navegar a `/`; la pestanya i l'anunci continuen dient «Inici»). Cada
+  secció és un `section` amb `aria-labelledby` i el seu `h2`, i les
+  targetes porten `h3`. Les llistes sense pics porten `role="list"`.
+- **Targetes enllaçades:** l'enllaç és a l'`h3` i s'estén a tota la targeta
+  amb un `::after`, de manera que el nom accessible és només el títol.
+- **Mòbil:** les reixetes passen d'una columna a 360 px a dues i a tres o
+  quatre en pantalles més amples, sense desplaçament horitzontal.
 
 ## Accessibilitat de la navegació
 

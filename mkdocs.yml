@@ -65,5 +65,7 @@ nav:
       - ADR-0010 Persistència i entorn local: adr/0010-persistencia-i-entorn-local.md
       - ADR-0011 Eines del frontend: adr/0011-eines-frontend.md
       - ADR-0012 Tipografies i icones: adr/0012-tipografies-i-icones.md
+      - ADR-0013 Tipografia de pinzell del titular: adr/0013-tipografia-de-pinzell-del-titular.md
+      - ADR-0014 Criteri de contrast del gra de guix: adr/0014-criteri-de-contrast-del-gra-de-guix.md
       - Plantilla: adr/plantilla.md
   - Com contribuir: contribuir.md

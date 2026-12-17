@@ -13,7 +13,8 @@ col·leccions) en depenen; mai no depenen d'on surten les dades.
 | `slugs.ts`                   | Format dels slugs i segments reservats de `/historia/<segment>`.                                                 |
 | `repositorio.ts`             | Interfície `RepositorioPatrimonio`, resultats discriminats i vistes (resums, fitxa, col·lecció).                 |
 | `inyeccion.ts`               | `CLAVE_REPOSITORIO_PATRIMONIO` i `usarRepositorioPatrimonio()`.                                                  |
-| `etiquetas.ts`               | Claus de traducció dels tipus, dels estats d'autenticitat i del "pendent de documentar".                         |
+| `etiquetas.ts`               | Claus de traducció dels tipus, dels estats d'autenticitat, del "pendent de documentar" i de l'any.               |
+| `enlaces.ts`                 | Adreces de les pàgines de l'arxiu (`rutaFichaAcontecimiento`): l'únic lloc on es construeixen.                   |
 | `demo/repositorioMemoria.ts` | Repositori sobre dades en memòria (base de la demostració i dels repositoris falsos dels tests).                 |
 | `demo/repositorioDemo.ts`    | Implementació de demostració: llegeix `demo/datos/*.json` amb `import()` diferit.                                |
 | `demo/datos/`                | Dades `[DEMO]` en JSON.                                                                                          |
@@ -27,8 +28,11 @@ col·leccions) en depenen; mai no depenen d'on surten les dades.
 - Cap consulta no llança excepcions. Retornen `{ tipo: 'respuesta', datos }`,
   `{ tipo: 'sinConexion' }` i, les consultes per slug, també
   `{ tipo: 'noEncontrado' }`. Les pàgines han de tractar tots els casos.
-- Un camp opcional absent vol dir "pendent de documentar"; la procedència i
-  els drets tenen un estat `pendiente` explícit.
+- Un camp opcional absent vol dir "pendent de documentar", excepte
+  `destacado` (marca editorial: absent vol dir no destacat). La procedència
+  i els drets tenen un estat `pendiente` explícit.
+- Els enllaços a les pàgines de l'arxiu es construeixen amb `enlaces.ts`,
+  mai a mà.
 - Un element `recreacion` no es pot presentar mai com a material autèntic.
 - Les dades de demostració porten `[DEMO]` al nom principal i als textos, i
   fan servir els marcadors de posició de `compartido/tema/recursos/`.

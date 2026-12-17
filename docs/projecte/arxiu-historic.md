@@ -18,11 +18,13 @@ canviaran.
 
 Els camps opcionals porten `?`. **Un camp absent vol dir «pendent de
 documentar»**: les pàgines ho han de mostrar així, mai com un camp buit.
+L'única excepció és `destacado`, que no és una dada històrica sinó una
+marca editorial: absent vol dir que l'esdeveniment no és destacat.
 Totes les entitats tenen un `id` estable i un `slug` per a les adreces.
 
 | Entitat | Camps |
 |---|---|
-| `Acontecimiento` | `titulo`, `tipo`, `fecha`, `resumen?`, `relato?` (text pla, paràgrafs separats per una línia en blanc), `lugarId?`, `protagonistaIds`, `multimediaIds`, `fuenteIds` |
+| `Acontecimiento` | `titulo`, `tipo`, `fecha`, `resumen?`, `relato?` (text pla, paràgrafs separats per una línia en blanc), `lugarId?`, `protagonistaIds`, `multimediaIds`, `fuenteIds`, `destacado?` (es mostra a la pàgina d'inici) |
 | `Persona` | `nombre`, `descripcion?` (paper o relació amb el club) |
 | `Lugar` | `nombre`, `descripcion?` |
 | `Fuente` | `titulo`, `descripcion?`, `referencia?` (on es pot consultar), `fecha?` |
@@ -46,6 +48,12 @@ una `FechaHistorica` té:
 - `mes` (1–12) i `dia`, opcionals; no hi pot haver dia sense mes, i el dia
   ha de ser vàlid per al mes (amb els anys de traspàs);
 - `aproximada`, que indica que la data no és segura.
+
+Una data no es mostra mai amb més precisió de la que té. On només es mostra
+l'any (la selecció de la pàgina d'inici), la clau surt de
+`claveAnioHistorico` (`etiquetas.ts`): «1984», o «cap al 1977» si és
+aproximada. Una data aproximada no porta `<time datetime>`, perquè no
+transmeti a les màquines una precisió que no té.
 
 ## Relacions
 
@@ -93,6 +101,10 @@ buit:
 - Cap slug d'esdeveniment no pot coincidir amb un segment reservat de
   `/historia/<segment>` (ara, `colecciones`). Si s'afegeix una ruta nova
   sota `/historia/`, cal afegir-ne el segment a `SEGMENTOS_RESERVADOS_HISTORIA`.
+- Les adreces de les pàgines de l'arxiu només es construeixen a
+  `patrimonio/enlaces.ts`: `rutaFichaAcontecimiento(slug)` retorna
+  `/historia/<slug>` amb el slug codificat. La ruta de la fitxa la registra
+  #23; fins llavors, aquests enllaços mostren la pàgina no trobada.
 
 ## Repositori
 
@@ -101,7 +113,7 @@ Les pàgines llegeixen l'arxiu a través de la interfície
 
 | Consulta | Retorna |
 |---|---|
-| `listarAcontecimientos(filtro?)` | Resums en ordre cronològic, filtrats per dècada, any i tipus (combinats amb «i») |
+| `listarAcontecimientos(filtro?)` | Resums en ordre cronològic, filtrats per dècada, any, tipus i destacats (combinats amb «i») |
 | `listarDecadas(filtro?)` | Índex de dècades amb els seus anys, filtrable per tipus |
 | `obtenerAcontecimiento(slug)` | Fitxa: l'esdeveniment amb el lloc, els protagonistes, el multimèdia, les fonts, les col·leccions i l'anterior i el següent |
 | `listarColecciones()` | Resums de les col·leccions |
@@ -138,6 +150,9 @@ servir dades `[DEMO]`:
   (`compartido/tema/recursos/marcador-*.svg`), sense aparença de material
   d'època.
 - Els JSON es carreguen a demanda i no pesen a la càrrega inicial.
+- Cinc esdeveniments són `destacado`, un per dècada, perquè la pàgina
+  d'inici en mostri una selecció. Cap no coincideix amb les dates de la
+  maqueta.
 
 Els tests de `frontend/tests/areas/publica/patrimonio/` comproven la marca
 `[DEMO]`, que totes les referències existeixin, el format dels slugs i que
@@ -181,6 +196,5 @@ del frontend n'ha de validar el cos rebut.
   explícit (decisió de la junta).
 - El tipus de les fonts (premsa, testimoni, document, publicació).
 - La paginació de les llistes.
-- Com se seleccionen els esdeveniments destacats de la pàgina d'inici.
 - Les dades de persones reals, que poden ser vives o menors: consentiment,
   base legal (RGPD i LOPDGDD) i separació de les dades dels socis.
