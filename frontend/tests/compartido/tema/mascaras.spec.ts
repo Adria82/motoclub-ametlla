@@ -33,6 +33,7 @@ import { PALETA } from '@/compartido/tema/paleta'
 import { coloresDePareja, NOMBRES_TEMA } from '@/compartido/tema/temas'
 import { TEXTURAS } from '@/compartido/tema/texturas'
 
+import { escaparRegExp } from '../../utilidades/expresiones'
 import { contenidoActivoSvg } from '../../utilidades/svgSeguro'
 
 const RAIZ_SRC = resolve(import.meta.dirname, '../../../src')
@@ -55,11 +56,6 @@ function componentesVue(carpeta: string): string[] {
 /** Ruta relativa a `src/`, amb barres `/`. */
 function rutaRelativa(fichero: string): string {
   return relative(RAIZ_SRC, fichero).split(sep).join('/')
-}
-
-/** Escapa un text per fer-lo servir dins d'una expressió regular. */
-function escaparRegExp(texto: string) {
-  return texto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }
 
 type Punto = readonly [number, number]
@@ -167,7 +163,7 @@ function capasDelGrano(archivo: string) {
   // Amb `/>` o amb `></path>`: tots dos compten.
   const caminos = [...svg.matchAll(/<path\b([^>]*?)\s*\/?>/g)].map((m) => m[1]!)
   const atributo = (camino: string, nombre: string) =>
-    new RegExp(`\\s${nombre}="([^"]*)"`).exec(camino)?.[1]
+    new RegExp(`\\s${escaparRegExp(nombre)}="([^"]*)"`).exec(camino)?.[1]
   const tamano = /viewBox="0 0 (\d+) (\d+)"/.exec(svg)
   const [, ancho, alto] = tamano ?? []
   const elementos = [...svg.matchAll(/<([a-z][\w:.-]*)/gi)].map((m) => m[1]!)
@@ -444,7 +440,7 @@ describe('màscares: estils', () => {
     'la classe de tema .v-theme--%s tria la seva variant del gra',
     (tema, variante) => {
       const regla = new RegExp(
-        `\\.v-theme--${tema}\\s*\\{\\s*${GRANO_TIZA.propiedad}:\\s*url\\('\\./recursos/${escaparRegExp(variante.archivo)}'\\);\\s*\\}`,
+        `\\.v-theme--${tema}\\s*\\{\\s*${escaparRegExp(GRANO_TIZA.propiedad)}:\\s*url\\('\\./recursos/${escaparRegExp(variante.archivo)}'\\);\\s*\\}`,
       )
 
       expect(ESTILOS).toMatch(regla)
@@ -453,7 +449,7 @@ describe('màscares: estils', () => {
 
   it('.grano-tiza fa servir la variant del tema, amb la de carbon per defecte', () => {
     const regla = new RegExp(
-      `\\.${GRANO_TIZA.clase}\\s*\\{[^}]*mask-image:\\s*var\\(${GRANO_TIZA.propiedad},\\s*url\\('\\./recursos/${escaparRegExp(GRANO_TIZA.variantes.carbon.archivo)}'\\)\\);[^}]*mask-size:\\s*240px 240px;`,
+      `\\.${escaparRegExp(GRANO_TIZA.clase)}\\s*\\{[^}]*mask-image:\\s*var\\(${escaparRegExp(GRANO_TIZA.propiedad)},\\s*url\\('\\./recursos/${escaparRegExp(GRANO_TIZA.variantes.carbon.archivo)}'\\)\\);[^}]*mask-size:\\s*240px 240px;`,
     )
 
     expect(ESTILOS).toMatch(regla)

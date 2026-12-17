@@ -19,6 +19,7 @@ import { PALETA } from '@/compartido/tema/paleta'
 import { coloresDePareja, OPACIDAD_VINETA, PAREJAS_CONTRASTE, TEMAS } from '@/compartido/tema/temas'
 import { TEXTURAS } from '@/compartido/tema/texturas'
 
+import { escaparRegExp } from '../../utilidades/expresiones'
 import { contenidoActivoSvg } from '../../utilidades/svgSeguro'
 
 const CARPETA_TEMA = resolve(import.meta.dirname, '../../../src/compartido/tema')
@@ -66,7 +67,7 @@ function bloquesMedia(css: string, condicion: string): string {
 
 /** Valor d'una propietat dins d'unes declaracions (o `undefined`). */
 function valor(declaracionesCss: string, propiedad: string): string | undefined {
-  const regla = new RegExp(`(?:^|[\\s;])${propiedad.replace(/[-]/g, '\\-')}\\s*:\\s*([^;]+);`)
+  const regla = new RegExp(`(?:^|[\\s;])${escaparRegExp(propiedad)}\\s*:\\s*([^;]+);`)
   return declaracionesCss.match(regla)?.[1]?.replace(/\s+/g, ' ').trim()
 }
 
