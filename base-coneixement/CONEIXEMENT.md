@@ -497,6 +497,10 @@ decisions pendents: `docs/projecte/arquitectura.md` §12.)
   `span` interior de l'element enfocable, amb farciment i marge negatiu.
   Un SVG fet servir com a `<img>` o com a màscara només aporta l'alfa: els
   colors que porti no compten.
+- **Text interpolat en un `new RegExp` (tests del frontend):** passa sempre
+  per `escaparRegExp` (`frontend/tests/utilidades/expresiones.ts`), mai per
+  un escapament parcial amb `replace`. CodeQL marca l'escapament parcial com
+  a `js/incomplete-sanitization` (gravetat alta) i fa fallar el check del PR.
 - **Importar `@/main` en un test** transforma tota l'aplicació: en fred i
   amb la suite en paral·lel, passa dels 5 s del temps d'espera per defecte
   de Vitest (TD-035).
