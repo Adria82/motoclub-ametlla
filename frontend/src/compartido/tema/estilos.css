@@ -5,7 +5,8 @@
  *   `latin`, que inclou els caràcters del català: à, ç, l·l…).
  * - Tokens de tipografia (`--mc-fuente-*`) connectats a Vuetify
  *   (`--v-font-body`, `--v-font-heading`).
- * - Classes utilitàries de textura i de vores esquinçades.
+ * - Classes utilitàries de textura, de vores esquinçades i de decoració
+ *   (vinyeta i brotxades del tema `carbon`).
  *
  * Els colors surten sempre de les variables del tema de Vuetify
  * (`rgb(var(--v-theme-<token>))`), definides a `temas.ts`.
@@ -22,6 +23,8 @@
 @import '@fontsource/barlow/latin-700.css';
 /* Anotacions manuscrites: Caveat. */
 @import '@fontsource/caveat/latin-600.css';
+/* Lletra de pinzell: Kaushan Script (només el titular de la portada). */
+@import '@fontsource/kaushan-script/latin-400.css';
 
 /*
  * Estils de base dins de la capa `vuetify-overrides`: passen per davant dels
@@ -34,6 +37,7 @@
     --mc-fuente-titular: 'Barlow Condensed', 'Arial Narrow', sans-serif;
     --mc-fuente-texto: 'Barlow', 'Helvetica Neue', Arial, sans-serif;
     --mc-fuente-anotacion: 'Caveat', cursive;
+    --mc-fuente-pincel: 'Kaushan Script', cursive;
 
     /* Vuetify llegeix aquestes variables per al text i els titulars. */
     --v-font-body: var(--mc-fuente-texto);
@@ -111,6 +115,18 @@
   font-weight: 600;
 }
 
+/**
+ * Lletra de pinzell, d'ús restringit: només la part manuscrita del titular de
+ * la portada (`PortadaInicio`). Sempre a mida de text gran (≥ 24 px), en
+ * minúscula tal com s'escriu i mai per a text llarg ni informació clau.
+ */
+.texto-pincel {
+  font-family: var(--mc-fuente-pincel);
+  font-style: normal;
+  font-weight: 400;
+  text-transform: none;
+}
+
 /*
  * Textures i vores, també dins de `vuetify-overrides`: les classes utilitàries
  * de Vuetify (`pa-*`, `bg-*`…) a l'element hi guanyen.
@@ -120,24 +136,35 @@
    * Fons amb textura sobre el color `background` del tema actiu (o sobre el
    * d'una classe `bg-<token>` del mateix element, que hi guanya: p. ex.
    * `bg-marco`; vegeu `FONDOS_CON_TEXTURA` a `texturas.ts`). Fan servir
-   * SVG estàtics (sense filtres que es calculin en temps d'execució) i molt
-   * subtils: no fan baixar cap parella de text per sota de l'AA (ho comprova
-   * un test amb `texturas.ts`).
+   * SVG estàtics (sense filtres que es calculin en temps d'execució): el paper
+   * és molt subtil i el carbonet es veu clarament, però cap dels dos no fa
+   * baixar cap parella de text per sota de l'AA en el seu pitjor punt (ho
+   * comprova un test amb `texturas.ts`). Sense animació.
    */
 
+  /*
+   * El reinici de Vuetify (`vuetify-core.reset`) posa `background-repeat:
+   * no-repeat` a tots els elements: sense el `repeat` d'aquí, només es
+   * pintaria el primer mosaic, a la cantonada superior esquerra (ho comprova
+   * un test per a cada classe de `TEXTURAS`).
+   */
   .textura-papel,
   .textura-grafito {
     background-color: rgb(var(--v-theme-background));
     color: rgb(var(--v-theme-on-background));
-    background-size: 240px 240px;
+    background-repeat: repeat;
   }
 
   .textura-papel {
     background-image: url('./recursos/textura-papel.svg');
+    background-size: 240px 240px;
   }
 
+  /* Mosaic de 360 px (el `LADO` de `scripts/generar-textura-grafito.mjs`):
+   * prou gran perquè la repetició dels núvols no es noti. */
   .textura-grafito {
     background-image: url('./recursos/textura-grafito.svg');
+    background-size: 360px 360px;
   }
 
   /* A mòbil i en mode de colors forçats, sense textura: només el color pla. */
@@ -204,6 +231,280 @@
     .borde-rasgado-inferior,
     .borde-rasgado-ambos {
       mask-image: none;
+    }
+  }
+
+  /* --- Guix i pinzell (titulars de cartell) ---------------------------------
+   * Només per a text gran (≥ 24 px, WCAG). Declarats a `mascaras.ts`, on un
+   * test en comprova la geometria del gra i el contrast resultant.
+   *
+   * `grano-tiza`: gra de guix sobre el text (traços secs, esquerdes i motes).
+   * Hi ha una màscara per tema, amb la mateixa geometria de forats
+   * (`GRANO_TIZA.variantes`): a `carbon`, als forats el text desapareix (0),
+   * com el guix gastat; a `papel`, hi queda a mitja opacitat (0,5), com la
+   * tinta gastada, perquè sobre el fons clar la lletra no sembli esquinçada.
+   * El contrast es garanteix amb el color mitjà del text, no a cada punt
+   * (ADR-0014).
+   *
+   * La variant la tria la classe de tema de Vuetify més propera
+   * (`.v-theme--<tema>`, que porten `v-app`, els `v-theme-provider` amb
+   * `with-background` i els components de Vuetify) a través de la propietat
+   * heretada `--mc-grano-tiza`: com els colors del tema, val dins de
+   * seccions amb un altre tema i canvia en canviar el tema global. Sense cap
+   * classe de tema, la de `carbon`.
+   *
+   * Es posa al `span` interior del titular, mai a l'`h1`. La màscara retalla
+   * tot el que surt de la caixa de l'element: les lletres en cursiva o de
+   * pinzell que hi sobresurten necessiten marge interior. El mosaic fa
+   * 240 px; a mòbil, on el text és més petit, s'escala a 160 px perquè el
+   * gra mantingui la mateixa proporció respecte de les lletres.
+   */
+  .v-theme--carbon {
+    --mc-grano-tiza: url('./recursos/grano-tiza.svg');
+  }
+
+  .v-theme--papel {
+    --mc-grano-tiza: url('./recursos/grano-tiza-papel.svg');
+  }
+
+  .grano-tiza {
+    mask-image: var(--mc-grano-tiza, url('./recursos/grano-tiza.svg'));
+    mask-repeat: repeat;
+    mask-size: 240px 240px;
+  }
+
+  @media (max-width: 599.98px) {
+    .grano-tiza {
+      mask-size: 160px 160px;
+    }
+  }
+
+  /*
+   * `subrayado-pincel`: traç de pinzell decoratiu sota l'element, en color
+   * `acento` (un pseudoelement buit: els lectors de pantalla no el
+   * llegeixen). L'element ha d'estar posicionat i deixar-hi espai a sota.
+   */
+  .subrayado-pincel::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: var(--mc-alto-subrayado-pincel, 0.35em);
+    background-color: rgb(var(--v-theme-acento));
+    mask-image: url('./recursos/trazo-pincel.svg');
+    mask-repeat: no-repeat;
+    mask-size: 100% 100%;
+    pointer-events: none;
+  }
+
+  /*
+   * `subrayado-menu`: brotxada corba `acento` sota l'entrada activa d'un menú
+   * (`TRAZO_MENU`, a `mascaras.ts`). Pseudoelement buit i decoratiu: l'estat
+   * el dona `aria-current="page"`. No decora la lletra: a diferència del gra
+   * i del traç del titular, es pot fer servir amb text de mida normal, i la
+   * forma (no només el color) ja distingeix l'entrada activa. L'element ha
+   * d'estar posicionat; la brotxada en sobresurt
+   * `--mc-subrayado-menu-desborde` per cada costat (com a la maqueta) i baixa
+   * fins a 8 px per sota de la seva vora inferior. La màscara va al
+   * pseudoelement, mai a l'enllaç, perquè no retalli el contorn de focus.
+   * Alçada: `TRAZO_MENU.altoPx`.
+   *
+   * `subrayado-menu-al-pasar` (`TRAZO_MENU.claseAlPasar`): la mateixa
+   * brotxada a les entrades no actives, només quan el ratolí passa pel pare
+   * directe (l'enllaç) o aquest té el focus de teclat, i en color `on-marco`
+   * (el del text del menú) en lloc d'`acento`. Comparteix la regla de
+   * `subrayado-menu`; `:where()` deixa l'especificitat igual que la d'aquesta
+   * classe. Sense animació.
+   */
+  .subrayado-menu::after,
+  :where(:hover, :focus-visible) > .subrayado-menu-al-pasar::after {
+    content: '';
+    position: absolute;
+    inset-inline: calc(-1 * var(--mc-subrayado-menu-desborde, 6px));
+    bottom: -8px;
+    height: 9px;
+    background-color: rgb(var(--v-theme-acento));
+    mask-image: url('./recursos/trazo-menu.svg');
+    mask-repeat: no-repeat;
+    mask-size: 100% 100%;
+    pointer-events: none;
+  }
+
+  .subrayado-menu-al-pasar::after {
+    background-color: rgb(var(--v-theme-on-marco));
+  }
+
+  /* --- Decoració del tema `carbon` -------------------------------------------
+   * Vinyeta i brotxades vermelles de la portada, com a la maqueta. Només amb
+   * el tema `carbon`: la classe de tema de Vuetify més propera
+   * (`.v-theme--<tema>`) defineix les propietats heretades `--mc-vineta` i
+   * `--mc-brochazos`; amb `papel` (o sense cap classe de tema) valen
+   * `none` i no es pinta res. Són decoratives: pseudoelements buits,
+   * sense contingut que llegeixin els lectors de pantalla.
+   *
+   * `vineta-carbon`: degradat radial que enfosqueix les vores i les
+   * cantonades de l'element cap al negre profund (`color-vineta` del tema,
+   * `PALETA.negroProfundo`) amb una opacitat màxima de 0,85
+   * (`OPACIDAD_VINETA`, a `temas.ts`). Es pinta en un pseudoelement
+   * `::after` darrere del contingut (`z-index: -2`, dins d'un context
+   * d'apilament propi), per sobre de la textura del contenidor i per sota de
+   * les brotxades. Una màscara l'esvaeix fins a 0 als últims
+   * `--mc-vineta-fundido` (200 px) de l'element, perquè la vora inferior no
+   * faci cap salt de to amb la secció de sota. Només enfosqueix: amb text més
+   * clar que el fons, el contrast només puja (ho comprova `temas.spec.ts`).
+   * Al tema `papel` no n'hi ha, perquè hi baixaria el contrast del text fosc.
+   *
+   * `brochazos-rojos`: pinzellades seques del vermell del logotip que surten
+   * de la cantonada superior esquerra, darrere del contingut (pseudoelement
+   * `::before` amb `z-index: -1` dins d'un context d'apilament propi). No
+   * poden quedar mai sota el text ni sota el focus: una màscara les esvaeix
+   * abans d'arribar a la caixa del text, que l'element declara amb
+   * `--mc-brochazos-limite-x` (vora esquerra del text, des de la vora
+   * esquerra de l'element; admet percentatges de l'amplada de l'element) i
+   * `--mc-brochazos-limite-y` (vora superior del text). Queden visibles només
+   * a la franja del marge esquerre i a la del superior.
+   *
+   * Cap de les dues no es mostra a mòbil, amb colors forçats ni (les
+   * brotxades) amb `prefers-contrast: more`.
+   */
+  .v-theme--carbon {
+    --mc-vineta: radial-gradient(
+      ellipse farthest-corner at 50% 45%,
+      transparent 45%,
+      rgba(var(--v-color-vineta), 0.85) 100%
+    );
+    --mc-brochazos: url('./recursos/brochazos-rojos.svg');
+  }
+
+  .v-theme--papel {
+    --mc-vineta: none;
+    --mc-brochazos: none;
+  }
+
+  .vineta-carbon {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .vineta-carbon::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    /* Darrere de les brotxades (`z-index: -1`) i del contingut. */
+    z-index: -2;
+    background-image: var(--mc-vineta, none);
+    pointer-events: none;
+    /* S'esvaeix fins a 0 a la vora inferior: cap salt de to amb el que ve a sota. */
+    mask-image: linear-gradient(
+      to bottom,
+      #000 calc(100% - var(--mc-vineta-fundido, 200px)),
+      transparent 100%
+    );
+  }
+
+  .brochazos-rojos {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .brochazos-rojos::before {
+    /* Distància que es deixa entre les brotxades i la caixa del text. */
+    --mc-brochazos-separacion: 8px;
+    --mc-brochazos-fundido: 16px;
+
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: -1;
+    width: 100%;
+    height: 420px;
+    background-image: var(--mc-brochazos, none);
+    background-repeat: no-repeat;
+    background-position: left top;
+    background-size: 240px 420px;
+    opacity: 0.85;
+    pointer-events: none;
+    /* Unió de dues franges: la del marge esquerre i la del superior. */
+    mask-image:
+      linear-gradient(
+        to right,
+        #000
+          calc(
+            var(--mc-brochazos-limite-x, 0px) - var(--mc-brochazos-separacion) -
+              var(--mc-brochazos-fundido)
+          ),
+        transparent calc(var(--mc-brochazos-limite-x, 0px) - var(--mc-brochazos-separacion))
+      ),
+      linear-gradient(
+        to bottom,
+        #000
+          calc(
+            var(--mc-brochazos-limite-y, 0px) - var(--mc-brochazos-separacion) -
+              var(--mc-brochazos-fundido)
+          ),
+        transparent calc(var(--mc-brochazos-limite-y, 0px) - var(--mc-brochazos-separacion))
+      );
+    mask-repeat: no-repeat;
+    mask-size: 100% 100%;
+  }
+
+  @media (max-width: 599.98px), (forced-colors: active) {
+    .vineta-carbon::after {
+      display: none;
+    }
+  }
+
+  @media (max-width: 599.98px), (forced-colors: active), (prefers-contrast: more) {
+    .brochazos-rojos::before {
+      display: none;
+    }
+  }
+
+  /*
+   * Amb colors forçats o més contrast: text sòlid, sense gra ni traç. És
+   * imprescindible (per a totes dues variants del gra): als forats el text
+   * desapareix o queda a mitja opacitat, i el contrast només es compleix de
+   * mitjana; qui demana més contrast ha de veure el text sencer. La brotxada
+   * del menú, que indica un estat, es manté com a barra sòlida de 4 px (en
+   * `acento` amb més contrast, i en color de sistema amb colors forçats). La
+   * del ratolí i del focus (`subrayado-menu-al-pasar`) torna al subratllat
+   * de text.
+   */
+  @media (forced-colors: active), (prefers-contrast: more) {
+    .grano-tiza {
+      mask-image: none;
+    }
+
+    .subrayado-pincel::after {
+      display: none;
+    }
+
+    /* La brotxada del menú no s'amaga: passa a ser una barra sòlida. */
+    .subrayado-menu::after {
+      height: 4px;
+      mask-image: none;
+    }
+
+    /* La del ratolí i del focus: sense brotxada, subratllat de text. */
+    .subrayado-menu-al-pasar::after {
+      display: none;
+    }
+
+    :where(:hover, :focus-visible) > .subrayado-menu-al-pasar {
+      text-decoration: underline;
+    }
+  }
+
+  /*
+   * Amb colors forçats, la barra de l'entrada activa pren un color de
+   * sistema (`Highlight`): el navegador substituiria el fons `acento` pel de
+   * la pàgina i la barra desapareixeria.
+   */
+  @media (forced-colors: active) {
+    .subrayado-menu::after {
+      forced-color-adjust: none;
+      background-color: Highlight;
     }
   }
 }

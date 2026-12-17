@@ -7,6 +7,12 @@
 /** Ràtio mínima de contrast per a text normal, nivell AA (WCAG 2.x, 1.4.3). */
 export const RATIO_MINIMO_AA = 4.5
 
+/**
+ * Ràtio mínima de contrast per a text gran, nivell AA (WCAG 2.x, 1.4.3): com
+ * a mínim 24 px, o 18,66 px en negreta.
+ */
+export const RATIO_MINIMO_AA_TEXTO_GRANDE = 3
+
 /** Ràtio mínima de contrast dels components i gràfics, nivell AA (WCAG 2.x, 1.4.11). */
 export const RATIO_MINIMO_NO_TEXTO = 3
 

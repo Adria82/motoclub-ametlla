@@ -19,6 +19,74 @@ export default {
   },
   publica: {
     titulo: 'Inici',
+    // Pàgina d'inici (`areas/publica/paginas/PaginaInicio.vue`).
+    inicio: {
+      portada: {
+        // El títol sencer és l'únic `h1` de la pàgina. `{aniversario}`
+        // (`tituloAniversario`) va en lletra de titulars i majúscules; `{lema}`
+        // (`tituloLema`), en lletra de pinzell, amb la part `{destacado}`
+        // (`tituloDestacado`) en vermell i en una línia pròpia.
+        titulo: '{aniversario} {lema}',
+        tituloAniversario: '50 anys',
+        // En les traduccions, `{destacado}` ha d'anar al principi o al final
+        // del lema: com que va en una línia pròpia, si queda al mig la frase
+        // es parteix en tres línies.
+        tituloLema: '{destacado} per la moto',
+        tituloDestacado: 'de passió',
+        subtitulo: "Des de 1975 · L'Ametlla del Vallès",
+        // Només fets de la visió del projecte (§1): cap xifra, nom ni fet més.
+        presentacion:
+          "El Moto Club l'Ametlla es va fundar el 1975 a l'Ametlla del Vallès. Entre les seves activitats més emblemàtiques hi ha el Trial Indoor de l'Ametlla, la Pujada a Sant Bartomeu i les concentracions de motocicletes clàssiques.",
+        descubrirHistoria: 'Descobreix la nostra història',
+        hazteSocio: 'Fes-te soci',
+      },
+      accesos: {
+        titulo: 'Accessos destacats',
+        historia: 'Cronologia, arxiu i grans moments de la història del club.',
+        actividades: 'Calendari i esdeveniments del club.',
+        hazteSocio: "Uneix-te al club i forma'n part.",
+        socios: 'El teu espai personal com a soci del club.',
+      },
+      archivo: {
+        antetitulo: 'Arxiu històric',
+        titulo: 'La memòria del club',
+        texto:
+          "Esdeveniments, persones, fotografies i documents de la història del club. L'arxiu creix amb cada record que s'hi documenta.",
+        explorar: "Explora l'arxiu",
+        seleccion: "Una selecció de l'arxiu",
+        cargando: 'Carregant els esdeveniments…',
+        sinConexion: "No s'han pogut carregar els esdeveniments. Torna-ho a provar més tard.",
+        vacio: "Encara no hi ha cap esdeveniment a l'arxiu.",
+      },
+      actividades: {
+        titulo: 'Properes activitats',
+        verCalendario: 'Veure calendari complet',
+        lugar: 'Lloc:',
+        avisoDemo: '[DEMO] Activitats de demostració: no són activitats reals del club.',
+      },
+      noticias: {
+        titulo: 'Notícies',
+        verTodas: 'Totes les notícies',
+        avisoDemo: '[DEMO] Notícies de demostració: no són notícies reals del club.',
+      },
+      invitaciones: {
+        titulo: 'Participa',
+        socio: {
+          titulo: 'Fes-te soci',
+          texto: "Fes-te soci del Moto Club l'Ametlla i ajuda'ns a continuar la seva història.",
+          accion: 'Fes-te soci',
+        },
+        recuerdos: {
+          titulo: 'Comparteix els teus records',
+          texto:
+            "Tens fotografies, documents o records del club? Ajuda'ns a completar l'arxiu històric.",
+          accion: 'Comparteix records',
+        },
+      },
+    },
+    compartirRecuerdos: {
+      titulo: 'Comparteix els teus records',
+    },
     historia: {
       titulo: 'La nostra història',
     },
@@ -40,6 +108,11 @@ export default {
         autentico: 'Material autèntic',
         recreacion: 'Recreació artística',
         sinVerificar: 'Autenticitat sense verificar',
+      },
+      // Any d'una data històrica (`claveAnioHistorico`).
+      fecha: {
+        anio: '{anio}',
+        anioAproximado: 'cap al {anio}',
       },
       pendienteDocumentar: 'Pendent de documentar',
     },
@@ -186,7 +259,7 @@ export default {
       texturas: {
         titulo: 'Textures i vores',
         descripcion:
-          'Textures molt subtils de paper envellit i de grafit, i vores esquinçades. A mòbil, les textures no es mostren.',
+          'Textures de paper envellit i de carbonet, i vores esquinçades. A mòbil, les textures no es mostren.',
         papel: 'Secció de paper amb textura i vores esquinçades.',
         grafito: 'Secció de grafit amb textura i vores esquinçades, sobre paper.',
       },

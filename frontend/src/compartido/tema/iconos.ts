@@ -12,6 +12,7 @@
 // segons el seu ús, no segons el dibuix.
 import {
   mdiAccountGroup,
+  mdiAccountPlus,
   mdiArchive,
   mdiBookOpenPageVariant,
   mdiCalendarMonth,
@@ -19,9 +20,11 @@ import {
   mdiChevronRight,
   mdiClose,
   mdiEmailOutline,
+  mdiImageMultiple,
   mdiMapMarker,
   mdiMenu,
   mdiMotorbike,
+  mdiNewspaperVariantOutline,
   mdiWeatherNight,
   mdiWeatherSunny,
 } from '@mdi/js'
@@ -39,6 +42,8 @@ export const ICONOS = {
   cerrar: mdiClose,
   /** Correu electrònic (contacte). */
   correo: mdiEmailOutline,
+  /** Fer-se soci (alta d'un soci nou). */
+  hazteSocio: mdiAccountPlus,
   /** Història del club. */
   historia: mdiBookOpenPageVariant,
   /** Lloc d'una activitat. */
@@ -47,6 +52,10 @@ export const ICONOS = {
   menu: mdiMenu,
   /** Moto, motociclisme. */
   moto: mdiMotorbike,
+  /** Notícies i actualitat. */
+  noticias: mdiNewspaperVariantOutline,
+  /** Records i material històric que aporten els socis. */
+  recuerdos: mdiImageMultiple,
   /** Socis i famílies. */
   socios: mdiAccountGroup,
   /** Passar al tema clar (commutador de tema). */

@@ -14,7 +14,14 @@
 //   canviar de pàgina, amb Escapada (que torna el focus al botó) i quan el
 //   focus surt de la `nav`, perquè el panell no tapi l'element enfocat
 //   (WCAG 2.4.11).
-// - L'entrada activa la marca l'enrutador amb `aria-current="page"`.
+// - L'entrada activa la marca l'enrutador amb `aria-current="page"` (quan la
+//   ruta coincideix exactament, `isExactActive`). Visualment, el text porta a
+//   sota la brotxada corba del tema (`TRAZO_MENU`, classe `subrayado-menu`),
+//   tant en línia com al panell desplegat: va en un `span` amb el text, de
+//   manera que fa l'amplada de la paraula i no la de la fila del panell. Les
+//   entrades no actives porten la variant `TRAZO_MENU.claseAlPasar`: la
+//   mateixa brotxada, del color del text (`on-marco`), en passar-hi el ratolí
+//   o amb el focus de teclat (que conserva el seu contorn).
 // - L'idioma és només indicatiu: de moment l'única opció és el català.
 import { ref, useTemplateRef, watch } from 'vue'
 import { useRoute } from 'vue-router'
@@ -22,6 +29,7 @@ import { useRoute } from 'vue-router'
 import ConmutadorTema from '@/compartido/componentes/ConmutadorTema.vue'
 import LogotipoClub from '@/compartido/componentes/LogotipoClub.vue'
 import { ICONOS } from '@/compartido/tema/iconos'
+import { TRAZO_MENU } from '@/compartido/tema/mascaras'
 import { usarTexturaTema } from '@/compartido/tema/usarTexturaTema'
 
 /** Entrades de la navegació principal, en ordre. */
@@ -116,11 +124,17 @@ function alSalirFoco(evento: FocusEvent) {
           <ul class="cabecera-publica__enlaces">
             <li v-for="enlace in ENLACES" :key="enlace.nombreRuta">
               <router-link
+                v-slot="{ isExactActive }"
                 :to="{ name: enlace.nombreRuta }"
                 class="cabecera-publica__enlace"
                 :data-prueba="`enlace-${enlace.nombreRuta}`"
               >
-                {{ $t(enlace.claveTexto) }}
+                <span
+                  class="cabecera-publica__texto-enlace"
+                  :class="isExactActive ? TRAZO_MENU.clase : TRAZO_MENU.claseAlPasar"
+                >
+                  {{ $t(enlace.claveTexto) }}
+                </span>
               </router-link>
             </li>
           </ul>
@@ -233,30 +247,32 @@ function alSalirFoco(evento: FocusEvent) {
   text-decoration: none;
 }
 
-.cabecera-publica__enlace:hover {
-  text-decoration: underline;
-}
-
 /*
- * Entrada activa: una barra `acento` (sobre el marc amb textura, en el pitjor
- * punt, 5,76:1 a `carbon` i 4,05:1 a `papel`; més que el 3:1 dels elements no
- * textuals, `PAREJAS_NO_TEXTO`) i l'atribut `aria-current`. No depèn només
- * del color: la barra és una forma.
+ * Text de l'entrada: posicionat, perquè hi pengi la brotxada de l'entrada
+ * activa (`subrayado-menu`, del tema: `acento` amb un cos de ~4 px; sobre el
+ * marc amb textura, en el pitjor punt, 4,67:1 a `carbon` i 4,05:1 a `papel`,
+ * més que el 3:1 dels elements no textuals, `PAREJAS_NO_TEXTO`). L'estat el
+ * dona `aria-current`; la brotxada és una forma i no depèn només del color.
+ * L'interlineat ajustat acosta la brotxada a la línia del text, i el
+ * desbordament la fa una mica més ampla que la paraula, com a la maqueta.
+ * Al panell plegable és de 4 px, el `padding` horitzontal de l'enllaç: la
+ * punta arriba just a la vora de l'enllaç i no travessa el contorn de focus
+ * (que en queda 2 px fora). En línia, a partir de 1145 px, és de 10 px, sense
+ * arribar a l'entrada del costat. En passar el
+ * ratolí per una entrada no activa (o enfocar-la amb el teclat), el tema hi
+ * pinta la mateixa brotxada en `on-marco` (`subrayado-menu-al-pasar`), en
+ * lloc d'un subratllat de text; amb colors forçats o més contrast, el tema
+ * torna al subratllat.
  */
-.cabecera-publica__enlace[aria-current='page']::after {
-  content: '';
-  position: absolute;
-  left: 4px;
-  bottom: 6px;
-  width: 32px;
-  height: 3px;
-  border-radius: 2px;
-  background-color: rgb(var(--v-theme-acento));
+.cabecera-publica__texto-enlace {
+  position: relative;
+  line-height: 1.2;
+  --mc-subrayado-menu-desborde: 4px;
 }
 
 /*
  * Indicador de focus: `acento` sobre el marc (les mateixes ràtios que la
- * barra: 5,76:1 i 4,05:1 amb la textura). El mateix per als enllaços i per
+ * brotxada: 4,67:1 i 4,05:1 amb la textura). El mateix per als enllaços i per
  * als botons (Menú, Àrea de socis i tema).
  */
 .cabecera-publica__enlace:focus-visible,
@@ -320,10 +336,8 @@ function alSalirFoco(evento: FocusEvent) {
     padding: 0 8px;
   }
 
-  .cabecera-publica__enlace[aria-current='page']::after {
-    left: 8px;
-    right: 8px;
-    width: auto;
+  .cabecera-publica__texto-enlace {
+    --mc-subrayado-menu-desborde: 10px;
   }
 
   .cabecera-publica__acciones {

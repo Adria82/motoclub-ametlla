@@ -10,6 +10,8 @@ import { describe, expect, it } from 'vitest'
 
 import { PALETA } from '@/compartido/tema/paleta'
 
+import { contenidoActivoSvg } from '../../utilidades/svgSeguro'
+
 const RECURSOS = resolve(import.meta.dirname, '../../../src/compartido/tema/recursos')
 
 const MARCADORES = readdirSync(RECURSOS).filter((nombre) => /^marcador-.*\.svg$/.test(nombre))
@@ -33,11 +35,9 @@ describe('marcadors de posició', () => {
   it.each(MARCADORES)('%s no conté imatges, scripts, estils ni referències externes', (archivo) => {
     const svg = readFileSync(resolve(RECURSOS, archivo), 'utf-8')
 
-    expect(svg).not.toMatch(/<image|<script|<foreignObject|href=|url\(/i)
     // Ni gestors d'esdeveniments (`onload=`…) ni estils, que podrien carregar
     // recursos o canviar els colors fora de la paleta.
-    expect(svg).not.toMatch(/\son[a-z]+\s*=/i)
-    expect(svg).not.toMatch(/<style|style=/i)
+    expect(contenidoActivoSvg(svg)).toEqual([])
     expect(svg.length).toBeLessThan(2 * 1024)
   })
 })

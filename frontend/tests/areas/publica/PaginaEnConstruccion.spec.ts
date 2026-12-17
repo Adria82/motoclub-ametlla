@@ -8,6 +8,7 @@ describe('PaginaEnConstruccion', () => {
     ['/actividades', 'Activitats'],
     ['/hazte-socio', 'Fes-te soci'],
     ['/actualidad', 'Actualitat'],
+    ['/comparte-recuerdos', 'Comparteix els teus records'],
   ])('a %s mostra el títol de la ruta i el missatge «en construcció»', async (ruta, titulo) => {
     const { envoltorio } = await montarAplicacion(ruta)
     const principal = envoltorio.get('main')

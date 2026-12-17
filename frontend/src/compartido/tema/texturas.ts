@@ -1,15 +1,21 @@
 // Descripció de les textures del tema (fitxers SVG de `recursos/`).
 //
-// Les textures són taques i traços molt subtils sobre el fons del tema. Per
+// Les textures són taques, motes i traços sobre el fons del tema. Per
 // garantir que no fan baixar cap parella text/fons per sota de l'AA, aquí es
 // declara la tinta i l'opacitat màxima de cada textura. Un test comprova que
-// els SVG no la superen i que el contrast es manté amb el fons enfosquit
-// (o aclarit) en el pitjor punt de la textura.
+// els SVG no la superen i que el contrast es manté amb el fons enfosquit (o
+// aclarit) en el pitjor punt de la textura.
 //
 // Cada atribut d'opacitat d'un SVG és una capa (p. ex. les taques i les
-// fibres). En el pitjor punt totes les capes se superposen, i l'opacitat
-// composta és `1 - Π(1 - opacitat_i)`. S'assumeix que els elements d'una
-// mateixa capa no se solapen entre ells.
+// fibres del paper, o els núvols i el gra del carbonet). En el pitjor punt
+// totes les capes se superposen, i l'opacitat composta és
+// `1 - Π(1 - opacitat_i)`. Perquè el càlcul sigui veraç, els elements d'una
+// mateixa capa no poden sumar opacitat on se solapen:
+// - `textura-papel.svg` posa l'opacitat a cada element (`fill-opacity`,
+//   `stroke-opacity`) i els elements de cada capa no se solapen entre ells;
+// - `textura-grafito.svg` posa l'opacitat al grup (`<g opacity>`), que es
+//   compon un sol cop per a tot el grup: els elements de dins poden
+//   solapar-se sense superar-la. La genera `scripts/generar-textura-grafito.mjs`.
 import { PALETA } from './paleta'
 import type { NombreTema } from './temas'
 
@@ -50,9 +56,15 @@ export const TEXTURAS: readonly Textura[] = [
     archivo: 'textura-grafito.svg',
     clase: 'textura-grafito',
     tema: 'carbon',
-    // Traços de grafit clar sobre el negre carbó.
+    // Gra de paper de carbonet clar sobre el negre carbó, en dues capes
+    // (`<g opacity>`): núvols (0,035: tocs rodons de 5 px, densos al cor del
+    // núvol i esclarissats a la vora) i gra (0,067: milers de motes de 1 a
+    // 1,9 px amb densitat irregular i unes poques ratllades llargues de
+    // 0,6 px). Composició al pitjor punt: 0,0997; es declara 0,10. Per
+    // sobre de ~0,11, `acento` (i `error`, del mateix color) sobre
+    // `background` baixa del 4,5:1; amb 0,10 en fa 4,67.
     tinta: PALETA.blancoRoto,
-    opacidadMaxima: 0.09,
+    opacidadMaxima: 0.1,
   },
 ]
 
