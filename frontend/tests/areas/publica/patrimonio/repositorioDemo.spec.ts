@@ -125,6 +125,21 @@ describe('repositori de demostració: cronologia', () => {
     )
   })
 
+  it('filtra els destacats, en ordre cronològic', async () => {
+    const repositorio = crearRepositorioDemo()
+
+    expect(slugs(datosDe(await repositorio.listarAcontecimientos({ destacados: true })))).toEqual([
+      'fita-de-mostra-dels-primers-anys',
+      'concentracio-de-mostra-de-primavera',
+      'prova-esportiva-de-mostra',
+      'competicio-de-trial-de-mostra-3',
+      'jornada-de-portes-obertes-de-mostra',
+    ])
+    expect(
+      slugs(datosDe(await repositorio.listarAcontecimientos({ destacados: true, decada: 1980 }))),
+    ).toEqual(['concentracio-de-mostra-de-primavera'])
+  })
+
   it('el resum porta la imatge principal (el primer element multimèdia) amb la URL del marcador', async () => {
     const repositorio = crearRepositorioDemo()
 

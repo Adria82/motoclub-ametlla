@@ -93,6 +93,7 @@ function cumpleFiltro(acontecimiento: Acontecimiento, filtro: FiltroAcontecimien
   const { anio } = acontecimiento.fecha
   if (filtro.decada !== undefined && decadaDe(anio) !== filtro.decada) return false
   if (filtro.anio !== undefined && anio !== filtro.anio) return false
+  if (filtro.destacados === true && acontecimiento.destacado !== true) return false
   if (filtro.tipos !== undefined && filtro.tipos.length > 0) {
     return filtro.tipos.includes(acontecimiento.tipo)
   }

@@ -179,6 +179,42 @@ describe('repositori en memòria', () => {
     expect(ficha.datos.multimedia).toEqual([])
   })
 
+  it('el filtre `destacados` només deixa els destacats i es combina amb els altres criteris', async () => {
+    const repositorio = crearRepositorioFalso({
+      acontecimientos: [
+        { ...acontecimiento('destacat-1980', { anio: 1980, aproximada: false }), destacado: true },
+        acontecimiento('normal-1981', { anio: 1981, aproximada: false }),
+        {
+          ...acontecimiento('no-destacat-1982', { anio: 1982, aproximada: false }),
+          destacado: false,
+        },
+        { ...acontecimiento('destacat-1990', { anio: 1990, aproximada: false }), destacado: true },
+      ],
+    })
+    const slugsDe = async (filtro: Parameters<typeof repositorio.listarAcontecimientos>[0]) => {
+      const resultado = await repositorio.listarAcontecimientos(filtro)
+      return resultado.tipo === 'respuesta' ? resultado.datos.map(({ slug }) => slug) : resultado
+    }
+
+    expect(await slugsDe({ destacados: true })).toEqual(['destacat-1980', 'destacat-1990'])
+    expect(await slugsDe({ destacados: true, decada: 1990 })).toEqual(['destacat-1990'])
+    expect(await slugsDe({ destacados: true, tipos: ['competicion'] })).toEqual([])
+    // `false` o absent: no filtra.
+    expect(await slugsDe({ destacados: false })).toHaveLength(4)
+    expect(await slugsDe({})).toHaveLength(4)
+  })
+
+  it('el filtre `destacados` sense cap destacat retorna una llista buida', async () => {
+    const repositorio = crearRepositorioFalso({
+      acontecimientos: [acontecimiento('normal', { anio: 1981, aproximada: false })],
+    })
+
+    expect(await repositorio.listarAcontecimientos({ destacados: true })).toEqual({
+      tipo: 'respuesta',
+      datos: [],
+    })
+  })
+
   it('el repositori sense connexió dels tests respon `sinConexion` a tot', async () => {
     const repositorio = crearRepositorioSinConexion()
 

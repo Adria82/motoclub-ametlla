@@ -101,6 +101,11 @@ export interface Acontecimiento {
   /** Elements multimèdia, en ordre. El primer és la imatge principal. */
   readonly multimediaIds: readonly Identificador[]
   readonly fuenteIds: readonly Identificador[]
+  /**
+   * Esdeveniment destacat: surt a la selecció de la pàgina d'inici. Absent
+   * vol dir que no ho és (no és un camp "pendent de documentar").
+   */
+  readonly destacado?: boolean
 }
 
 /** Persona relacionada amb la història del club. */

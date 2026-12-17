@@ -12,7 +12,8 @@
     "relato": "[DEMO] Text de demostració. Aquest esdeveniment és inventat i no descriu cap fet real del club: serveix per provar la cronologia i la fitxa.\n\nSegon paràgraf de mostra, per provar com es presenten els relats de més d'un paràgraf.",
     "protagonistaIds": ["persona-01", "persona-02"],
     "multimediaIds": ["multimedia-04"],
-    "fuenteIds": ["fuente-01"]
+    "fuenteIds": ["fuente-01"],
+    "destacado": true
   },
   {
     "id": "acontecimiento-02",
@@ -62,7 +63,8 @@
     "lugarId": "lugar-03",
     "protagonistaIds": [],
     "multimediaIds": ["multimedia-02"],
-    "fuenteIds": ["fuente-03"]
+    "fuenteIds": ["fuente-03"],
+    "destacado": true
   },
   {
     "id": "acontecimiento-05",
@@ -112,7 +114,8 @@
     "lugarId": "lugar-02",
     "protagonistaIds": ["persona-04"],
     "multimediaIds": ["multimedia-07", "multimedia-08"],
-    "fuenteIds": ["fuente-02"]
+    "fuenteIds": ["fuente-02"],
+    "destacado": true
   },
   {
     "id": "acontecimiento-08",
@@ -163,7 +166,8 @@
     "lugarId": "lugar-01",
     "protagonistaIds": ["persona-01"],
     "multimediaIds": ["multimedia-06"],
-    "fuenteIds": []
+    "fuenteIds": [],
+    "destacado": true
   },
   {
     "id": "acontecimiento-11",
@@ -180,7 +184,8 @@
     "lugarId": "lugar-02",
     "protagonistaIds": ["persona-03"],
     "multimediaIds": ["multimedia-05"],
-    "fuenteIds": []
+    "fuenteIds": [],
+    "destacado": true
   },
   {
     "id": "acontecimiento-12",
