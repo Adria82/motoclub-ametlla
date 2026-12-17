@@ -208,6 +208,23 @@ describe('dades de demostració: valors', () => {
     ).toEqual([])
   })
 
+  it('`destacado`, si hi és, és un booleà', () => {
+    const noBooleanos = datos.acontecimientos.filter(
+      ({ destacado }) => destacado !== undefined && typeof destacado !== 'boolean',
+    )
+
+    expect(noBooleanos).toEqual([])
+  })
+
+  it("hi ha entre 4 i 6 esdeveniments destacats (selecció de la pàgina d'inici), cadascun d'una dècada diferent", () => {
+    const destacados = datos.acontecimientos.filter(({ destacado }) => destacado === true)
+    const decadas = destacados.map(({ fecha }) => decadaDe(fecha.anio))
+
+    expect(destacados.length).toBeGreaterThanOrEqual(4)
+    expect(destacados.length).toBeLessThanOrEqual(6)
+    expect(new Set(decadas).size).toBe(destacados.length)
+  })
+
   it('cap element de demostració no s’afirma autèntic', () => {
     // La demostració es publica a la web: cap material no s'hi pot presentar
     // com a autèntic fins que hi hagi material real del club verificat.

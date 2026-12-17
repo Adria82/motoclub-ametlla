@@ -40,6 +40,8 @@ export interface FiltroAcontecimientos {
   anio?: number
   /** Tipus admesos. Absent o buit: tots els tipus. */
   tipos?: readonly TipoAcontecimiento[]
+  /** `true`: només els esdeveniments destacats. Absent o `false`: no filtra. */
+  destacados?: boolean
 }
 
 /** Esdeveniment tal com surt a la cronologia, a les targetes i als enllaços. */
