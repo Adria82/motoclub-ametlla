@@ -12,12 +12,29 @@
 //   (`brochazos-rojos`), totes dues de `compartido/tema/estilos.css`. Les
 //   brotxades s'esvaeixen abans d'arribar a la caixa del text, que es declara
 //   amb les mateixes mides que el marge de `.portada-inicio__contenido`.
-// - La imatge és un marcador de posició decoratiu (`alt=""`), mai una
-//   il·lustració ni una foto que sembli d'època: la il·lustració de carbonet
-//   definitiva necessita un encàrrec artístic. És a la primera pantalla, per
-//   això no es carrega en diferit.
+// - La imatge és una il·lustració generada amb IA (un pilot de trial en blanc i
+//   negre), no una fotografia d'època ni material de l'arxiu. Com que en té
+//   l'aparença, el peu visible (`creditoRecreacion`) diu que és una recreació,
+//   i el text alternatiu la descriu com a il·lustració recreada, sense
+//   atribuir-li persones, data ni lloc. És a la primera pantalla: no es
+//   carrega en diferit i es demana amb prioritat alta. Es publica en WebP a
+//   800 i 1600 px d'amplada (`srcset`); `sizes` segueix l'amplada de la
+//   columna (vegeu els estils).
 import { ICONOS } from '@/compartido/tema/iconos'
-import marcadorHorizontal from '@/compartido/tema/recursos/marcador-horizontal.svg'
+
+import imagenPortada1600 from '../recursos/portada-recreacion-piloto-1600.webp'
+import imagenPortada800 from '../recursos/portada-recreacion-piloto-800.webp'
+
+/** Fonts de la imatge de la portada, per amplada intrínseca. */
+const FUENTES_PORTADA = `${imagenPortada800} 800w, ${imagenPortada1600} 1600w`
+
+/**
+ * Amplada mostrada de la imatge: a mòbil, la pantalla menys els dos marges
+ * laterals de 16 px; a partir de 840 px, la meitat del contingut (1280 px com
+ * a màxim) menys els dos marges de 24 px i l'espai de 32 px entre columnes.
+ */
+const ANCHOS_PORTADA =
+  '(min-width: 1280px) 600px, (min-width: 840px) calc(50vw - 40px), calc(100vw - 32px)'
 </script>
 
 <template>
@@ -87,9 +104,23 @@ import marcadorHorizontal from '@/compartido/tema/recursos/marcador-horizontal.s
         </div>
       </div>
 
-      <div class="portada-inicio__imagen">
-        <img :src="marcadorHorizontal" alt="" width="800" height="600" />
-      </div>
+      <figure class="portada-inicio__imagen" data-prueba="portada-imagen">
+        <img
+          :src="imagenPortada800"
+          :srcset="FUENTES_PORTADA"
+          :sizes="ANCHOS_PORTADA"
+          :alt="$t('publica.inicio.portada.imagenAlternativo')"
+          width="1600"
+          height="900"
+          fetchpriority="high"
+        />
+        <figcaption
+          class="portada-inicio__credito text-medium-emphasis"
+          data-prueba="portada-credito-recreacion"
+        >
+          {{ $t('publica.inicio.portada.creditoRecreacion') }}
+        </figcaption>
+      </figure>
     </div>
   </section>
 </template>
@@ -230,10 +261,20 @@ import marcadorHorizontal from '@/compartido/tema/recursos/marcador-horizontal.s
   outline-offset: 2px;
 }
 
+.portada-inicio__imagen {
+  margin: 0;
+}
+
 .portada-inicio__imagen img {
   display: block;
   width: 100%;
   height: auto;
   border-radius: 4px;
+}
+
+/* Peu discret però llegible: text secundari del tema (contrast comprovat). */
+.portada-inicio__credito {
+  margin-top: 8px;
+  font-size: 0.875rem;
 }
 </style>

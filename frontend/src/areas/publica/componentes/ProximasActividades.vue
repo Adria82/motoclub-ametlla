@@ -5,13 +5,20 @@
 // `[DEMO]`. Les targetes no són enllaços: encara no hi ha pàgines de detall.
 // La data es formata amb `Intl` en l'idioma actiu: la insígnia de calendari
 // és visual (`aria-hidden`) i els lectors de pantalla llegeixen la data
-// completa. Les imatges són marcadors de posició decoratius, carregats en
-// diferit (fora de la primera pantalla).
+// completa.
+//
+// Les imatges són il·lustracions RECREADES AMB IA (provisionals fins que hi
+// hagi un encàrrec artístic o material real), no fotografies de les
+// activitats. Cada una té un text alternatiu que comença per «Il·lustració
+// recreada» i, sota la llista, un avís visible (`avisoRecreacion`) ho diu per
+// a totes tres alhora: un peu per targeta repetiria el mateix text tres
+// vegades en una graella petita. Estan fora de la primera pantalla: es
+// carreguen en diferit. Es publiquen en una sola mida, la original (~580 px
+// d'amplada), que cobreix l'amplada màxima de la targeta (568 px a mòbil).
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { ICONOS } from '@/compartido/tema/iconos'
-import marcadorHorizontal from '@/compartido/tema/recursos/marcador-horizontal.svg'
 
 import { ACTIVIDADES_DEMO } from '../inicio/datosDemo'
 import { partesFechaCalendario } from '../inicio/fechasCalendario'
@@ -45,10 +52,10 @@ const actividades = computed(() =>
       >
         <div class="proximas-actividades__cabecera">
           <img
-            :src="marcadorHorizontal"
-            alt=""
-            width="800"
-            height="600"
+            :src="actividad.imagen.url"
+            :alt="$t(actividad.imagen.claveAlternativo)"
+            :width="actividad.imagen.ancho"
+            :height="actividad.imagen.alto"
             loading="lazy"
             decoding="async"
           />
@@ -74,6 +81,12 @@ const actividades = computed(() =>
     </ul>
     <p class="proximas-actividades__aviso text-medium-emphasis" data-prueba="actividades-aviso">
       {{ $t('publica.inicio.actividades.avisoDemo') }}
+    </p>
+    <p
+      class="proximas-actividades__aviso proximas-actividades__aviso--recreacion text-medium-emphasis"
+      data-prueba="actividades-aviso-recreacion"
+    >
+      {{ $t('publica.inicio.actividades.avisoRecreacion') }}
     </p>
   </section>
 </template>
@@ -176,5 +189,9 @@ const actividades = computed(() =>
 .proximas-actividades__aviso {
   margin-top: 16px;
   font-size: 0.875rem;
+}
+
+.proximas-actividades__aviso--recreacion {
+  margin-top: 4px;
 }
 </style>

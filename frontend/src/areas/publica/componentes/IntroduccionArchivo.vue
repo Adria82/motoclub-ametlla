@@ -10,20 +10,27 @@
 // - L'estat (carregant, sense connexió, sense esdeveniments) s'anuncia en una
 //   regió `role="status"` que és sempre al document, perquè els lectors de
 //   pantalla en detectin els canvis.
-// - Les imatges són marcadors de posició decoratius (`alt=""`), fora de la
-//   primera pantalla: es carreguen en diferit.
+// - El collage mostra dues il·lustracions RECREADES AMB IA en to sèpia
+//   (provisionals fins que hi hagi un encàrrec artístic o material real). Com
+//   que imiten fotografies d'època i una porta el nom del club en una
+//   pancarta, van dins un `figure` amb un peu visible (`creditoRecreacion`)
+//   que diu que no són material de l'arxiu ni representen persones, llocs o
+//   fets reals, i els textos alternatius comencen per «Il·lustració
+//   recreada». No són a la primera pantalla: es carreguen en diferit. Es
+//   publiquen en una sola mida, l'original (627 i 545 px d'amplada), més gran
+//   que l'amplada mostrada (menys de 320 px).
 import { computed, onMounted, ref } from 'vue'
 
 import SeccionPapel from '@/compartido/componentes/SeccionPapel.vue'
 import { ICONOS } from '@/compartido/tema/iconos'
-import marcadorHorizontal from '@/compartido/tema/recursos/marcador-horizontal.svg'
-import marcadorVertical from '@/compartido/tema/recursos/marcador-vertical.svg'
 
 import { obtenerSeleccionDestacados } from '../inicio/destacados'
 import { rutaFichaAcontecimiento } from '../patrimonio/enlaces'
 import { claveAnioHistorico } from '../patrimonio/etiquetas'
 import { usarRepositorioPatrimonio } from '../patrimonio/inyeccion'
 import type { ResumenAcontecimiento } from '../patrimonio/repositorio'
+import imagenOrigenes from '../recursos/archivo-recreacion-origenes.webp'
+import imagenTrialIndoor from '../recursos/archivo-recreacion-trial-indoor.webp'
 
 type Estado =
   | { tipo: 'cargando' }
@@ -67,26 +74,34 @@ onMounted(async () => {
     aria-labelledby="introduccion-archivo-titulo"
   >
     <div class="introduccion-archivo__contenido">
-      <div class="introduccion-archivo__collage" aria-hidden="true">
-        <img
-          class="introduccion-archivo__foto introduccion-archivo__foto--horizontal"
-          :src="marcadorHorizontal"
-          alt=""
-          width="800"
-          height="600"
-          loading="lazy"
-          decoding="async"
-        />
-        <img
-          class="introduccion-archivo__foto introduccion-archivo__foto--vertical"
-          :src="marcadorVertical"
-          alt=""
-          width="600"
-          height="800"
-          loading="lazy"
-          decoding="async"
-        />
-      </div>
+      <figure class="introduccion-archivo__collage" data-prueba="archivo-collage">
+        <div class="introduccion-archivo__fotos">
+          <img
+            class="introduccion-archivo__foto introduccion-archivo__foto--principal"
+            :src="imagenOrigenes"
+            :alt="$t('publica.inicio.archivo.imagenes.origenes')"
+            width="627"
+            height="448"
+            loading="lazy"
+            decoding="async"
+          />
+          <img
+            class="introduccion-archivo__foto introduccion-archivo__foto--secundaria"
+            :src="imagenTrialIndoor"
+            :alt="$t('publica.inicio.archivo.imagenes.trialIndoor')"
+            width="545"
+            height="448"
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+        <figcaption
+          class="introduccion-archivo__credito text-medium-emphasis"
+          data-prueba="archivo-credito-recreacion"
+        >
+          {{ $t('publica.inicio.archivo.creditoRecreacion') }}
+        </figcaption>
+      </figure>
 
       <div class="introduccion-archivo__texto">
         <p class="introduccion-archivo__antetitulo texto-titular text-acento">
@@ -153,8 +168,8 @@ onMounted(async () => {
 <style scoped>
 /*
  * Mòbil primer: una columna (text i selecció); a partir de 840 px, dues; a
- * partir de 1145 px, tres, amb el collage decoratiu de marcadors de posició
- * a l'esquerra (per sota, no es mostra).
+ * partir de 1145 px, tres, amb el collage d'il·lustracions recreades i el seu
+ * peu a l'esquerra (per sota, no es mostra).
  */
 .introduccion-archivo__contenido {
   display: grid;
@@ -184,12 +199,22 @@ onMounted(async () => {
 
   .introduccion-archivo__collage {
     display: block;
-    position: relative;
-    min-height: 320px;
+    margin: 0;
   }
 }
 
-/* Marcadors de posició lleugerament girats, com fotografies sobre la taula. */
+/*
+ * Les dues il·lustracions són apaïsades: es mostren senceres, amb la seva
+ * proporció (`height: auto`), sense retallar ni deformar. La caixa segueix
+ * l'amplada de la columna (`aspect-ratio`), de manera que la superposició
+ * és la mateixa a qualsevol amplada.
+ */
+.introduccion-archivo__fotos {
+  position: relative;
+  aspect-ratio: 6 / 5;
+}
+
+/* Il·lustracions lleugerament girades, com fotografies sobre la taula. */
 .introduccion-archivo__foto {
   position: absolute;
   height: auto;
@@ -197,18 +222,24 @@ onMounted(async () => {
   border-radius: 2px;
 }
 
-.introduccion-archivo__foto--horizontal {
+.introduccion-archivo__foto--principal {
   top: 0;
   left: 0;
   width: 78%;
   transform: rotate(-3deg);
 }
 
-.introduccion-archivo__foto--vertical {
+.introduccion-archivo__foto--secundaria {
   right: 0;
   bottom: 0;
-  width: 42%;
+  width: 58%;
   transform: rotate(4deg);
+}
+
+/* Peu sobre el paper: text secundari del tema `papel` (contrast comprovat). */
+.introduccion-archivo__credito {
+  margin-top: 12px;
+  font-size: 0.875rem;
 }
 
 .introduccion-archivo__antetitulo {
