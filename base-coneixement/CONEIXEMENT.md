@@ -1,6 +1,6 @@
 # Coneixement del projecte — estat actual
 
-Última actualització: 2026-12-17
+Última actualització: 2026-12-18
 
 Aquest fitxer descriu l'estat actual del sistema. Es **reescriu** quan
 l'estat canvia: ha de ser concís i veraç. Les decisions són als ADR
@@ -52,7 +52,13 @@ Plataforma digital del Moto Club l'Ametlla: web pública amb arxiu històric,
   - Pàgina d'inici (issue #22): portada (titular amb lletra de pinzell i
     gra de guix, ADR-0013), accessos, introducció a l'arxiu
     amb una selecció del repositori, activitats i notícies `[DEMO]` locals
-    (`areas/publica/inicio/`) i invitacions. Els enllaços a les fitxes
+    (`areas/publica/inicio/`) i invitacions. La portada, les activitats i el
+    collage de l'arxiu mostren il·lustracions generades amb IA, provisionals
+    fins a un encàrrec artístic o material real (TD-047). El peu mostra els
+    logotips dels tres col·laboradors reals (Ajuntament de l'Ametlla del
+    Vallès, L'Ametlla Dolça i GASGAS; autoritzats per l'usuari), amb un
+    diàleg per a cadascun (`DialogoColaborador`); el contacte del peu
+    continua sent `[DEMO]`. Els enllaços a les fitxes
     (`/historia/<slug>`) porten a la 404 fins a #23. `/socios` i `/gestion` són
     pàgines buides, sense maquetació i sense protegir. Totes es carreguen a
     demanda. Detall a `docs/projecte/disseny.md`.
@@ -210,6 +216,21 @@ i dependències cap al domini. Detall a `CLAUDE.md` §5 i
     de `PALETA` i sense contingut actiu (ho comprova un test). Dins d'un
     `<img>`, `currentColor` no hereta el color del tema: el SVG ha de
     portar els colors de la paleta.
+  - Imatges de contingut (no del tema): a `areas/<àrea>/recursos/`, en WebP
+    sense EXIF ni XMP, mai ampliades per sobre de l'original i amb
+    `width`/`height` reals. `compartido/tema/recursos/` és només per a
+    peces del tema.
+  - Il·lustracions generades amb IA (`*-recreacion-*.webp`): sempre amb un
+    text visible de recreació (peu o avís de secció, via i18n) i un `alt`
+    que comença per «Il·lustració recreada», sense atribuir persones, data
+    ni lloc. Mai es presenten com a material d'època.
+  - Logotips de tercers (`colaborador-*.webp`): només amb autorització de
+    l'organització; sobre una caixa `v-theme-provider theme="papel"` amb
+    `bg-surface` i vora `on-surface` al 57 % (3:1 en tots dos temes).
+  - Color segons el tema actiu: `useTheme()` i un mapa per `NombreTema`
+    (patró d'`usarTexturaTema`), no selectors `.v-theme--*`. Per pintar amb
+    un token `on-*`, la classe `on-<token>` que genera Vuetify (p. ex.
+    `on-background`); `color="on-background"` no funciona.
   - Text gran amb aire de cartell (ADR-0013 i ADR-0014): `texto-pincel`
     (Kaushan Script, només al lema de `PortadaInicio`, ho comprova un
     test), `grano-tiza` (màscara de gra) i `subrayado-pincel` (traç
@@ -504,6 +525,21 @@ decisions pendents: `docs/projecte/arquitectura.md` §12.)
 - **Importar `@/main` en un test** transforma tota l'aplicació: en fred i
   amb la suite en paral·lel, passa dels 5 s del temps d'espera per defecte
   de Vitest (TD-035).
+- **Convertir imatges a WebP sense Pillow:** en aquest entorn, `uvx`/`pip`
+  no instal·len Pillow (el hash SHA-256 de la baixada de PyPI no quadra; no
+  s'ha d'instal·lar cap paquet que falli la comprovació). Es fa amb Edge
+  headless i `canvas.toDataURL('image/webp', q)`: `q = 1` dona WebP sense
+  pèrdua; per sota, amb pèrdua. El resultat no porta EXIF ni XMP, però sí
+  un bloc `ICCP` (perfil de color) que hi afegeix el navegador (TD-049).
+- **`v-dialog` als tests:** un `v-dialog` muntat afegeix una guarda a
+  l'enrutador (`close-on-back`) amb un `setTimeout`, i un sol
+  `flushPromises` després de navegar ja no n'hi ha prou. Els diàlegs que no
+  calen d'entrada es munten amb `v-if`. A jsdom les transicions no acaben
+  (cal emetre `afterLeave` a mà), cal `vi.stubGlobal('visualViewport',
+  null)` a `beforeAll` i restaurar-lo a `afterAll`, i el diàleg es busca a
+  `document` (`.v-overlay--active`).
+- **Fons als components:** un test prohibeix `background:`; cal fer servir
+  `background-color`.
 
 ## 9. Regles de negoci
 
