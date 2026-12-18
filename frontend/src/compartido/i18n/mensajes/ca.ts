@@ -182,10 +182,23 @@ export default {
       },
       colaboradores: {
         titulo: 'Col·laboradors',
-        nombreDemo: '[DEMO] Col·laborador {numero}',
+        // Noms de les organitzacions: també són el text alternatiu dels logotips.
+        nombres: {
+          ajuntament: "Ajuntament de l'Ametlla del Vallès",
+          ametllaDolca: "L'Ametlla Dolça",
+          gasgas: 'GASGAS',
+        },
+        descripciones: {
+          ajuntament: 'Col·laboració institucional i vinculació amb el municipi.',
+          ametllaDolca:
+            'Comerç de proximitat. Representa la connexió amb les famílies i el teixit comercial del poble.',
+          gasgas: 'Vinculació amb el trial, la competició i la indústria del motociclisme.',
+        },
+        // Nom accessible del botó de cada logotip, que obre el diàleg.
+        masInformacion: 'Més informació sobre {nombre}',
+        cerrarDialogo: 'Tanca',
       },
-      avisoDemo:
-        "[DEMO] Dades de demostració: el contacte i els col·laboradors d'aquest peu no són reals.",
+      avisoDemo: "[DEMO] Dades de demostració: el contacte d'aquest peu no és real.",
     },
   },
   socios: {
