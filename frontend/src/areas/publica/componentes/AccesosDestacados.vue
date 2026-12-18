@@ -7,12 +7,24 @@
 // la targeta és clicable però el nom accessible de l'enllaç és només el títol.
 // La icona i la fletxa són decoratives.
 //
+// Color de les icones, com a la maqueta: la fletxa sempre en `acento`; la
+// icona gran, en `acento` al tema `papel` i en la tinta del text
+// (`on-background`, el blanc trencat) al tema `carbon`. Tots dos colors
+// formen parelles de contrast amb `background` ja comprovades a
+// `PAREJAS_CONTRASTE` (AA de text, per tant més del 3:1 que demana WCAG
+// 1.4.11). El tema és l'actiu de Vuetify (el global o el del
+// `v-theme-provider` que envolti la franja).
+//
 // La franja no pinta fons propi: es veu el `background` amb la textura del
 // tema que posa el contenidor de la pàgina d'inici (`PaginaInicio`), el
 // mateix mosaic continu que la portada, com a la maqueta. La separa de la
 // portada una línia fina decorativa. A sota no cal línia: la introducció a
 // l'arxiu comença amb la seva vora esquinçada de paper.
+import { computed } from 'vue'
+import { useTheme } from 'vuetify'
+
 import { ICONOS } from '@/compartido/tema/iconos'
+import { esNombreTema, type NombreTema, TEMA_POR_DEFECTO } from '@/compartido/tema/temas'
 
 /** Accessos, en ordre: ruta, títol, descripció i icona. */
 const ACCESOS = [
@@ -41,6 +53,25 @@ const ACCESOS = [
     icono: ICONOS.carnet,
   },
 ] as const
+
+/**
+ * Classe de color de la icona gran per tema: utilitats que genera Vuetify per
+ * a cada color del tema. Per als colors `on-*` Vuetify genera `.on-<token>`
+ * (no `text-on-*`), i `color="on-background"` a `v-icon` no funciona; per
+ * això es fa servir la classe.
+ */
+const CLASE_COLOR_ICONO: Record<NombreTema, string> = {
+  carbon: 'on-background',
+  papel: 'text-acento',
+}
+
+const tema = useTheme()
+
+/** Classe de color de la icona gran segons el tema actiu. */
+const claseColorIcono = computed(() => {
+  const nombre = tema.name.value
+  return CLASE_COLOR_ICONO[esNombreTema(nombre) ? nombre : TEMA_POR_DEFECTO]
+})
 </script>
 
 <template>
@@ -55,7 +86,12 @@ const ACCESOS = [
         class="accesos-destacados__acceso"
         data-prueba="acceso-destacado"
       >
-        <v-icon :icon="acceso.icono" size="36" color="acento" />
+        <v-icon
+          :icon="acceso.icono"
+          size="36"
+          :class="claseColorIcono"
+          data-prueba="acceso-icono"
+        />
         <h3 class="accesos-destacados__titulo">
           <router-link
             :to="{ name: acceso.nombreRuta }"
@@ -68,7 +104,12 @@ const ACCESOS = [
         <p class="accesos-destacados__descripcion text-medium-emphasis">
           {{ $t(acceso.claveDescripcion) }}
         </p>
-        <v-icon :icon="ICONOS.avanzar" color="acento" class="accesos-destacados__flecha" />
+        <v-icon
+          :icon="ICONOS.avanzar"
+          color="acento"
+          class="accesos-destacados__flecha"
+          data-prueba="acceso-flecha"
+        />
       </li>
     </ul>
   </section>

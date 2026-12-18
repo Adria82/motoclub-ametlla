@@ -5,7 +5,10 @@ import { resolve } from 'node:path'
 
 import { flushPromises, type VueWrapper } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
+import { h } from 'vue'
+import { VThemeProvider } from 'vuetify/components'
 
+import AccesosDestacados from '@/areas/publica/componentes/AccesosDestacados.vue'
 import PaginaInicio from '@/areas/publica/paginas/PaginaInicio.vue'
 import { rutaFichaAcontecimiento } from '@/areas/publica/patrimonio/enlaces'
 import type { RepositorioPatrimonio } from '@/areas/publica/patrimonio/repositorio'
@@ -228,6 +231,66 @@ describe('PaginaInicio: portada i accessos', () => {
     ])
     // Cada accés té una línia descriptiva.
     expect(accesos.every((acceso) => acceso.find('p').text().length > 0)).toBe(true)
+  })
+
+  it.each([
+    // Tema fosc: icona gran en la tinta del text (blanc trencat), com a la maqueta.
+    ['carbon', 'on-background', 'text-acento'],
+    // Tema clar: icona gran en `acento`.
+    ['papel', 'text-acento', 'on-background'],
+  ] as const)(
+    'amb el tema %s, la icona gran porta %s i la fletxa, sempre acento',
+    async (temaInicial, claseIcono, claseNoIcono) => {
+      const pagina = montarConConectores(PaginaInicio, {
+        temaInicial,
+        repositorioPatrimonio: crearRepositorioFalso(),
+      })
+      await flushPromises()
+      const accesos = pagina.findAll('[data-prueba="acceso-destacado"]')
+
+      expect(accesos).toHaveLength(4)
+      for (const acceso of accesos) {
+        const icono = acceso.get('[data-prueba="acceso-icono"]')
+        expect(icono.classes()).toContain(claseIcono)
+        expect(icono.classes()).not.toContain(claseNoIcono)
+        expect(acceso.get('[data-prueba="acceso-flecha"]').classes()).toContain('text-acento')
+      }
+    },
+  )
+
+  it('en canviar el tema global de carbon a papel, la icona gran passa a acento', async () => {
+    const pagina = montarConConectores(PaginaInicio, {
+      temaInicial: 'carbon',
+      repositorioPatrimonio: crearRepositorioFalso(),
+    })
+    await flushPromises()
+    const clasesIconos = () =>
+      pagina.findAll('[data-prueba="acceso-icono"]').map((icono) => icono.classes())
+
+    expect(clasesIconos()).toHaveLength(4)
+    expect(clasesIconos().every((clases) => clases.includes('on-background'))).toBe(true)
+
+    // Com ho fa `ConmutadorTema`.
+    pagina.vm.$vuetify.theme.change('papel')
+    await flushPromises()
+
+    for (const clases of clasesIconos()) {
+      expect(clases).toContain('text-acento')
+      expect(clases).not.toContain('on-background')
+    }
+  })
+
+  it('dins un v-theme-provider papel, la icona gran va en acento encara que el tema global sigui carbon', async () => {
+    const Envoltorio = () => h(VThemeProvider, { theme: 'papel' }, () => h(AccesosDestacados))
+    const pagina = montarConConectores(Envoltorio, { temaInicial: 'carbon' })
+    await flushPromises()
+    const iconos = pagina.findAll('[data-prueba="acceso-icono"]')
+
+    expect(iconos).toHaveLength(4)
+    for (const icono of iconos) {
+      expect(icono.classes()).toContain('text-acento')
+      expect(icono.classes()).not.toContain('on-background')
+    }
   })
 
   it('la franja dels accessos és sobre el fons del tema, amb la textura del contenidor', async () => {
