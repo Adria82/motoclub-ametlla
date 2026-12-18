@@ -38,6 +38,24 @@ const ACCESOS_DESTACADOS = readFileSync(
   'utf-8',
 )
 
+/** Carpeta de les il·lustracions recreades de la pàgina d'inici. */
+const RECURSOS = resolve(import.meta.dirname, '../../../src/areas/publica/recursos')
+
+/**
+ * Mides reals (amplada i alçada) d'un WebP de `RECURSOS`, llegides de la
+ * capçalera `VP8X` (la que escriu el navegador en convertir-los).
+ */
+function medidasWebp(nombre: string): [string, string] {
+  const datos = readFileSync(resolve(RECURSOS, nombre))
+  expect(datos.toString('ascii', 12, 16)).toBe('VP8X')
+  return [String(datos.readUIntLE(24, 3) + 1), String(datos.readUIntLE(27, 3) + 1)]
+}
+
+/** Nom del fitxer (sense el hash del build ni la consulta) d'un `src`. */
+function nombreRecurso(src: string | undefined): string {
+  return (src ?? '').split('/').pop()!.split('?')[0]!
+}
+
 /** Munta la pàgina i espera que la selecció de l'arxiu s'hagi carregat. */
 async function montarPagina(
   repositorioPatrimonio: RepositorioPatrimonio = crearRepositorioFalso(),
@@ -139,9 +157,39 @@ describe('PaginaInicio: portada i accessos', () => {
     const portada = seccion(pagina, 'portada-inicio-titulo')
 
     expect(portada.classes()).toEqual(expect.arrayContaining(['vineta-carbon', 'brochazos-rojos']))
-    // Les brotxades són un pseudoelement (`::before`): cap imatge ni element
-    // decoratiu que llegeixin els lectors de pantalla.
-    expect(portada.findAll('img').map((imagen) => imagen.attributes('alt'))).toEqual([''])
+    // Les brotxades són un pseudoelement (`::before`): l'única imatge de la
+    // portada és la il·lustració.
+    expect(portada.findAll('img')).toHaveLength(1)
+    expect(portada.get('img').element.closest('[data-prueba="portada-imagen"]')).not.toBeNull()
+  })
+
+  it('la imatge de la portada és la il·lustració recreada, no un marcador de posició', async () => {
+    const pagina = await montarPagina()
+    const imagen = seccion(pagina, 'portada-inicio-titulo').get(
+      '[data-prueba="portada-imagen"] img',
+    )
+
+    expect(imagen.attributes('src')).toContain('portada-recreacion-piloto-800')
+    expect(imagen.attributes('src')).not.toContain('marcador')
+    expect(imagen.attributes('srcset')).toMatch(
+      /portada-recreacion-piloto-800[^,]* 800w, [^,]*portada-recreacion-piloto-1600[^,]* 1600w$/,
+    )
+    expect(imagen.attributes('sizes')).toBeTruthy()
+    expect([imagen.attributes('width'), imagen.attributes('height')]).toEqual(['1600', '900'])
+    expect(imagen.attributes('fetchpriority')).toBe('high')
+  })
+
+  it('la il·lustració es presenta com a recreació, al peu visible i al text alternatiu', async () => {
+    const pagina = await montarPagina()
+    const figura = seccion(pagina, 'portada-inicio-titulo').get('[data-prueba="portada-imagen"]')
+
+    expect(figura.element.tagName).toBe('FIGURE')
+    const peu = figura.get('figcaption')
+    expect(peu.attributes('data-prueba')).toBe('portada-credito-recreacion')
+    expect(texto(peu)).toBe("Il·lustració recreada amb IA. No és una fotografia d'època.")
+    // Text secundari del tema: el contrast és el comprovat per a tots dos temes.
+    expect(peu.classes()).toContain('text-medium-emphasis')
+    expect(figura.get('img').attributes('alt')).toMatch(/^Il·lustració recreada /)
   })
 
   it("el gra de guix és dins l'h1, no a l'h1 (retallaria el contorn de focus)", async () => {
@@ -317,6 +365,40 @@ describe("PaginaInicio: introducció a l'arxiu", () => {
     expect(pagina.findAll('.v-alert')).toHaveLength(0)
   })
 
+  it('el collage mostra les dues il·lustracions recreades, no marcadors de posició, amb les seves mides reals', async () => {
+    const pagina = await montarPagina()
+    const imagenes = pagina.get('[data-prueba="archivo-collage"]').findAll('img')
+
+    expect(imagenes.map((imagen) => nombreRecurso(imagen.attributes('src')))).toEqual([
+      'archivo-recreacion-origenes.webp',
+      'archivo-recreacion-trial-indoor.webp',
+    ])
+    for (const imagen of imagenes) {
+      const nombre = nombreRecurso(imagen.attributes('src'))
+      expect([imagen.attributes('width'), imagen.attributes('height')]).toEqual(medidasWebp(nombre))
+    }
+  })
+
+  it('el collage es presenta com a recreació, amb un peu visible i els textos alternatius', async () => {
+    const pagina = await montarPagina()
+    const collage = pagina.get('[data-prueba="archivo-collage"]')
+
+    expect(collage.element.tagName).toBe('FIGURE')
+    // Les il·lustracions són informatives: el collage no s'amaga als lectors de pantalla.
+    expect(collage.attributes('aria-hidden')).toBeUndefined()
+    const peu = collage.get('figcaption')
+    expect(peu.attributes('data-prueba')).toBe('archivo-credito-recreacion')
+    expect(texto(peu)).toBe(
+      "Recreacions amb IA. No són material de l'arxiu del club ni representen persones, llocs o fets reals.",
+    )
+    // Text secundari del tema `papel`: el contrast és el comprovat per al tema.
+    expect(peu.classes()).toContain('text-medium-emphasis')
+    for (const imagen of collage.findAll('img')) {
+      expect(imagen.attributes('alt')).toMatch(/^Il·lustració recreada /)
+      expect(imagen.attributes('alt')).not.toMatch(/fotografia/i)
+    }
+  })
+
   it('sense cap esdeveniment, ho diu', async () => {
     const pagina = await montarPagina(crearRepositorioFalso())
 
@@ -343,6 +425,38 @@ describe('PaginaInicio: activitats i notícies de demostració', () => {
     expect(primera.attributes('datetime')).toBe('2027-03-14')
     expect(primera.text()).toBe('diumenge, 14 de març del 2027')
     expect(actividades.text()).toContain('[DEMO] Activitats de demostració')
+  })
+
+  it('cada activitat mostra una il·lustració recreada diferent, no un marcador de posició', async () => {
+    const pagina = await montarPagina()
+    const tarjetas = seccion(pagina, 'proximas-actividades-titulo').findAll(
+      '[data-prueba="actividad"]',
+    )
+    const imagenes = tarjetas.map((tarjeta) => tarjeta.get('img'))
+
+    expect(imagenes.map((imagen) => nombreRecurso(imagen.attributes('src')))).toEqual([
+      'actividad-recreacion-trial.webp',
+      'actividad-recreacion-trial-indoor.webp',
+      'actividad-recreacion-motos-clasicas.webp',
+    ])
+    for (const imagen of imagenes) {
+      const nombre = nombreRecurso(imagen.attributes('src'))
+      expect([imagen.attributes('width'), imagen.attributes('height')]).toEqual(medidasWebp(nombre))
+      expect(imagen.attributes('alt')).toMatch(/^Il·lustració recreada /)
+    }
+    expect(new Set(imagenes.map((imagen) => imagen.attributes('alt'))).size).toBe(3)
+  })
+
+  it('un avís visible diu que les imatges de les activitats són recreacions amb IA', async () => {
+    const pagina = await montarPagina()
+    const aviso = seccion(pagina, 'proximas-actividades-titulo').get(
+      '[data-prueba="actividades-aviso-recreacion"]',
+    )
+
+    expect(texto(aviso)).toBe(
+      'Les imatges són il·lustracions recreades amb IA: no són fotografies de les activitats.',
+    )
+    expect(aviso.classes()).toContain('text-medium-emphasis')
   })
 
   it('les activitats enllacen al calendari complet', async () => {
@@ -397,7 +511,7 @@ describe('PaginaInicio: invitacions', () => {
 })
 
 describe('PaginaInicio: imatges', () => {
-  it('totes les imatges tenen mides i són decoratives; només la portada no es carrega en diferit', async () => {
+  it('totes les imatges són il·lustracions recreades amb mides, text alternatiu i, fora de la portada, càrrega en diferit', async () => {
     const pagina = await montarPagina()
     const portada = seccion(pagina, 'portada-inicio-titulo')
 
@@ -406,8 +520,11 @@ describe('PaginaInicio: imatges', () => {
     for (const imagen of imagenes) {
       expect(imagen.attributes('width')).toMatch(/^\d+$/)
       expect(imagen.attributes('height')).toMatch(/^\d+$/)
-      expect(imagen.attributes('alt')).toBe('')
       const enPortada = portada.element.contains(imagen.element)
+      // Cap marcador de posició: totes són il·lustracions recreades i
+      // informatives (vegeu els tests de cada secció).
+      expect(imagen.attributes('src')).not.toContain('marcador')
+      expect(imagen.attributes('alt')).toMatch(/^Il·lustració recreada /)
       expect(imagen.attributes('loading')).toBe(enPortada ? undefined : 'lazy')
       expect(imagen.attributes('decoding')).toBe(enPortada ? undefined : 'async')
     }

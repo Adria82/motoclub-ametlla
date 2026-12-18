@@ -39,6 +39,12 @@ export default {
           "El Moto Club l'Ametlla es va fundar el 1975 a l'Ametlla del Vallès. Entre les seves activitats més emblemàtiques hi ha el Trial Indoor de l'Ametlla, la Pujada a Sant Bartomeu i les concentracions de motocicletes clàssiques.",
         descubrirHistoria: 'Descobreix la nostra història',
         hazteSocio: 'Fes-te soci',
+        // La imatge de la portada està generada amb IA: el text alternatiu i
+        // el peu han de dir sempre que és una recreació, sense atribuir-li
+        // persones, data ni lloc.
+        imagenAlternativo:
+          "Il·lustració recreada d'un pilot de trial amb el dorsal 27 baixant per unes roques davant del públic",
+        creditoRecreacion: "Il·lustració recreada amb IA. No és una fotografia d'època.",
       },
       accesos: {
         titulo: 'Accessos destacats',
@@ -57,12 +63,36 @@ export default {
         cargando: 'Carregant els esdeveniments…',
         sinConexion: "No s'han pogut carregar els esdeveniments. Torna-ho a provar més tard.",
         vacio: "Encara no hi ha cap esdeveniment a l'arxiu.",
+        // Les imatges del collage estan generades amb IA i imiten fotografies
+        // d'època: el peu i els textos alternatius han de dir sempre que són
+        // recreacions, mai material de l'arxiu, i no poden atribuir-los
+        // persones, data ni lloc.
+        creditoRecreacion:
+          "Recreacions amb IA. No són material de l'arxiu del club ni representen persones, llocs o fets reals.",
+        imagenes: {
+          origenes:
+            "Il·lustració recreada en to sèpia d'una filera de pilots amb dorsal, drets darrere les seves motos en un camí de bosc",
+          trialIndoor:
+            "Il·lustració recreada en to sèpia d'un pilot de trial damunt d'un obstacle de fusta en un pavelló ple de públic",
+        },
       },
       actividades: {
         titulo: 'Properes activitats',
         verCalendario: 'Veure calendari complet',
         lugar: 'Lloc:',
         avisoDemo: '[DEMO] Activitats de demostració: no són activitats reals del club.',
+        // Les imatges de les activitats estan generades amb IA: l'avís i els
+        // textos alternatius han de dir sempre que són recreacions, sense
+        // atribuir-los persones, data ni lloc.
+        avisoRecreacion:
+          'Les imatges són il·lustracions recreades amb IA: no són fotografies de les activitats.',
+        imagenes: {
+          motosClasicas: "Il·lustració recreada d'una filera de motocicletes clàssiques aparcades",
+          trial:
+            "Il·lustració recreada d'un pilot de trial amb equipació vermella superant unes roques",
+          trialIndoor:
+            "Il·lustració recreada d'un pilot de trial damunt d'un obstacle en un pavelló amb públic",
+        },
       },
       noticias: {
         titulo: 'Notícies',
