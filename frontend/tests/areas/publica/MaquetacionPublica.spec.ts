@@ -286,16 +286,13 @@ describe('MaquetacionPublica', () => {
   })
 
   describe('peu', () => {
-    it('mostra el contacte i els col·laboradors de demostració marcats amb [DEMO]', async () => {
+    it('mostra el contacte de demostració marcat amb [DEMO] i els logotips dels col·laboradors', async () => {
       const { envoltorio } = await montarAplicacion('/')
       const pie = envoltorio.get('footer')
 
       expect(pie.get('[data-prueba="pie-correo"]').text()).toBe('[DEMO] contacte@example.org')
-      const colaboradores = pie.findAll('[data-prueba="pie-colaborador"]')
-      expect(colaboradores.length).toBeGreaterThan(0)
-      for (const colaborador of colaboradores) {
-        expect(colaborador.text()).toMatch(/^\[DEMO\] Col·laborador \d+$/)
-      }
+      // El detall dels logotips el comprova `PiePublico.spec.ts`.
+      expect(pie.findAll('[data-prueba="pie-colaborador"] img')).toHaveLength(3)
       expect(pie.get('[data-prueba="pie-aviso-demo"]').text()).toMatch(/^\[DEMO\]/)
     })
 
