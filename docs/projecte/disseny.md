@@ -317,10 +317,28 @@ no la fan servir.
   `on-marco` (classe `subrayado-menu-al-pasar`), a més del contorn de focus;
   l'activa continua vermella. Amb colors forçats o `prefers-contrast: more`,
   aquesta brotxada desapareix i el text se subratlla.
-- **Peu:** conté el club, el contacte i l'espai dels col·laboradors. Fins
-  que el club no validi les dades reals, són de demostració i porten
-  `[DEMO]`: un correu d'`example.org`, cap adreça ni telèfon, i caixes de
-  col·laboradors genèriques.
+- **Peu:** conté el club, el contacte i els col·laboradors. El contacte és
+  de demostració fins que el club no validi les dades reals: porta `[DEMO]`,
+  un correu d'`example.org` i cap adreça ni telèfon, i l'avís del peu només
+  parla del contacte.
+- **Col·laboradors:** són reals i autoritzats a fer servir el logotip
+  (Ajuntament de l'Ametlla del Vallès, L'Ametlla Dolça i GASGAS), sense
+  enllaços perquè no se n'ha facilitat cap URL. Les dades són a
+  `areas/publica/pie/colaboradores.ts`, preparades per venir de l'API. Cada
+  logotip va dins una caixa de paper clar (`surface` del tema `papel`, en
+  tots dos temes, perquè els logotips porten fons blanc) amb una vora que
+  arriba al 3:1 respecte a la caixa, al marc i a la targeta dels dos temes.
+  Cada caixa és un botó («Més informació sobre …») que obre un únic
+  `v-dialog` (`DialogoColaborador`) amb el nom com a títol, el logotip en
+  gran (text alternatiu buit, perquè el nom ja és el títol) i la descripció.
+  En tancar-lo, el focus torna al botó. El diàleg es munta en obrir-lo per
+  primer cop: un `v-dialog` muntat afegeix una guarda a l'enrutador
+  (`close-on-back`) que endarrereix cada navegació un torn.
+- **Logotips de tercers:** WebP sense metadades a `areas/publica/recursos/`,
+  a 2x de la mida màxima on es mostren i sense superar l'original. Els del
+  peu són sense pèrdua (petits i nítids); els del diàleg, amb pèrdua
+  (qualitat 0,9) i només es carreguen en obrir-lo. Només se'n retallen els
+  marges buits; no es retoquen.
 - Les seccions encara pendents fan servir `PaginaEnConstruccion`, que pren el
   títol de la ruta.
 
@@ -333,7 +351,7 @@ sense copiar-ne les dates ni els fets. Cada secció és un component propi de
 | Secció | Component | Contingut |
 |---|---|---|
 | Portada | `PortadaInicio` | L'`h1` «50 anys de passió per la moto» (en majúscules per CSS), «Des de 1975 · L'Ametlla del Vallès», una presentació que només diu el que recull la visió §1, i les crides a `/historia` i `/hazte-socio` |
-| Accessos destacats | `AccesosDestacados` | Quatre targetes: història, activitats, fes-te soci i àrea de socis (`/socios`) |
+| Accessos destacats | `AccesosDestacados` | Quatre targetes: història, activitats, fes-te soci i àrea de socis (`/socios`). La icona gran va en la tinta del text (`on-background`) al tema `carbon` i en `acento` al `papel`; la fletxa, sempre en `acento` |
 | Introducció a l'arxiu | `IntroduccionArchivo` | Secció clara (`SeccionPapel`) amb «Explora l'arxiu» (`/historia`) i una cronologia breu de l'arxiu que enllaça a les fitxes |
 | Properes activitats | `ProximasActividades` | Tres activitats `[DEMO]`, amb enllaç a `/actividades` |
 | Notícies | `NoticiasInicio` | Tres notícies `[DEMO]`, amb enllaç a `/actualidad` |
@@ -358,10 +376,38 @@ sense copiar-ne les dates ni els fets. Cada secció és un component propi de
   encara no hi ha pàgines de detall. Les dates es formaten amb `Intl` en
   l'idioma actiu i en UTC (`fechasCalendario.ts`); la insignia de calendari
   és decorativa i el lector de pantalla llegeix la data sencera.
-- **Imatges:** marcadors de posició del tema, decoratius (`alt=""`), amb
-  `width` i `height`. La de la portada es carrega de seguida; la resta,
-  amb `loading="lazy"` i `decoding="async"`. El collage de l'arxiu només es
-  mostra a partir de 1145 px.
+- **Imatge de la portada:** una il·lustració en blanc i negre **generada
+  amb IA** (un pilot de trial), no una fotografia d'època ni material de
+  l'arxiu. Porta un peu visible que ho diu («Il·lustració recreada amb IA.
+  No és una fotografia d'època.») i un text alternatiu que la descriu com a
+  il·lustració recreada, sense atribuir-li persones, data ni lloc. És a
+  `frontend/src/areas/publica/recursos/` en WebP de 800 i 1600 px
+  d'amplada (`srcset` i `sizes` segons l'amplada de la columna), amb
+  `width` i `height`, i es carrega de seguida amb `fetchpriority="high"`.
+- **Imatges de les activitats:** il·lustracions en color **generades amb
+  IA** (trial, trial en pavelló i motos clàssiques), **provisionals** fins
+  que hi hagi un encàrrec artístic o material real; no són fotografies de
+  les activitats. Cada activitat de `datosDemo.ts` porta la seva imatge i la
+  clau del text alternatiu, que comença per «Il·lustració recreada» i no
+  atribueix persones, data ni lloc. Sota la llista, al costat de l'avís
+  `[DEMO]`, un avís visible diu que són il·lustracions recreades amb IA (un
+  sol avís per a la secció, en lloc d'un peu per targeta).
+- **Collage de l'arxiu:** dues il·lustracions en sèpia **generades amb IA**
+  que imiten fotografies d'època (una fila de pilots i un trial en
+  pavelló, amb pancartes amb el nom del club), també **provisionals**. No
+  són material de l'arxiu: van dins un `figure` amb un peu visible
+  («Recreacions amb IA. No són material de l'arxiu del club ni
+  representen persones, llocs o fets reals.») i textos alternatius que
+  comencen per «Il·lustració recreada». Totes dues són apaïsades i es
+  mostren senceres, sense retallar; la caixa del collage té una proporció
+  fixa perquè la superposició no depengui de l'amplada. El collage (i el
+  seu peu) només es mostra a partir de 1145 px.
+- **Format de les il·lustracions:** WebP sense metadades EXIF ni XMP, a
+  `frontend/src/areas/publica/recursos/`, amb noms que diuen que són
+  recreacions (`*-recreacion-*.webp`). Les d'activitats i del collage es
+  publiquen en una sola mida, l'original (545–627 px d'amplada), que ja
+  cobreix l'amplada mostrada; mai s'amplien. Porten `width` i `height`
+  reals, `loading="lazy"` i `decoding="async"`.
 - **Títols i landmarks:** un sol `h1` (el de la portada, que rep el focus en
   navegar a `/`; la pestanya i l'anunci continuen dient «Inici»). Cada
   secció és un `section` amb `aria-labelledby` i el seu `h2`, i les
