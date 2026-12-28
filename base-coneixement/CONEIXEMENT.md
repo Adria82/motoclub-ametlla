@@ -14,9 +14,18 @@ Plataforma digital del Moto Club l'Ametlla: web pública amb arxiu històric,
 
 ## 2. Estat actual
 
-- Fase: **M1 Prototip visual** (M0 Fonaments, completada). Hi ha el mètode
-  de treball (CLAUDE.md, agents, skills, base de coneixement, documentació
-  i CI de documentació).
+- Fase: **preparació de M2 Nucli de plataforma**. M0 Fonaments i M1
+  Prototip visual (issues #19–#26) estan completades. Hi ha el mètode de
+  treball (CLAUDE.md, agents, skills, base de coneixement, documentació i
+  CI de documentació).
+- M2 està bloquejada per tres decisions pendents
+  (`docs/projecte/pla-de-treball.md`): proveïdor d'identitat i MFA, gestor
+  de continguts integrat o *headless*, i allotjament i emmagatzematge
+  multimèdia. Cadascuna es resoldrà amb un ADR abans de redactar els issues
+  de M2 (`/planificar-issues`). També s'hi han de resoldre els TD-010,
+  TD-011 i TD-037.
+- Issue obert fora de fita: #30 (formulari públic per compartir records).
+  Depèn de l'emmagatzematge multimèdia i del primer mòdul amb taules.
 - **Backend:** esquelet a `backend/` (issue #1). Té els set mòduls amb les
   tres capes, la configuració i la fàbrica d'aplicació. Encara no té taules.
   L'únic endpoint és `GET /api/salud` (mòdul `auditoria_admin`, issue #5,
@@ -798,3 +807,4 @@ decisions pendents: `docs/projecte/arquitectura.md` §12.)
 | 2026-12-28 | M1 | Cronologia interactiva `/historia` per dècades (i «Totes»), anys i tipus, amb l'estat a l'adreça, desplaçament diferit i retorn des de la fitxa (#24, PROC-003) |
 | 2026-12-28 | M1 | Col·leccions temàtiques: llista i pàgina de col·lecció, accessos des de la cronologia i la fitxa, i marca de «pàgina no trobada» dins d'una ruta per a la capçalera (#25, PROC-004, tanca el TD-051) |
 | 2026-12-28 | M1 | Previsualització del prototip a GitHub Pages: mode `previsualizacion`, avís de prototip, `noindex`, `404.html` i workflow `pages.yml` (#26, ADR-0016) |
+| 2026-12-28 | M1 | Tancament de M1: web pública i arxiu històric navegables amb dades de demostració i publicats com a previsualització. Comença la preparació de M2 |
