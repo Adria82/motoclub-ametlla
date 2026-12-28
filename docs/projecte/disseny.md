@@ -292,6 +292,8 @@ no la fan servir.
 | `/` | Inici |
 | `/historia` | La nostra història: cronologia de l'arxiu (vegeu [Cronologia](#cronologia)) |
 | `/historia/<slug>` | Fitxa d'un esdeveniment de l'arxiu (vegeu [arxiu històric](arxiu-historic.md#fitxa-desdeveniment)) |
+| `/historia/colecciones` | Llista de col·leccions de l'arxiu (vegeu [Col·leccions](#colleccions)) |
+| `/historia/colecciones/<slug>` | Pàgina d'una col·lecció |
 | `/actividades` | Activitats (provisional) |
 | `/hazte-socio` | Fes-te soci (provisional) |
 | `/actualidad` | Actualitat (provisional) |
@@ -320,8 +322,10 @@ no la fan servir.
   L'entrada activa porta `aria-current="page"`; a les pàgines que pengen
   d'una entrada (p. ex. `/historia/<slug>`), l'entrada de la secció porta
   `aria-current="true"` (per prefix de camí, segment sencer). «Inici» no es
-  marca mai per prefix, i la pàgina no trobada no marca cap secció (excepte,
-  de moment, quan la mostra una fitxa amb un slug inexistent: TD-051). Totes
+  marca mai per prefix, i la pàgina no trobada no marca cap secció, tampoc
+  quan la mostra una pàgina de detall (fitxa o col·lecció) amb un slug
+  inexistent: la pàgina ho marca (`usarMarcaPaginaNoEncontrada`) i la
+  capçalera ho consulta. Totes
   dues porten una brotxada corba
   `acento` sota el text, en línia i al menú plegable (classe
   `subrayado-menu`, màscara `trazo-menu.svg`, generada per
@@ -527,6 +531,35 @@ visuals i d'accessibilitat de `PaginaCronologia`:
     de la targeta, que continua a l'ordre de tabulació.
   - Amb el botó enrere, el focus va a l'`h1`.
   - En tots dos casos s'anuncia el canvi de pàgina.
+- **Accés a les col·leccions:** botó «Explora les col·leccions» després de
+  la introducció (vegeu [Col·leccions](#colleccions)).
+
+### Col·leccions
+
+El contingut i els estats són a l'[arxiu
+històric](arxiu-historic.md#colleccions). Aquí, les regles visuals i
+d'accessibilitat de `PaginaColecciones`, `PaginaColeccion` i
+`TarjetaColeccion`:
+
+- **Fons:** la textura del tema, com la cronologia (sense `SeccionPapel`).
+- **Graelles** (llista de col·leccions, esdeveniments i galeria d'una
+  col·lecció): una columna a mòbil, dues a partir de 600 px i tres a partir
+  de 960 px. Llistes amb `role="list"`.
+- **Títols:** a la llista, `h1` › `h2` (nom de cada col·lecció). A una
+  col·lecció, `h1` (nom) › `h2` (Esdeveniments, Fotografies i documents) ›
+  `h3` (títol de cada targeta).
+- **Targeta de col·lecció** (`TarjetaColeccion`): el mateix patró que
+  `TarjetaAcontecimiento`. L'enllaç és a l'`h2`, s'estén amb `::after` i el
+  focus (`acento`, 2 px) es dibuixa al `::after`; el nom accessible és només
+  el nom de la col·lecció. La portada va sencera en una caixa 16:9 amb
+  l'etiqueta d'autenticitat al peu; una recreació porta a més el marc
+  discontinu. Sense portada, un marcador decoratiu (`alt=""`).
+- **Botons d'accés** («Explora les col·leccions» a la cronologia i «Totes
+  les col·leccions» a la fitxa): `outlined` `acento` amb la icona d'avançar,
+  com «Explora l'arxiu» de la pàgina d'inici.
+- **Galeria:** les miniatures i el visor són els de la fitxa
+  (`TarjetaMultimedia` i `VisorMultimedia`), amb les mateixes regles
+  d'autenticitat i de teclat.
 
 ## Accessibilitat de la navegació
 

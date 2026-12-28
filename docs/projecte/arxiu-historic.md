@@ -166,9 +166,11 @@ respecti:
     canònica (vegeu [Pàgina de la cronologia](#pagina-de-la-cronologia)).
     La consulta també només es llegeix aquí (`leerConsultaCronologia`);
   - `rutaFichaAcontecimiento(slug)`: `/historia/<slug>`;
-  - `rutaColeccion(slug)`: `/historia/colecciones/<slug>`. La ruta la
-    registra #25; fins llavors, aquests enllaços mostren la pàgina no
-    trobada.
+  - `rutaColecciones()`: `/historia/colecciones`;
+  - `rutaColeccion(slug)`: `/historia/colecciones/<slug>`.
+- Les rutes `historia/colecciones` i `historia/colecciones/:slug` són
+  estàtiques i més específiques que `historia/:slug`: Vue Router les prova
+  abans (ho comprova `tests/router.spec.ts`).
 
 ## Fitxa d'esdeveniment
 
@@ -207,7 +209,8 @@ Adreça `/historia/<slug>` (ruta `ficha-acontecimiento`, pàgina
 - **Fonts**, amb descripció, referència i data.
 - **Col·leccions** a les quals pertany l'esdeveniment, enllaçades. Si no en
   té cap, un missatge editorial («encara no forma part de cap col·lecció»),
-  no «pendent de documentar».
+  no «pendent de documentar». Al final de la secció, sempre, l'enllaç
+  «Totes les col·leccions».
 - **Anterior i següent** de la cronologia, amb l'any i el títol. Al primer i
   a l'últim esdeveniment no es mostra l'enllaç que no existeix.
 
@@ -245,6 +248,59 @@ pendent de documentar» visible.
 L'anunci del canvi de pàgina i el focus a l'`h1` esperen que arribin les
 dades (títol dinàmic; vegeu [disseny](disseny.md)).
 
+## Col·leccions
+
+El patrimoni també es descobreix per col·leccions temàtiques
+([visió](visio.md) §4.2). La pertinença només es desa a la col·lecció
+(vegeu [Relacions](#relacions)): un esdeveniment que és a dues col·leccions
+apareix a totes dues pàgines i és la mateixa entitat (ho comprova un test).
+
+**Accessos.** El botó «Explora les col·leccions» de la cronologia i l'enllaç
+«Totes les col·leccions» de la fitxa porten a la llista. Les col·leccions
+d'una fitxa hi enllacen directament.
+
+### Llista de col·leccions
+
+Adreça `/historia/colecciones` (ruta `colecciones`, pàgina
+`PaginaColecciones.vue`). Les dades surten de `listarColecciones()`, en
+l'ordre del repositori.
+
+- Ruta de migues «Inici › La nostra història › Col·leccions».
+- Una targeta per col·lecció (`TarjetaColeccion`): portada (el primer element
+  multimèdia, amb la seva autenticitat) o un marcador decoratiu, nom
+  enllaçat i descripció o «pendent de documentar». No mostra comptadors.
+- Estats: carregant, sense connexió (amb «Torna-ho a provar») i cap
+  col·lecció, a la regió d'estat.
+
+### Pàgina d'una col·lecció
+
+Adreça `/historia/colecciones/<slug>` (ruta `coleccion`, pàgina
+`PaginaColeccion.vue`). Les dades surten de `obtenerColeccion(slug)`.
+
+- **Estats:** els de la fitxa (carregant, sense connexió, no trobat i
+  contingut). Un slug amb format invàlid o una col·lecció inexistent mostren
+  la pàgina «no trobada» sense canviar l'adreça; un slug invàlid, sense
+  consultar el repositori.
+- **Ruta de migues:** «Inici › La nostra història › Col·leccions › <nom>».
+  Mentre carrega o sense connexió, l'últim element és el genèric
+  «Col·lecció»; a no trobat, no es mostra.
+- **Capçalera:** el nom (l'únic `h1`) i la descripció, o «pendent de
+  documentar».
+- **Esdeveniments**, en ordre cronològic, amb la targeta de la cronologia
+  (`TarjetaAcontecimiento`), enllaçats a la fitxa.
+- **Fotografies i documents:** una sola galeria, en l'ordre de la col·lecció
+  (l'ordre de presentació el decideix qui prepara la col·lecció), amb el
+  visor de la fitxa, que la recorre en el mateix ordre.
+- Una secció buida no es mostra. Si la col·lecció no té ni esdeveniments ni
+  elements, un missatge editorial («Aquesta col·lecció encara no té
+  contingut»), no «pendent de documentar».
+- La pestanya mostra el nom de la col·lecció (títol dinàmic). En tornar
+  enrere des d'una fitxa, la posició es restaura quan les dades ja s'han
+  pintat (desplaçament diferit).
+- La fitxa oberta des d'una col·lecció conserva les seves migues habituals
+  («Inici › La nostra història › <títol>»); el botó enrere torna a la
+  col·lecció.
+
 ## Repositori
 
 Les pàgines llegeixen l'arxiu a través de la interfície
@@ -280,6 +336,9 @@ servir dades `[DEMO]`:
   Pujada a Sant Bartomeu i Motocicletes clàssiques) no contenen cap
   esdeveniment ni element amb data, perquè no se'ls atribueixi cap edició
   inventada.
+- Cada col·lecció té una descripció `[DEMO]` pròpia que només n'explica el
+  tema, sense dates, persones, llocs ni fets. «Testimonis i records» no en
+  té a propòsit, perquè es vegi el cas «pendent de documentar».
 - La imatge principal d'un esdeveniment no té data o té la mateixa data
   que l'esdeveniment.
 - Cap element de la demostració no és `autentico`: cap material públic
