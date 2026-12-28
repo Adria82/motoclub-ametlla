@@ -618,6 +618,15 @@ decisions pendents: `docs/projecte/arquitectura.md` §12.)
   l'elimina. Per decidir-lo a mà, `router-link custom`.
 - **Primera càrrega d'una pàgina diferida en un test:** després d'un clic, un
   sol `flushPromises` no n'hi ha prou; cal `vi.waitFor`.
+- **Ela geminada amb el punt damunt de la `l` (Barlow i Barlow
+  Condensed):** amb `lang="ca"`, el navegador aplica la funció OpenType
+  `locl` del català, que substitueix `l` + `·` pel glif `ldot`, mal
+  dibuixat en aquestes fonts (el punt queda per sobre de la `l`). Solució:
+  `estilos.css` declara `font-feature-settings: 'locl' 0` a `:root` i tots
+  els elements l'hereten. Com que `font-feature-settings` se substitueix
+  sencer, qualsevol element que el redefineixi hi ha d'incloure `'locl' 0`
+  (ho comprova `tests/compartido/tema/tipografia.spec.ts`). No es pot
+  treure `lang="ca"`.
 
 ## 9. Regles de negoci
 
