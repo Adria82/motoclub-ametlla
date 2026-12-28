@@ -80,9 +80,14 @@ Plataforma digital del Moto Club l'Ametlla: web pública amb arxiu històric,
     `PaginaFichaAcontecimiento` i els components de
     `areas/publica/componentes/archivo/` (data, «pendent de documentar»,
     etiqueta d'autenticitat, targeta i visor `v-dialog` del multimèdia), amb
-    ruta de migues (`RutaMigas`). Els
-    enllaços a les col·leccions (`/historia/colecciones/<slug>`) porten a la
-    404 fins a #25.
+    ruta de migues (`RutaMigas`).
+  - Col·leccions (issue #25, PROC-004): llista `/historia/colecciones`
+    (`PaginaColecciones`, `TarjetaColeccion`) i pàgina d'una col·lecció
+    `/historia/colecciones/<slug>` (`PaginaColeccion`: esdeveniments en ordre
+    cronològic i una sola galeria amb visor, en l'ordre de la col·lecció).
+    S'hi arriba des de la cronologia, des de la fitxa i des de les
+    col·leccions de cada fitxa. Detall a `docs/projecte/arxiu-historic.md`
+    (Col·leccions) i `docs/projecte/disseny.md` (Col·leccions).
   - Cronologia `/historia` (issue #24, PROC-003): `PaginaCronologia` i
     `TarjetaAcontecimiento`. Mostra una dècada cada vegada, o totes amb
     «Totes» (`decada=todas`). Té índex d'anys, filtres per tipus a l'adreça,
@@ -313,17 +318,23 @@ i dependències cap al domini. Detall a `CLAUDE.md` §5 i
     geometria (punts amb llavor fixa, marcs semitransparents, retalls
     amb `evenodd`).
   - Les adreces de les pàgines de l'arxiu només es construeixen a
-    `patrimonio/enlaces.ts` (`rutaCronologia`, `rutaFichaAcontecimiento` i
-    `rutaColeccion`). Els noms de ruta que el codi consulta són a
-    `nombresRutas.ts` (`RUTA_CRONOLOGIA`, `RUTA_NO_ENCONTRADA`), mai escrits
-    a mà.
+    `patrimonio/enlaces.ts` (`rutaCronologia`, `rutaFichaAcontecimiento`,
+    `rutaColecciones` i `rutaColeccion`). Els noms de ruta que el codi
+    consulta són a `nombresRutas.ts` (`RUTA_CRONOLOGIA`,
+    `RUTA_FICHA_ACONTECIMIENTO`, `RUTA_COLECCIONES`, `RUTA_COLECCION`,
+    `RUTA_NO_ENCONTRADA`), mai escrits a mà.
   - Una pàgina de detall per slug (model: `PaginaFichaAcontecimiento`) rep
     el slug com a prop (`props: true`, perquè en sortir de la ruta no es
     torni a carregar), el valida amb `esSlugValido` i descarta els segments
     reservats sense consultar, i torna a carregar amb un `watch` immediat
     del slug. Un comptador de càrregues descarta les respostes tardanes i
     s'incrementa en desmuntar la pàgina. `noEncontrado` mostra
-    `PaginaNoEncontrada` dins de la pàgina, sense canviar l'adreça.
+    `PaginaNoEncontrada` dins de la pàgina, sense canviar l'adreça, i ho
+    marca perquè la capçalera no marqui la secció (vegeu «Pàgina no trobada
+    dins d'una ruta»). Un `watch` de `currentRoute` atén les navegacions a la
+    mateixa ruta amb el mateix slug (només canvia la consulta o l'ancoratge):
+    torna a marcar el no trobat i, si la ruta té desplaçament diferit, avisa
+    o substitueix l'avís pendent. Model: `PaginaColeccion`.
   - Components de presentació de l'arxiu a
     `areas/publica/componentes/archivo/`: `TextoFechaHistorica`,
     `TextoPendiente`, `EtiquetaAutenticidad`, `DatosMultimedia`,
@@ -448,7 +459,17 @@ i dependències cap al domini. Detall a `CLAUDE.md` §5 i
 - **Ruta de migues** (`areas/publica/componentes/RutaMigas.vue`): rep
   elements `{ texto, destino? }`; `nav` amb nom, `ol role="list"`, últim
   element sense enllaç amb `aria-current="page"`, separadors `aria-hidden`.
-  Per a les pàgines de detall (fitxa i, a #25, col·leccions).
+  Per a les pàgines de detall (fitxa, llista de col·leccions i col·lecció).
+- **Pàgina no trobada dins d'una ruta**
+  (`compartido/accesibilidad/paginaNoEncontrada.ts`): una pàgina de detall
+  que mostra `PaginaNoEncontrada` sense canviar l'adreça crida
+  `usarMarcaPaginaNoEncontrada().prepararMarca()` en començar la càrrega
+  (abans de cap `await`) i la funció retornada quan el resultat és
+  `noEncontrado`. `usarEsPaginaNoEncontrada()` (la fa servir
+  `CabeceraPublica`) compara la marca amb `currentRoute`. L'estat és per
+  enrutador (`WeakMap`) i identifica cada navegació per l'objecte de ruta:
+  la marca caduca sola en qualsevol navegació, i una marca d'una navegació
+  anterior o d'una pàgina desmuntada s'ignora.
 - **Router d'un mòdul** (el model és `auditoria_admin/infraestructura/http/salud.py`):
   1. La fàbrica `crear_router_<recurs>(obtener_<cas_d_us>)` és a
      `infraestructura/http/`. Rep una dependència de FastAPI que retorna el
@@ -701,6 +722,11 @@ decisions pendents: `docs/projecte/arquitectura.md` §12.)
   s'injecta al `scrollBehavior`.
 - **Una pàgina que vigila `currentRoute`** rep la ruta de sortida abans de
   desmuntar-se: cal comprovar el nom de la ruta abans de carregar res.
+- **Pàgina sense props que carrega segons `currentRoute`:** amb un `watch
+  immediate` filtrat pel nom de ruta, no carrega quan es munta aïllada amb
+  `montarConConectores` (la ruta de prova és `/`). La càrrega inicial va al
+  `setup` i el `watch` (sense `immediate`) només atén les navegacions
+  següents (model: `PaginaColecciones`).
 
 ## 9. Regles de negoci
 
@@ -737,3 +763,4 @@ decisions pendents: `docs/projecte/arquitectura.md` §12.)
 | 2026-12-12 | M1 | Pàgina d'inici, destacats de l'arxiu i ruta provisional `/comparte-recuerdos` (#22); Kaushan Script i gra de guix al titular (ADR-0013 i ADR-0014); textures en mosaic real, gra de carbonet, vinyeta i pinzellades vermelles a la portada, i vermell `acento` del tema fosc a `#FF5C5C` |
 | 2026-12-28 | M1 | Fitxa d'esdeveniment `/historia/<slug>` amb galeria i visor accessibles, distinció d'autenticitat, mecanisme comú de títol dinàmic, ruta de migues, capçalera pública fixa i secció activa al menú (#23) |
 | 2026-12-28 | M1 | Cronologia interactiva `/historia` per dècades (i «Totes»), anys i tipus, amb l'estat a l'adreça, desplaçament diferit i retorn des de la fitxa (#24, PROC-003) |
+| 2026-12-28 | M1 | Col·leccions temàtiques: llista i pàgina de col·lecció, accessos des de la cronologia i la fitxa, i marca de «pàgina no trobada» dins d'una ruta per a la capçalera (#25, PROC-004, tanca el TD-051) |
