@@ -227,8 +227,10 @@ minúscula). Per a un pes nou, cal importar-ne el CSS a `estilos.css` (p. ex.
   focus, i perquè al panell plegable faci l'amplada de la paraula i no la de
   la fila). El cos fa ~4 px (mai menys de ~3 px fins al 70 % de la
   llargada): és un indicador no textual (`acento` sobre `marco`, a
-  `PAREJAS_NO_TEXTO`) i es pot fer servir amb text de mida normal. L'estat
-  el dona `aria-current="page"`; la brotxada és decorativa. Amb
+  `PAREJAS_NO_TEXTO`) i es pot fer servir amb text de mida normal. Marca
+  igual l'entrada de la pàgina actual i la de la seva secció (p. ex. «La
+  nostra història» a `/historia/<slug>`). L'estat el dona `aria-current`
+  (`page` i `true`, respectivament); la brotxada és decorativa. Amb
   `prefers-contrast: more` passa a una barra sòlida de 4 px en `acento`, i
   amb colors forçats, a una barra sòlida `Highlight`
   (`forced-color-adjust: none`: si no, el navegador en substituiria el fons

@@ -118,7 +118,7 @@ describe('MaquetacionPublica', () => {
       const actual = envoltorio.get(`[data-prueba="enlace-${nombre}"]`)
       expect(actual.attributes('aria-current')).toBe('page')
       // Només una entrada és l'activa.
-      expect(envoltorio.findAll('nav [aria-current="page"]')).toHaveLength(1)
+      expect(envoltorio.findAll('header nav [aria-current="page"]')).toHaveLength(1)
       // La brotxada decorativa va al text de l'entrada activa, i només a aquesta.
       const textoActual = actual.get('.cabecera-publica__texto-enlace')
       expect(textoActual.classes()).toContain(TRAZO_MENU.clase)
@@ -143,13 +143,68 @@ describe('MaquetacionPublica', () => {
     },
   )
 
+  it.each(ENTRADAS)(
+    'a %s només l’entrada %s porta aria-current («Inici» no es marca per prefix)',
+    async (ruta, nombre) => {
+      const { envoltorio } = await montarAplicacion(ruta)
+
+      const actuales = envoltorio.findAll('header nav [aria-current]')
+      expect(actuales.map((actual) => actual.attributes('data-prueba'))).toEqual([
+        `enlace-${nombre}`,
+      ])
+      expect(actuales[0]!.attributes('aria-current')).toBe('page')
+    },
+  )
+
+  describe('secció activa', () => {
+    const FICHA = '/historia/fita-de-mostra-dels-primers-anys'
+
+    it('a la fitxa d’un esdeveniment, «La nostra història» és la secció activa (aria-current="true")', async () => {
+      const { envoltorio } = await montarAplicacion(FICHA)
+
+      const historia = envoltorio.get('[data-prueba="enlace-historia"]')
+      expect(historia.attributes('aria-current')).toBe('true')
+      expect(historia.attributes('href')).toBe('/historia')
+      // Cap altra entrada no és activa, tampoc «Inici».
+      expect(envoltorio.findAll('header nav [aria-current]')).toHaveLength(1)
+      expect(envoltorio.findAll('header nav [aria-current="page"]')).toHaveLength(0)
+      // La mateixa brotxada que l'entrada de la pàgina actual, i només a aquesta.
+      const textoHistoria = historia.get('.cabecera-publica__texto-enlace')
+      expect(textoHistoria.classes()).toContain(TRAZO_MENU.clase)
+      expect(textoHistoria.classes()).not.toContain(TRAZO_MENU.claseAlPasar)
+      expect(envoltorio.findAll(`nav .${TRAZO_MENU.clase}`)).toHaveLength(1)
+      expect(envoltorio.findAll(`nav .${TRAZO_MENU.claseAlPasar}`)).toHaveLength(
+        ENTRADAS.length - 1,
+      )
+    })
+
+    it('en anar de la fitxa a la cronologia, «La nostra història» passa a aria-current="page"', async () => {
+      const { envoltorio } = await montarAplicacion(FICHA)
+
+      await envoltorio.get('[data-prueba="enlace-historia"]').trigger('click')
+      await flushPromises()
+
+      const historia = envoltorio.get('[data-prueba="enlace-historia"]')
+      expect(historia.attributes('aria-current')).toBe('page')
+      expect(envoltorio.findAll('header nav [aria-current]')).toHaveLength(1)
+    })
+
+    it('una adreça inexistent dins d’una secció (pàgina no trobada) no la marca', async () => {
+      const { envoltorio, enrutador } = await montarAplicacion('/historia/colecciones/qualsevol')
+
+      expect(enrutador.currentRoute.value.name).toBe('no-encontrada')
+      expect(envoltorio.findAll('header nav [aria-current]')).toHaveLength(0)
+      expect(envoltorio.findAll(`nav .${TRAZO_MENU.clase}`)).toHaveLength(0)
+    })
+  })
+
   it('mostra la 404 dins de la maquetació pública, sense cap entrada activa', async () => {
     const { envoltorio } = await montarAplicacion('/no-existeix')
 
     expect(envoltorio.find('header').exists()).toBe(true)
     expect(envoltorio.find('footer').exists()).toBe(true)
     expect(envoltorio.get('main h1').text()).toBe('Pàgina no trobada')
-    expect(envoltorio.findAll('nav [aria-current="page"]')).toHaveLength(0)
+    expect(envoltorio.findAll('header nav [aria-current="page"]')).toHaveLength(0)
     expect(envoltorio.findAll(`nav .${TRAZO_MENU.clase}`)).toHaveLength(0)
     expect(envoltorio.findAll(`nav .${TRAZO_MENU.claseAlPasar}`)).toHaveLength(ENTRADAS.length)
   })

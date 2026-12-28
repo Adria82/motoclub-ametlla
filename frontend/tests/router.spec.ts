@@ -9,6 +9,7 @@ import PaginaFichaAcontecimiento from '@/areas/publica/paginas/PaginaFichaAconte
 import PaginaInicio from '@/areas/publica/paginas/PaginaInicio.vue'
 import PaginaNoEncontrada from '@/areas/publica/paginas/PaginaNoEncontrada.vue'
 import PaginaSocios from '@/areas/socios/paginas/PaginaSocios.vue'
+import { VARIABLE_ALTO_CABECERA_FIJA } from '@/compartido/accesibilidad/cabeceraFija'
 import { comportamientoDesplazamiento, crearEnrutador, sincronizarTituloDocumento } from '@/router'
 import { crearI18nEstricto } from './utilidades/montar'
 
@@ -150,7 +151,20 @@ describe('comportamientoDesplazamiento', () => {
   it("va a l'ancoratge si l'adreça en porta", () => {
     expect(comportamientoDesplazamiento(ruta('/historia#inicis'), ruta('/'), null)).toEqual({
       el: '#inicis',
+      top: 0,
     })
+  })
+
+  it("deixa l'ancoratge just per sota de la capçalera fixa", () => {
+    document.documentElement.style.setProperty(VARIABLE_ALTO_CABECERA_FIJA, '72px')
+    try {
+      expect(comportamientoDesplazamiento(ruta('/historia#inicis'), ruta('/'), null)).toEqual({
+        el: '#inicis',
+        top: 72,
+      })
+    } finally {
+      document.documentElement.style.removeProperty(VARIABLE_ALTO_CABECERA_FIJA)
+    }
   })
 
   it('va a dalt de tot en la resta de casos', () => {

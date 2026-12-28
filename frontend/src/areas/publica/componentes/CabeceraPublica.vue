@@ -14,18 +14,38 @@
 //   canviar de pàgina, amb Escapada (que torna el focus al botó) i quan el
 //   focus surt de la `nav`, perquè el panell no tapi l'element enfocat
 //   (WCAG 2.4.11).
-// - L'entrada activa la marca l'enrutador amb `aria-current="page"` (quan la
-//   ruta coincideix exactament, `isExactActive`). Visualment, el text porta a
-//   sota la brotxada corba del tema (`TRAZO_MENU`, classe `subrayado-menu`),
+// - L'entrada de la pàgina actual porta `aria-current="page"` (quan la ruta
+//   és la de l'entrada), i la de la secció de la pàgina actual,
+//   `aria-current="true"` (la pàgina en penja pel camí, p. ex.
+//   `/historia/<slug>` de «La nostra història»; `compartido/accesibilidad/
+//   enlaceActual.ts`). «Inici» només es marca a la mateixa pàgina d'inici, i
+//   la pàgina no trobada no marca cap secció. Per posar `aria-current` amb
+//   aquests dos valors, l'enllaç és `custom` i pinta el seu `<a>`.
+//   Visualment, totes dues porten a sota la brotxada corba del tema
+//   (`TRAZO_MENU`, classe `subrayado-menu`),
 //   tant en línia com al panell desplegat: va en un `span` amb el text, de
 //   manera que fa l'amplada de la paraula i no la de la fila del panell. Les
 //   entrades no actives porten la variant `TRAZO_MENU.claseAlPasar`: la
 //   mateixa brotxada, del color del text (`on-marco`), en passar-hi el ratolí
 //   o amb el focus de teclat (que conserva el seu contorn).
+// - És fixa a dalt de la finestra en fer scroll (`position: sticky`), excepte
+//   amb poca alçada de finestra (WCAG 1.4.10). Publica la seva alçada
+//   (`usarAltoCabeceraFija`) perquè el document no hi amagui l'element
+//   enfocat ni el destí d'un ancoratge (WCAG 2.4.11). El panell del menú
+//   plegable no passa de la part visible de la finestra i, si cal, es desplaça
+//   per dins.
 // - L'idioma és només indicatiu: de moment l'única opció és el català.
-import { ref, useTemplateRef, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { computed, ref, useTemplateRef, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 
+import { RUTA_NO_ENCONTRADA } from '@/areas/publica/nombresRutas'
+
+import { usarAltoCabeceraFija } from '@/compartido/accesibilidad/cabeceraFija'
+import {
+  ariaCurrentDeEnlace,
+  estadoEnlaceActual,
+  type EstadoEnlaceActual,
+} from '@/compartido/accesibilidad/enlaceActual'
 import ConmutadorTema from '@/compartido/componentes/ConmutadorTema.vue'
 import LogotipoClub from '@/compartido/componentes/LogotipoClub.vue'
 import { ICONOS } from '@/compartido/tema/iconos'
@@ -47,8 +67,30 @@ const ID_MENU = 'menu-publico'
 const menuAbierto = ref(false)
 const botonMenu = useTemplateRef<{ $el: HTMLElement }>('botonMenu')
 const navegacion = useTemplateRef<HTMLElement>('navegacion')
+const cabecera = useTemplateRef<HTMLElement>('cabecera')
 const ruta = useRoute()
+const enrutador = useRouter()
 const claseTextura = usarTexturaTema()
+usarAltoCabeceraFija(cabecera)
+
+/**
+ * Entrades de la navegació amb el seu estat: pàgina actual (la ruta actual és
+ * la de l'entrada; cap entrada no té paràmetres, així que coincidir pel nom
+ * equival a l'`isExactActive` de `router-link`), secció de la pàgina actual
+ * (descendent pel camí) o cap. La pàgina no trobada no marca cap secció.
+ */
+const enlaces = computed(() => {
+  const caminoActual = ruta.name === RUTA_NO_ENCONTRADA ? null : ruta.path
+  return ENLACES.map((enlace) => {
+    const caminoEnlace = enrutador.resolve({ name: enlace.nombreRuta }).path
+    const estado: EstadoEnlaceActual = estadoEnlaceActual(
+      ruta.name === enlace.nombreRuta,
+      caminoActual,
+      caminoEnlace,
+    )
+    return { ...enlace, estado }
+  })
+})
 
 // En canviar de pàgina, el menú es tanca (el focus ja va al títol nou).
 watch(
@@ -84,7 +126,7 @@ function alSalirFoco(evento: FocusEvent) {
 </script>
 
 <template>
-  <header class="cabecera-publica bg-marco" :class="claseTextura">
+  <header ref="cabecera" class="cabecera-publica bg-marco" :class="claseTextura">
     <div class="cabecera-publica__barra">
       <router-link
         :to="{ name: 'inicio' }"
@@ -122,19 +164,22 @@ function alSalirFoco(evento: FocusEvent) {
           :class="[claseTextura, { 'cabecera-publica__menu--abierto': menuAbierto }]"
         >
           <ul class="cabecera-publica__enlaces">
-            <li v-for="enlace in ENLACES" :key="enlace.nombreRuta">
-              <router-link
-                v-slot="{ isExactActive }"
-                :to="{ name: enlace.nombreRuta }"
-                class="cabecera-publica__enlace"
-                :data-prueba="`enlace-${enlace.nombreRuta}`"
-              >
-                <span
-                  class="cabecera-publica__texto-enlace"
-                  :class="isExactActive ? TRAZO_MENU.clase : TRAZO_MENU.claseAlPasar"
+            <li v-for="enlace in enlaces" :key="enlace.nombreRuta">
+              <router-link v-slot="{ href, navigate }" :to="{ name: enlace.nombreRuta }" custom>
+                <a
+                  :href="href"
+                  class="cabecera-publica__enlace"
+                  :aria-current="ariaCurrentDeEnlace(enlace.estado)"
+                  :data-prueba="`enlace-${enlace.nombreRuta}`"
+                  @click="navigate"
                 >
-                  {{ $t(enlace.claveTexto) }}
-                </span>
+                  <span
+                    class="cabecera-publica__texto-enlace"
+                    :class="enlace.estado === null ? TRAZO_MENU.claseAlPasar : TRAZO_MENU.clase"
+                  >
+                    {{ $t(enlace.claveTexto) }}
+                  </span>
+                </a>
               </router-link>
             </li>
           </ul>
@@ -174,9 +219,26 @@ function alSalirFoco(evento: FocusEvent) {
  * decoratius.
  */
 .cabecera-publica {
-  position: relative;
+  /*
+   * Fixa a dalt en fer scroll, per sobre del contingut però per sota dels
+   * overlays de Vuetify (diàlegs, a partir de 2000) i de l'enllaç de salt.
+   * Sense animacions.
+   */
+  position: sticky;
+  top: 0;
   z-index: 10;
   border-bottom: 1px solid rgba(var(--v-theme-on-marco), 0.16);
+}
+
+/*
+ * Amb poca alçada de finestra (mòbil apaïsat, o text ampliat al 200 % amb el
+ * zoom del navegador), deixa de ser fixa perquè no ocupi massa pantalla
+ * (WCAG 1.4.10). Llavors publica una alçada de 0 (`usarAltoCabeceraFija`).
+ */
+@media (max-height: 500px) {
+  .cabecera-publica {
+    position: relative;
+  }
 }
 
 .cabecera-publica__barra {
@@ -212,13 +274,21 @@ function alSalirFoco(evento: FocusEvent) {
   margin-left: auto;
 }
 
-/* Panell desplegable: sota la barra, a tota l'amplada de la capçalera. */
+/*
+ * Panell desplegable: sota la barra, a tota l'amplada de la capçalera. Com
+ * que la capçalera és fixa, el panell no pot passar de la part visible de la
+ * finestra: si és més alt (text gran, finestra baixa), es desplaça per dins.
+ */
 .cabecera-publica__menu {
   display: none;
   position: absolute;
   top: 100%;
   left: 0;
   right: 0;
+  max-height: calc(100vh - var(--mc-alto-cabecera-fija, 0px));
+  max-height: calc(100dvh - var(--mc-alto-cabecera-fija, 0px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 8px 12px 16px;
   border-bottom: 1px solid rgba(var(--v-theme-on-marco), 0.16);
 }
@@ -321,6 +391,8 @@ function alSalirFoco(evento: FocusEvent) {
     align-items: center;
     gap: 16px;
     position: static;
+    max-height: none;
+    overflow-y: visible;
     padding: 0;
     background-color: transparent;
     background-image: none;

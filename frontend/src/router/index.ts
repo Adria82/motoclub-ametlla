@@ -11,6 +11,7 @@ import {
 import { rutasGestion } from '@/areas/gestion/rutas'
 import { rutasPublica } from '@/areas/publica/rutas'
 import { rutasSocios } from '@/areas/socios/rutas'
+import { desplazamientoCabeceraFija } from '@/compartido/accesibilidad/cabeceraFija'
 import {
   CLAVE_TITULO_POR_DEFECTO,
   claveTituloDeRuta,
@@ -48,6 +49,10 @@ export const rutas: RouteRecordRaw[] = [...rutasPublica, ...rutasSocios, ...ruta
  * Posició de desplaçament en navegar: la desada si es torna enrere o
  * endavant, l'ancoratge si l'adreça en porta, i si no, a dalt de tot. No fa
  * servir el desplaçament suau, per respectar `prefers-reduced-motion`.
+ *
+ * L'ancoratge queda just per sota de la capçalera fixa, si n'hi ha
+ * (`desplazamientoCabeceraFija`): l'enrutador desplaça amb `window.scrollTo`,
+ * que no respecta el `scroll-padding-top` del document.
  */
 export const comportamientoDesplazamiento: RouterScrollBehavior = (
   destino,
@@ -58,7 +63,7 @@ export const comportamientoDesplazamiento: RouterScrollBehavior = (
     return posicionGuardada
   }
   if (destino.hash) {
-    return { el: destino.hash }
+    return { el: destino.hash, top: desplazamientoCabeceraFija() }
   }
   return { top: 0 }
 }
