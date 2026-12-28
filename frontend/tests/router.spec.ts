@@ -181,6 +181,27 @@ describe('enrutador', () => {
   })
 })
 
+describe("base de les adreces de l'enrutador", () => {
+  // L'historial per defecte llegeix `import.meta.env.BASE_URL` en cada crida a
+  // `crearEnrutador()` (argument per defecte), i per això es pot simular.
+  afterEach(() => {
+    vi.unstubAllEnvs()
+  })
+
+  it('per defecte, les adreces parteixen de /', () => {
+    const enrutador = crearEnrutador()
+
+    expect(enrutador.resolve('/historia').href).toBe('/historia')
+  })
+
+  it('a la previsualització, les adreces porten la base de GitHub Pages', () => {
+    vi.stubEnv('BASE_URL', '/motoclub-ametlla/')
+    const enrutador = crearEnrutador()
+
+    expect(enrutador.resolve('/historia').href).toBe('/motoclub-ametlla/historia')
+  })
+})
+
 describe('comportamientoDesplazamiento', () => {
   const enrutador = crearEnrutador(createMemoryHistory())
   const ruta = (adreca: string) => enrutador.resolve(adreca) as RouteLocationNormalized

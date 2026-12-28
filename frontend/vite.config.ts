@@ -5,6 +5,8 @@ import vue from '@vitejs/plugin-vue'
 import { defineConfig } from 'vite'
 import vuetify from 'vite-plugin-vuetify'
 
+import { conectorPrevisualizacion } from './configuracion/previsualizacion.ts'
+
 // Adreça del backend on el servidor de desenvolupament redirigeix `/api`. Es
 // pot canviar amb la variable d'entorn `MOTOCLUB_API_URL`. No porta el prefix
 // `VITE_` expressament: només la fa servir el servidor de desenvolupament i
@@ -16,6 +18,9 @@ export default defineConfig({
     vue(),
     // Importa automàticament només els components de Vuetify que es fan servir.
     vuetify(),
+    // Compilació de previsualització per a GitHub Pages (només en el mode
+    // `previsualizacion`): base `/motoclub-ametlla/`, `noindex` i `404.html`.
+    conectorPrevisualizacion(),
   ],
   resolve: {
     alias: {

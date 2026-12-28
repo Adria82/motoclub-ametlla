@@ -48,6 +48,15 @@ Ajudes globals a la navegació, per a les tres àrees. Va una sola vegada a
 La lògica és a `compartido/accesibilidad/navegacion.ts`. Cada pàgina ha de
 tenir un sol `h1`.
 
+## `AvisoPrevisualizacion`
+
+Franja d'avís de la compilació de previsualització (el prototip publicat a
+GitHub Pages): "Prototip amb dades de demostració…". La mostra `App.vue`,
+després de `NavegacionAccesible`, només quan `esPrevisualizacion()`
+(`compartido/entorno.ts`), a totes les pàgines de les tres àrees. És una
+regió complementària amb nom, sense `aria-live` ni elements enfocables, i no
+és fixa. Fa servir les parelles `crema-club` i `rojo-club` del tema.
+
 ## `ContenidoPrincipal`
 
 El `<main>` de la pàgina (`v-main` amb `id="contenido-principal"` i

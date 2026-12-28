@@ -4,12 +4,17 @@
 // Consulta `GET /api/salud` en muntar-se i quan es prem "Torna a comprovar".
 // No fa consultes periòdiques. L'estat es distingeix pel text (no només pel
 // color) i s'anuncia als lectors de pantalla amb una regió `aria-live`.
+//
+// A la compilació de previsualització (GitHub Pages, sense backend) no
+// consulta res: mostra l'estat «no disponible» i no té el botó de tornar a
+// comprovar.
 import { computed, onMounted, ref, useId } from 'vue'
 
 import { consultarSalud } from '@/compartido/api/salud'
+import { esPrevisualizacion } from '@/compartido/entorno'
 
 /** Estat que mostra l'indicador. */
-type EstadoIndicador = 'comprobando' | 'correcto' | 'degradado' | 'sinConexion'
+type EstadoIndicador = 'comprobando' | 'correcto' | 'degradado' | 'sinConexion' | 'noDisponible'
 
 /** Presentació de cada estat: color del tema i claus de traducció. */
 const PRESENTACION: Record<
@@ -36,11 +41,19 @@ const PRESENTACION: Record<
     claveAplicacion: 'gestion.salud.valor.desconocido',
     claveBaseDatos: 'gestion.salud.valor.desconocido',
   },
+  noDisponible: {
+    color: 'info',
+    claveAplicacion: 'gestion.salud.valor.noDisponible',
+    claveBaseDatos: 'gestion.salud.valor.noDisponible',
+  },
 }
+
+// Es decideix en crear el component: el mode de compilació no canvia.
+const sinBackend = esPrevisualizacion()
 
 // Identificador únic del títol, per si l'indicador apareix més d'un cop.
 const idTitulo = useId()
-const estado = ref<EstadoIndicador>('comprobando')
+const estado = ref<EstadoIndicador>(sinBackend ? 'noDisponible' : 'comprobando')
 const presentacion = computed(() => PRESENTACION[estado.value])
 
 /** Consulta el backend i actualitza l'estat. */
@@ -61,9 +74,14 @@ async function comprobar() {
   await consultar()
 }
 
-// L'estat inicial ja és `comprobando`, per això en muntar-se es consulta
-// directament, sense la guarda de `comprobar`.
-onMounted(consultar)
+// Fora de la previsualització, l'estat inicial ja és `comprobando`; per això
+// en muntar-se es consulta directament, sense la guarda de `comprobar`. Sense
+// backend no es consulta.
+onMounted(() => {
+  if (!sinBackend) {
+    void consultar()
+  }
+})
 </script>
 
 <template>
@@ -102,7 +120,7 @@ onMounted(consultar)
         </div>
       </dl>
     </v-card-text>
-    <v-card-actions>
+    <v-card-actions v-if="!sinBackend">
       <v-btn
         variant="outlined"
         :aria-disabled="estado === 'comprobando'"

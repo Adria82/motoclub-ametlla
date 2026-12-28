@@ -115,8 +115,16 @@ export function crearComportamientoDesplazamiento(
 /**
  * Crea l'enrutador. L'historial és un paràmetre perquè els tests puguin fer
  * servir un historial en memòria.
+ *
+ * L'historial per defecte parteix de la base de les adreces de Vite
+ * (`import.meta.env.BASE_URL`): `/` normalment, i `/motoclub-ametlla/` a la
+ * compilació de previsualització que es publica a GitHub Pages
+ * (`configuracion/previsualizacion.ts`). Les rutes no porten la base: els
+ * enllaços (`RouterLink`, `to`) l'hi afegeix l'enrutador.
  */
-export function crearEnrutador(historial: RouterHistory = createWebHistory()): Router {
+export function crearEnrutador(
+  historial: RouterHistory = createWebHistory(import.meta.env.BASE_URL),
+): Router {
   const enrutador: Router = createRouter({
     history: historial,
     routes: rutas,
