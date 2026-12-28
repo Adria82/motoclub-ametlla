@@ -3,7 +3,7 @@
     "id": "coleccion-01",
     "slug": "origens-del-moto-club",
     "nombre": "[DEMO] Els orígens del Moto Club",
-    "descripcion": "[DEMO] Col·lecció de demostració: el contingut és inventat.",
+    "descripcion": "[DEMO] Esdeveniments i documents dels primers anys del club.",
     "acontecimientoIds": ["acontecimiento-01", "acontecimiento-02"],
     "multimediaIds": ["multimedia-01"]
   },
@@ -11,7 +11,7 @@
     "id": "coleccion-02",
     "slug": "fundadors-i-presidents",
     "nombre": "[DEMO] Fundadors i presidents",
-    "descripcion": "[DEMO] Col·lecció de demostració: el contingut és inventat.",
+    "descripcion": "[DEMO] Les persones que han fundat i presidit el club.",
     "acontecimientoIds": [],
     "multimediaIds": ["multimedia-04"]
   },
@@ -19,7 +19,7 @@
     "id": "coleccion-03",
     "slug": "pilots-i-protagonistes",
     "nombre": "[DEMO] Pilots i protagonistes",
-    "descripcion": "[DEMO] Col·lecció de demostració: el contingut és inventat.",
+    "descripcion": "[DEMO] Pilots i altres protagonistes de la vida del club.",
     "acontecimientoIds": ["acontecimiento-05"],
     "multimediaIds": ["multimedia-07"]
   },
@@ -27,7 +27,7 @@
     "id": "coleccion-04",
     "slug": "trial-indoor",
     "nombre": "[DEMO] Trial Indoor",
-    "descripcion": "[DEMO] Col·lecció de demostració: el contingut és inventat.",
+    "descripcion": "[DEMO] Material relacionat amb el Trial Indoor.",
     "acontecimientoIds": [],
     "multimediaIds": []
   },
@@ -35,7 +35,7 @@
     "id": "coleccion-05",
     "slug": "pujada-a-sant-bartomeu",
     "nombre": "[DEMO] Pujada a Sant Bartomeu",
-    "descripcion": "[DEMO] Col·lecció de demostració: el contingut és inventat.",
+    "descripcion": "[DEMO] Material relacionat amb la Pujada a Sant Bartomeu.",
     "acontecimientoIds": [],
     "multimediaIds": ["multimedia-09"]
   },
@@ -43,7 +43,7 @@
     "id": "coleccion-06",
     "slug": "motocicletes-classiques",
     "nombre": "[DEMO] Motocicletes clàssiques",
-    "descripcion": "[DEMO] Col·lecció de demostració: el contingut és inventat.",
+    "descripcion": "[DEMO] Les motocicletes clàssiques a l'arxiu del club.",
     "acontecimientoIds": [],
     "multimediaIds": ["multimedia-09"]
   },
@@ -51,7 +51,7 @@
     "id": "coleccion-07",
     "slug": "competicions-esportives",
     "nombre": "[DEMO] Competicions esportives",
-    "descripcion": "[DEMO] Col·lecció de demostració: el contingut és inventat.",
+    "descripcion": "[DEMO] Competicions esportives de l'arxiu del club.",
     "acontecimientoIds": [
       "acontecimiento-02",
       "acontecimiento-05",
@@ -64,7 +64,7 @@
     "id": "coleccion-08",
     "slug": "cartells-historics",
     "nombre": "[DEMO] Cartells històrics",
-    "descripcion": "[DEMO] Col·lecció de demostració: el contingut és inventat.",
+    "descripcion": "[DEMO] Cartells de les activitats del club.",
     "acontecimientoIds": [],
     "multimediaIds": ["multimedia-02", "multimedia-08"]
   },
@@ -72,7 +72,7 @@
     "id": "coleccion-09",
     "slug": "hemeroteca",
     "nombre": "[DEMO] Hemeroteca",
-    "descripcion": "[DEMO] Col·lecció de demostració: el contingut és inventat.",
+    "descripcion": "[DEMO] Retalls de premsa sobre el club.",
     "acontecimientoIds": [],
     "multimediaIds": ["multimedia-03"]
   },
@@ -80,7 +80,7 @@
     "id": "coleccion-10",
     "slug": "albums-fotografics",
     "nombre": "[DEMO] Àlbums fotogràfics",
-    "descripcion": "[DEMO] Col·lecció de demostració: el contingut és inventat.",
+    "descripcion": "[DEMO] Fotografies de l'arxiu del club, agrupades en àlbums.",
     "acontecimientoIds": [],
     "multimediaIds": ["multimedia-01", "multimedia-05", "multimedia-07"]
   },
@@ -88,7 +88,7 @@
     "id": "coleccion-11",
     "slug": "documents-historics",
     "nombre": "[DEMO] Documents històrics",
-    "descripcion": "[DEMO] Col·lecció de demostració: el contingut és inventat.",
+    "descripcion": "[DEMO] Actes i altres documents escrits del club.",
     "acontecimientoIds": [],
     "multimediaIds": ["multimedia-04"]
   },

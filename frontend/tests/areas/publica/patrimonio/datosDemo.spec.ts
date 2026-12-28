@@ -480,11 +480,21 @@ describe('dades de demostració: cobertura dels casos de les pàgines', () => {
     expect(datos.acontecimientos.some((a) => a.lugarId === undefined)).toBe(true)
     expect(datos.personas.some((p) => p.descripcion === undefined)).toBe(true)
     expect(datos.fuentes.some((f) => f.referencia === undefined)).toBe(true)
+    expect(datos.colecciones.some((c) => c.descripcion === undefined)).toBe(true)
     expect(
       datos.multimedia.some(
         (m) => m.procedencia.estado === 'documentada' && m.procedencia.autoria === undefined,
       ),
     ).toBe(true)
+  })
+
+  it('les descripcions de les col·leccions són pròpies de cada col·lecció (cap no es repeteix)', () => {
+    const descripciones = datos.colecciones
+      .map(({ descripcion }) => descripcion)
+      .filter((descripcion): descripcion is string => descripcion !== undefined)
+
+    expect(descripciones.length).toBeGreaterThan(1)
+    expect(duplicados(descripciones)).toEqual([])
   })
 
   it('almenys un esdeveniment és a dues col·leccions o més', () => {
