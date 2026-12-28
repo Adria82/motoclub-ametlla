@@ -13,8 +13,9 @@
 //   surten al nom accessible ni als textos.
 // - Els textos llargs (p. ex. el títol d'un esdeveniment) fan salt de línia:
 //   a 360 px no hi ha desplaçament horitzontal.
-// - La fan servir les pàgines de detall (fitxa d'esdeveniment i, més
-//   endavant, col·leccions). Va dins del contingut principal, abans de l'`h1`.
+// - La fan servir les pàgines de l'arxiu que pengen de la cronologia (fitxa
+//   d'esdeveniment, llista de col·leccions i col·lecció). Va dins del
+//   contingut principal, abans de l'`h1`.
 import type { RouteLocationRaw } from 'vue-router'
 
 import { ICONOS } from '@/compartido/tema/iconos'

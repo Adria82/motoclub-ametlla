@@ -14,8 +14,10 @@
 //   de l'historial que la cronologia passa a la fitxa.
 // - La fitxa d'un esdeveniment (`/historia/<slug>`) és la ruta
 //   `ficha-acontecimiento` (issue #23).
-// - Les col·leccions (`/historia/colecciones/<slug>`) encara no tenen ruta
-//   (issue #25): fins llavors, l'enllaç porta a la pàgina no trobada.
+// - La llista de col·leccions (`/historia/colecciones`) i la pàgina d'una
+//   col·lecció (`/historia/colecciones/<slug>`) són les rutes `colecciones` i
+//   `coleccion` (issue #25). `colecciones` és un segment reservat
+//   (`SEGMENTOS_RESERVADOS_HISTORIA`): no pot ser el slug d'un esdeveniment.
 import type { RouteLocationRaw } from 'vue-router'
 
 import { decadaDe } from './fechas'
@@ -308,9 +310,14 @@ export function rutaFichaAcontecimiento(slug: string): string {
 }
 
 /**
- * Adreça d'una col·lecció (`/historia/colecciones/<slug>`), amb el slug
- * codificat. `colecciones` és un segment reservat (`SEGMENTOS_RESERVADOS_HISTORIA`).
+ * Adreça de la llista de col·leccions (`/historia/colecciones`).
+ * `colecciones` és un segment reservat (`SEGMENTOS_RESERVADOS_HISTORIA`).
  */
+export function rutaColecciones(): string {
+  return `${CAMINO_CRONOLOGIA}/colecciones`
+}
+
+/** Adreça d'una col·lecció (`/historia/colecciones/<slug>`), amb el slug codificat. */
 export function rutaColeccion(slug: string): string {
-  return `${CAMINO_CRONOLOGIA}/colecciones/${encodeURIComponent(slug)}`
+  return `${rutaColecciones()}/${encodeURIComponent(slug)}`
 }

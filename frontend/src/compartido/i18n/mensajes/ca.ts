@@ -161,6 +161,39 @@ export default {
           'No hi ha cap esdeveniment dels tipus marcats a la dècada del {decada}. Tria una altra dècada o canvia els filtres.',
       },
       reintentar: 'Torna-ho a provar',
+      // Accés a la llista de col·leccions, a la capçalera de la cronologia.
+      explorarColecciones: 'Explora les col·leccions',
+    },
+    // Llista de col·leccions de l'arxiu (`areas/publica/paginas/PaginaColecciones.vue`).
+    colecciones: {
+      titulo: 'Col·leccions',
+      antetitulo: 'Arxiu històric',
+      introduccion:
+        "Les col·leccions agrupen per temes els esdeveniments, les fotografies i els documents de l'arxiu. Un mateix esdeveniment pot formar part de diverses col·leccions.",
+      cargando: 'Carregant les col·leccions…',
+      sinConexion:
+        "No s'han pogut carregar les col·leccions. Torna-ho a provar d'aquí a una estona.",
+      vacio: "Encara no hi ha cap col·lecció a l'arxiu.",
+      reintentar: 'Torna-ho a provar',
+    },
+    // Pàgina d'una col·lecció (`areas/publica/paginas/PaginaColeccion.vue`).
+    coleccion: {
+      // Títol genèric: pestanya mentre carrega, títol de la pàgina sense
+      // connexió i últim element de la ruta de migues mentrestant.
+      titulo: 'Col·lecció',
+      antetitulo: 'Col·lecció',
+      cargando: 'Carregant la col·lecció…',
+      sinConexion: "No s'ha pogut carregar la col·lecció. Torna-ho a provar d'aquí a una estona.",
+      reintentar: 'Torna-ho a provar',
+      // Missatge editorial d'una col·lecció sense esdeveniments ni elements
+      // (no és un camp «pendent de documentar»).
+      sinContenido: 'Aquesta col·lecció encara no té contingut.',
+      acontecimientos: {
+        titulo: 'Esdeveniments',
+      },
+      multimedia: {
+        titulo: 'Fotografies i documents',
+      },
     },
     // Etiquetes de l'arxiu històric (`areas/publica/patrimonio/tipos.ts`).
     patrimonio: {
@@ -249,6 +282,8 @@ export default {
       colecciones: {
         titulo: 'Col·leccions',
         ninguna: 'Aquest esdeveniment encara no forma part de cap col·lecció.',
+        // Enllaç a la llista de col·leccions, al final de la secció.
+        todas: 'Totes les col·leccions',
       },
       cronologia: {
         etiqueta: 'Esdeveniment anterior i següent de la cronologia',

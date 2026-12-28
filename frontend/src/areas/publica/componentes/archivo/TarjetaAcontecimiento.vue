@@ -1,6 +1,7 @@
 <script setup lang="ts">
-// Targeta d'un esdeveniment de l'arxiu (cronologia): la imatge principal, el
-// títol enllaçat a la fitxa, la data amb la seva precisió, el tipus i el resum.
+// Targeta d'un esdeveniment de l'arxiu (cronologia i pàgina d'una col·lecció):
+// la imatge principal, el títol enllaçat a la fitxa, la data amb la seva
+// precisió, el tipus i el resum.
 //
 // - Targeta enllaçada: l'enllaç és al títol i s'estén a tota la targeta amb un
 //   `::after { inset: 0 }`, de manera que el nom accessible és només el títol.

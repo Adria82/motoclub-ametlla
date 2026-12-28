@@ -4,7 +4,13 @@
 // navegació i peu). Les àrees de socis i de gestió en queden fora.
 import type { RouteRecordRaw } from 'vue-router'
 
-import { RUTA_CRONOLOGIA, RUTA_NO_ENCONTRADA } from './nombresRutas'
+import {
+  RUTA_COLECCION,
+  RUTA_COLECCIONES,
+  RUTA_CRONOLOGIA,
+  RUTA_FICHA_ACONTECIMIENTO,
+  RUTA_NO_ENCONTRADA,
+} from './nombresRutas'
 
 /** Pàgina provisional de les seccions que encara no estan fetes. */
 const PaginaEnConstruccion = () => import('./paginas/PaginaEnConstruccion.vue')
@@ -38,17 +44,41 @@ export const rutasPublica: RouteRecordRaw[] = [
         },
       },
       {
+        // Llista de les col·leccions temàtiques de l'arxiu. L'adreça es
+        // construeix amb `rutaColecciones` (`patrimonio/enlaces.ts`). El
+        // contingut arriba del repositori: en tornar-hi enrere, el
+        // desplaçament espera que la pàgina l'hagi pintat.
+        //
+        // `colecciones` és un segment reservat (`SEGMENTOS_RESERVADOS_HISTORIA`):
+        // aquesta ruta estàtica, i la de cada col·lecció, són més específiques
+        // que `historia/:slug`, i Vue Router les prova abans.
+        path: 'historia/colecciones',
+        name: RUTA_COLECCIONES,
+        component: () => import('./paginas/PaginaColecciones.vue'),
+        meta: { claveTitulo: 'publica.colecciones.titulo', desplazamientoDiferido: true },
+      },
+      {
+        // Pàgina d'una col·lecció. L'adreça es construeix amb `rutaColeccion`
+        // i el slug arriba a la pàgina com a prop. El títol és el nom de la
+        // col·lecció (`tituloDinamico`): mentre carrega, el genèric. En
+        // tornar-hi enrere des d'una fitxa, el desplaçament espera el contingut.
+        path: 'historia/colecciones/:slug',
+        name: RUTA_COLECCION,
+        component: () => import('./paginas/PaginaColeccion.vue'),
+        props: true,
+        meta: {
+          claveTitulo: 'publica.coleccion.titulo',
+          tituloDinamico: true,
+          desplazamientoDiferido: true,
+        },
+      },
+      {
         // Fitxa d'un esdeveniment de l'arxiu. L'adreça es construeix amb
         // `rutaFichaAcontecimiento` (`patrimonio/enlaces.ts`) i el slug arriba
         // a la pàgina com a prop. El títol és el de l'esdeveniment
         // (`tituloDinamico`): mentre carrega, el genèric.
-        //
-        // `colecciones` és un segment reservat (`SEGMENTOS_RESERVADOS_HISTORIA`):
-        // l'issue #25 hi ha de declarar `historia/colecciones` (i
-        // `historia/colecciones/:slug`), rutes estàtiques més específiques que
-        // aquesta, que Vue Router prova abans.
         path: 'historia/:slug',
-        name: 'ficha-acontecimiento',
+        name: RUTA_FICHA_ACONTECIMIENTO,
         component: () => import('./paginas/PaginaFichaAcontecimiento.vue'),
         props: true,
         meta: { claveTitulo: 'publica.fichaAcontecimiento.titulo', tituloDinamico: true },
