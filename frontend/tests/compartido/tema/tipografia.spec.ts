@@ -14,14 +14,15 @@ const ARREL = resolve(import.meta.dirname, '../../..')
 const SRC = resolve(ARREL, 'src')
 
 /**
- * Text sense comentaris: de bloc (`/* … *\/`), d'HTML (`<!-- … -->`) i de
- * línia (`// …`, que no compta si va just després de `:`, com a `https://`).
+ * Text sense comentaris de bloc (`/* … *\/`) ni de línia (`// …`, que no
+ * compta si va just després de `:`, com a `https://`).
+ *
+ * Els comentaris d'HTML no es tracten a propòsit: cap plantilla en té amb
+ * estils i, si n'hi hagués, el pitjor cas és un fals positiu que fa fallar el
+ * test (mai un fals negatiu que amagui un `font-feature-settings` real).
  */
 function sinComentarios(texto: string): string {
-  return texto
-    .replace(/\/\*[\s\S]*?\*\//g, '')
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/(^|[^:])\/\/.*$/gm, '$1')
+  return texto.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1')
 }
 
 /** Fitxers de `src/` que poden contenir estils (CSS, components i TypeScript). */
@@ -36,19 +37,31 @@ function ficherosConEstilos(carpeta: string): string[] {
 /** Declaració que desactiva `locl` (`'locl' 0` o `"locl" off`). */
 const LOCL_DESACTIVADO = /['"]locl['"]\s+(?:0|off)\b/
 
-/** Valor que manté l'herència de l'arrel (`inherit`, `unset` o `revert`), amb cometes o sense. */
-const MANTIENE_HERENCIA =
-  /^\s*['"`]?\s*(?:inherit|unset|revert)\s*(?:!important\s*)?['"`]?\s*,?\s*$/
+/** Valors que mantenen l'herència de l'arrel. */
+const MANTIENEN_HERENCIA = new Set(['inherit', 'unset', 'revert'])
+
+/**
+ * Cert si el valor manté l'herència, amb cometes, `!important` o coma final
+ * o sense. Es normalitza amb operacions simples en lloc d'una expressió
+ * regular amb quantificadors opcionals encadenats.
+ */
+function mantieneHerencia(valor: string): boolean {
+  let normalizado = valor.trim()
+  if (normalizado.endsWith(',')) normalizado = normalizado.slice(0, -1).trim()
+  for (const caracter of ['"', "'", '`']) normalizado = normalizado.replaceAll(caracter, '')
+  normalizado = normalizado.replace('!important', '').trim()
+  return MANTIENEN_HERENCIA.has(normalizado)
+}
 
 /** Cert si el valor d'un `font-feature-settings` tornaria a activar `locl`. */
 function reactivaLocl(valor: string): boolean {
-  return !LOCL_DESACTIVADO.test(valor) && !MANTIENE_HERENCIA.test(valor)
+  return !LOCL_DESACTIVADO.test(valor) && !mantieneHerencia(valor)
 }
 
 describe('ela geminada (l·l)', () => {
   it('estilos.css desactiva locl a l’arrel del document', () => {
     const css = sinComentarios(readFileSync(resolve(SRC, 'compartido/tema/estilos.css'), 'utf-8'))
-    const declaracion = css.match(/:root \{[^}]*font-feature-settings:\s*([^;]+);/)?.[1]
+    const declaracion = css.match(/:root \{[^}]*font-feature-settings:([^;]+);/)?.[1]
     expect(declaracion).toMatch(LOCL_DESACTIVADO)
   })
 
@@ -56,7 +69,7 @@ describe('ela geminada (l·l)', () => {
     const incumplimientos = ficherosConEstilos(SRC).flatMap((fichero) =>
       [
         ...sinComentarios(readFileSync(fichero, 'utf-8')).matchAll(
-          /(?:font-feature-settings|fontFeatureSettings)\s*:\s*([^;}\n]+)/g,
+          /(?:font-feature-settings|fontFeatureSettings)\s*:([^;}\n]+)/g,
         ),
       ]
         .filter((coincidencia) => reactivaLocl(coincidencia[1]!))
@@ -73,6 +86,7 @@ describe('ela geminada (l·l)', () => {
     ['unset', false],
     ['revert', false],
     ["'inherit',", false],
+    ['inherit !important', false],
     ['normal', true],
     ["'liga'", true],
     ["'liga' 1, 'kern'", true],
@@ -80,11 +94,10 @@ describe('ela geminada (l·l)', () => {
     expect(reactivaLocl(valor)).toBe(esperado)
   })
 
-  it('sinComentarios treu els comentaris de CSS, TypeScript i plantilles Vue', () => {
+  it('sinComentarios treu els comentaris de CSS i TypeScript', () => {
     const texto = [
       "/* font-feature-settings: 'liga'; */",
       "// fontFeatureSettings: 'liga'",
-      "<!-- font-feature-settings: 'liga' -->",
       'background: url(https://exemple.cat/a.svg);',
     ].join('\n')
     expect(sinComentarios(texto)).not.toMatch(/liga/)
