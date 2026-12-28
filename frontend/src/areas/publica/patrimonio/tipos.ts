@@ -11,7 +11,8 @@
 // - La procedència i els drets d'ús són unions discriminades amb un estat
 //   explícit `pendiente`.
 // - Cada entitat té un nom principal (`titulo` o `nombre`). Les dades de
-//   demostració hi porten sempre la marca `[DEMO]`.
+//   demostració hi porten la marca `[DEMO]`, excepte el contingut
+//   il·lustratiu (vegeu `demo/repositorioDemo.ts`).
 
 /** Identificador opac i estable d'una entitat (no canvia si canvia el slug). */
 export type Identificador = string

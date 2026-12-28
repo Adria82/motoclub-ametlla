@@ -1,15 +1,15 @@
 [
   {
     "id": "acontecimiento-01",
-    "slug": "fita-de-mostra-dels-primers-anys",
-    "titulo": "[DEMO] Fita de mostra dels primers anys",
+    "slug": "el-primer-local-social-del-club",
+    "titulo": "El primer local social del club",
     "tipo": "hito",
     "fecha": {
       "anio": 1977,
       "aproximada": true
     },
-    "resumen": "[DEMO] Resum de demostració d'un esdeveniment inventat.",
-    "relato": "[DEMO] Text de demostració. Aquest esdeveniment és inventat i no descriu cap fet real del club: serveix per provar la cronologia i la fitxa.\n\nSegon paràgraf de mostra, per provar com es presenten els relats de més d'un paràgraf.",
+    "resumen": "Cap al 1977, el club va estrenar el seu primer local social: una sala cedida al darrere d'un bar del poble, on la junta es reunia cada setmana i els socis hi passaven a pagar la quota.",
+    "relato": "Els primers anys, el Moto Club no tenia cap lloc fix. Les reunions es feien a casa d'algun soci o a la terrassa del bar, segons el temps, i els papers del club anaven amunt i avall dins d'una carpeta. Cap al 1977, el propietari del bar va oferir a la junta una sala que tenia al darrere i que feia servir de magatzem.\n\nLa sala era petita i freda a l'hivern, però tenia una entrada pel carrer del darrere i una taula prou llarga per a tota la junta. Els socis la van pintar un cap de setmana, hi van penjar un tauler d'anuncis i una prestatgeria per als trofeus, i la van començar a fer servir els divendres al vespre.\n\nSegons l'acta d'una de les primeres reunions que s'hi van fer, la junta es va comprometre a pagar-ne la llum i a deixar-la endreçada després de cada trobada. Aquell mateix vespre es va parlar de la primera sortida de primavera i de demanar permís per marcar zones de trial al bosc.\n\nEl local va ser durant gairebé deu anys el punt de trobada del club: s'hi feien les inscripcions de les proves, s'hi pagava la quota i s'hi guardaven les banderoles i les cintes de les zones. Joan Vilardell i Montserrat Riba, que formaven part d'aquella junta, el recorden com el lloc on el club va començar a funcionar de debò.",
     "protagonistaIds": ["persona-01", "persona-02"],
     "multimediaIds": ["multimedia-04"],
     "fuenteIds": ["fuente-01"],
@@ -50,16 +50,16 @@
   },
   {
     "id": "acontecimiento-04",
-    "slug": "concentracio-de-mostra-de-primavera",
-    "titulo": "[DEMO] Concentració de mostra de primavera",
+    "slug": "concentracio-de-primavera-a-la-font-vella",
+    "titulo": "Concentració de primavera a la Font Vella",
     "tipo": "concentracion",
     "fecha": {
       "anio": 1984,
       "mes": 5,
       "aproximada": false
     },
-    "resumen": "[DEMO] Resum de demostració d'un esdeveniment inventat.",
-    "relato": "[DEMO] Text de demostració. Aquest esdeveniment és inventat i no descriu cap fet real del club: serveix per provar la cronologia i la fitxa.\n\nSegon paràgraf de mostra, per provar com es presenten els relats de més d'un paràgraf.",
+    "resumen": "Un diumenge de maig del 1984, motos de tot el Vallès van omplir la plaça de la Font Vella per a la concentració de primavera del club, amb esmorzar per a tothom i una ruta per carreteres de la comarca.",
+    "relato": "La concentració de primavera era la cita del club oberta a tothom: no calia ser soci ni tenir una moto especial, només ganes de passar el matí plegats. Aquell any la convocatòria es va fer amb cartells penjats als bars i a les botigues dels pobles del voltant, i amb una nota al full informatiu del club.\n\nA primera hora, les motos ja feien filera als dos costats de la plaça de la Font Vella. N'hi havia de carretera, de muntanya i alguna de molt veterana que va arribar empesa els últims metres. Mentre els voluntaris apuntaven els participants, a la taula de l'entrada es repartien el número i el tiquet de l'esmorzar.\n\nDesprés de l'esmorzar de forquilla, la caravana va sortir cap a una ruta d'uns setanta quilòmetres per carreteres del Vallès Oriental, amb una parada a mig matí per reagrupar-se. La tornada a la plaça, cap al migdia, va acabar amb un dinar de germanor per a tothom qui s'hi va quedar.\n\nNo s'ha conservat cap exemplar del cartell d'aquell any. El que es mostra en aquesta fitxa és una recreació artística feta a partir del que en diu el full informatiu del club.",
     "lugarId": "lugar-03",
     "protagonistaIds": [],
     "multimediaIds": ["multimedia-02"],
@@ -101,16 +101,16 @@
   },
   {
     "id": "acontecimiento-07",
-    "slug": "prova-esportiva-de-mostra",
-    "titulo": "[DEMO] Prova esportiva de mostra",
+    "slug": "el-trial-destiu-de-lany-dels-jocs",
+    "titulo": "El trial d'estiu de l'any dels Jocs",
     "tipo": "competicion",
     "fecha": {
       "anio": 1992,
       "mes": 7,
       "aproximada": false
     },
-    "resumen": "[DEMO] Resum de demostració d'un esdeveniment inventat.",
-    "relato": "[DEMO] Text de demostració. Aquest esdeveniment és inventat i no descriu cap fet real del club: serveix per provar la cronologia i la fitxa.\n\nSegon paràgraf de mostra, per provar com es presenten els relats de més d'un paràgraf.",
+    "resumen": "El juliol del 1992, pocs dies abans que comencessin els Jocs Olímpics de Barcelona, el club va organitzar un trial d'estiu al Sot de l'Alzina, amb zones al bosc i una calor que encara es recorda.",
+    "relato": "L'estiu del 1992 tothom parlava dels Jocs Olímpics, i al club també: més d'un soci hi feia de voluntari. Tot i així, la junta va decidir mantenir el trial d'estiu, que ja era una cita fixa del calendari, i el va programar per a un diumenge de juliol, pocs dies abans de la inauguració.\n\nEl recorregut es va marcar als terrenys del Sot de l'Alzina, aprofitant l'ombra del bosc: sis zones entre roques, arrels i el llit sec del torrent, amb tres categories perquè hi poguessin participar des dels pilots que començaven fins als més experimentats.\n\nLa calor va ser la protagonista del dia. Els voluntaris van haver de repartir aigua a cada zona i la sortida es va avançar mitja hora per evitar les hores de més sol. Enric Torrents, que aquell any corria en la categoria d'aficionats, recorda que a la tercera zona el públic s'arrambava a l'ombra dels arbres i que la pols del torrent ho cobria tot.\n\nD'aquella prova es conserven una fotografia de la tercera zona i un cartell, tots dos pendents de verificar. El relat es basa sobretot en els records que en van compartir socis veterans en una entrevista enregistrada.",
     "lugarId": "lugar-02",
     "protagonistaIds": ["persona-04"],
     "multimediaIds": ["multimedia-07", "multimedia-08"],
@@ -132,7 +132,7 @@
     "relato": "[DEMO] Text de demostració. Aquest esdeveniment és inventat i no descriu cap fet real del club: serveix per provar la cronologia i la fitxa.\n\nSegon paràgraf de mostra, per provar com es presenten els relats de més d'un paràgraf.",
     "lugarId": "lugar-03",
     "protagonistaIds": [],
-    "multimediaIds": ["multimedia-05"],
+    "multimediaIds": ["multimedia-09"],
     "fuenteIds": []
   },
   {
@@ -152,8 +152,8 @@
   },
   {
     "id": "acontecimiento-10",
-    "slug": "competicio-de-trial-de-mostra-3",
-    "titulo": "[DEMO] Competició de trial de mostra 3",
+    "slug": "prova-puntuable-de-trial-a-can-fontanet",
+    "titulo": "Prova puntuable de trial a Can Fontanet",
     "tipo": "competicion",
     "fecha": {
       "anio": 2008,
@@ -161,8 +161,8 @@
       "dia": 14,
       "aproximada": false
     },
-    "resumen": "[DEMO] Resum de demostració d'un esdeveniment inventat.",
-    "relato": "[DEMO] Text de demostració. Aquest esdeveniment és inventat i no descriu cap fet real del club: serveix per provar la cronologia i la fitxa.\n\nSegon paràgraf de mostra, per provar com es presenten els relats de més d'un paràgraf.",
+    "resumen": "El 14 de setembre de 2008, el paratge de Can Fontanet va acollir una prova puntuable de la lliga comarcal de trial, amb una seixantena de pilots en quatre categories i molt públic al llarg de les zones.",
+    "relato": "Després d'uns anys amb poques proves, el club va tornar a organitzar una cursa puntuable el setembre del 2008. Es va escollir el paratge de Can Fontanet, on ja s'havien fet trials en altres èpoques, i durant les setmanes anteriors un grup de socis va netejar camins i va marcar de nou les zones.\n\nLa prova tenia vuit zones, a dues voltes, i quatre categories: infantil, iniciació, aficionats i experts. Hi van prendre part una seixantena de pilots de diversos clubs de la comarca, i el públic la va poder seguir a peu, d'una zona a l'altra, pels corriols del bosc.\n\nLa zona quatre, un graó de roca al costat del torrent, va ser la més comentada del dia: pocs pilots la van superar sense posar el peu a terra. Joan Vilardell, pilot del club des dels primers anys, hi va fer de comissari i va anotar les penalitzacions de tots els participants.\n\nEncara no s'han localitzat fotografies d'aquell dia. La imatge que acompanya la fitxa és una recreació artística de la zona quatre, feta a partir dels records dels participants.",
     "lugarId": "lugar-01",
     "protagonistaIds": ["persona-01"],
     "multimediaIds": ["multimedia-06"],
@@ -171,16 +171,16 @@
   },
   {
     "id": "acontecimiento-11",
-    "slug": "jornada-de-portes-obertes-de-mostra",
-    "titulo": "[DEMO] Jornada de portes obertes de mostra",
+    "slug": "jornada-de-portes-obertes-per-a-joves-i-families",
+    "titulo": "Jornada de portes obertes per a joves i famílies",
     "tipo": "actividadSocial",
     "fecha": {
       "anio": 2015,
       "mes": 3,
       "aproximada": false
     },
-    "resumen": "[DEMO] Resum de demostració d'un esdeveniment inventat.",
-    "relato": "[DEMO] Text de demostració. Aquest esdeveniment és inventat i no descriu cap fet real del club: serveix per provar la cronologia i la fitxa.\n\nSegon paràgraf de mostra, per provar com es presenten els relats de més d'un paràgraf.",
+    "resumen": "Un dissabte de març del 2015, el club va obrir les portes a joves i famílies perquè provessin la moto en un circuit d'iniciació, amb monitors, material de protecció i motos petites.",
+    "relato": "Amb una mitjana d'edat dels socis cada vegada més alta, la junta es va proposar acostar el club a la gent jove. La idea era senzilla: un dia perquè qualsevol persona, i sobretot els infants, pogués pujar a una moto per primera vegada, en un lloc segur i ben acompanyada.\n\nAls terrenys del Sot de l'Alzina es va marcar un circuit pla amb cons i es va muntar una carpa d'informació. Diversos socis van deixar motos petites i elèctriques, i els monitors explicaven les normes bàsiques i ajustaven cascs, guants i proteccions abans de cada volta.\n\nPere Comas, voluntari de gairebé totes les activitats del club, va coordinar les inscripcions i les cues, que al migdia arribaven fins a la carpa. Moltes famílies es van quedar a dinar i a veure una petita exhibició de trial a la part del bosc.\n\nLa jornada va servir per guanyar socis nous i per començar els cursets d'iniciació dels mesos següents. Les imatges que s'hi van fer es publiquen amb el consentiment de les famílies que hi apareixen.",
     "lugarId": "lugar-02",
     "protagonistaIds": ["persona-03"],
     "multimediaIds": ["multimedia-05"],

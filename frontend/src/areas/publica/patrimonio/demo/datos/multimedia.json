@@ -28,11 +28,11 @@
   },
   {
     "id": "multimedia-02",
-    "slug": "cartell-de-mostra-1",
-    "titulo": "[DEMO] Cartell de mostra 1",
+    "slug": "cartell-de-la-concentracio-de-primavera-de-1984",
+    "titulo": "Cartell de la concentració de primavera de 1984",
     "tipo": "cartel",
-    "textoAlternativo": "[DEMO] Marcador de posició gris vertical: no hi ha cap document real.",
-    "descripcion": "[DEMO] Recreació artística de demostració.",
+    "textoAlternativo": "Cartell de fons crema amb una moto de carretera i el seu pilot en negre davant d'unes muntanyes blaves i un sol vermell. A sota, el text «Concentració de primavera, maig 1984» i el programa: concentració a la plaça de la Font Vella, esmorzar i ruta pel Vallès.",
+    "descripcion": "Recreació del cartell d'aquell any, feta a partir de la descripció del full informatiu del club. No se n'ha conservat cap exemplar original.",
     "fecha": {
       "anio": 1984,
       "mes": 5,
@@ -41,15 +41,15 @@
     "autenticidad": "recreacion",
     "procedencia": {
       "estado": "documentada",
-      "descripcion": "[DEMO] Recreació artística feta per a la demostració, no és material d'època.",
-      "autoria": "[DEMO] Il·lustradora fictícia"
+      "descripcion": "Recreació artística encarregada pel club per a l'arxiu digital; no és material d'època.",
+      "autoria": "Laia Prat Sunyer, il·lustradora"
     },
     "derechos": {
       "estado": "documentados",
-      "descripcion": "[DEMO] Drets d'ús ficticis: imatge de marcador de posició creada per a la demostració."
+      "descripcion": "Il·lustració cedida al Moto Club l'Ametlla per fer-la servir a la web i a les publicacions del club, citant-ne l'autoria."
     },
     "archivo": {
-      "marcador": "vertical"
+      "ilustracion": "cartel-concentracion-primavera"
     }
   },
   {
@@ -72,10 +72,10 @@
   },
   {
     "id": "multimedia-04",
-    "slug": "document-de-mostra-1",
-    "titulo": "[DEMO] Document de mostra 1",
+    "slug": "acta-duna-reunio-de-la-junta",
+    "titulo": "Acta d'una reunió de la junta al primer local",
     "tipo": "documento",
-    "textoAlternativo": "[DEMO] Marcador de posició gris vertical: no hi ha cap document real.",
+    "textoAlternativo": "Full de paper esgrogueït i mecanografiat, amb l'encapçalament «Moto Club l'Ametlla, acta de la reunió de la junta», quatre punts d'acords i dues signatures a mà al peu. Una taca fa il·legible l'última xifra de l'any.",
     "fecha": {
       "anio": 1977,
       "aproximada": true
@@ -83,40 +83,40 @@
     "autenticidad": "sinVerificar",
     "procedencia": {
       "estado": "documentada",
-      "descripcion": "[DEMO] Procedència fictícia: fons de demostració, sense cap original real."
+      "descripcion": "Fons familiar d'un dels socis fundadors, cedit en préstec al club per digitalitzar-lo."
     },
     "derechos": {
       "estado": "pendiente"
     },
     "archivo": {
-      "marcador": "vertical"
+      "ilustracion": "acta-junta"
     }
   },
   {
     "id": "multimedia-05",
-    "slug": "fotografia-de-mostra-2",
-    "titulo": "[DEMO] Fotografia de mostra 2",
+    "slug": "infants-al-circuit-diniciacio",
+    "titulo": "Infants al circuit d'iniciació",
     "tipo": "fotografia",
-    "textoAlternativo": "[DEMO] Marcador de posició gris: no hi ha cap fotografia real.",
+    "textoAlternativo": "Fotografia en color d'un prat verd amb un circuit marcat amb cons taronja: dos infants amb casc condueixen motos petites mentre un monitor amb armilla els vigila i unes quantes famílies miren. Al fons, una carpa vermella amb el rètol del club i una taula d'informació.",
     "autenticidad": "sinVerificar",
     "procedencia": {
       "estado": "pendiente"
     },
     "derechos": {
       "estado": "documentados",
-      "descripcion": "[DEMO] Drets d'ús ficticis: imatge de marcador de posició creada per a la demostració."
+      "descripcion": "Fotografia cedida al club per publicar-la a la web, amb el consentiment de les famílies que hi apareixen."
     },
     "archivo": {
-      "marcador": "horizontal"
+      "ilustracion": "foto-puertas-abiertas"
     }
   },
   {
     "id": "multimedia-06",
-    "slug": "fotografia-de-mostra-3",
-    "titulo": "[DEMO] Fotografia de mostra 3",
+    "slug": "recreacio-de-la-zona-quatre",
+    "titulo": "Recreació de la zona quatre",
     "tipo": "fotografia",
-    "textoAlternativo": "[DEMO] Marcador de posició gris: no hi ha cap fotografia real.",
-    "descripcion": "[DEMO] Recreació artística de demostració.",
+    "textoAlternativo": "Il·lustració en colors plans: un pilot amb casc i samarreta vermells puja amb la moto de trial per una roca gran i arrodonida. A l'esquerra, un rètol amb el número 4 i un espectador amb els braços enlaire; a la dreta, un comissari amb armilla i un altre espectador. Al fons, un bosc verd.",
+    "descripcion": "Recreació artística del pas de la zona quatre, el més comentat de la prova. No és una fotografia de l'època.",
     "fecha": {
       "anio": 2008,
       "aproximada": false
@@ -124,24 +124,24 @@
     "autenticidad": "recreacion",
     "procedencia": {
       "estado": "documentada",
-      "descripcion": "[DEMO] Recreació artística feta per a la demostració, no és material d'època.",
-      "autoria": "[DEMO] Il·lustradora fictícia"
+      "descripcion": "Il·lustració feta per a l'arxiu digital del club a partir dels records de pilots i comissaris; no és material d'època.",
+      "autoria": "Laia Prat Sunyer, il·lustradora"
     },
     "derechos": {
       "estado": "documentados",
-      "descripcion": "[DEMO] Drets d'ús ficticis: imatge de marcador de posició creada per a la demostració."
+      "descripcion": "Il·lustració cedida al Moto Club l'Ametlla per fer-la servir a la web i a les publicacions del club, citant-ne l'autoria."
     },
     "archivo": {
-      "marcador": "horizontal"
+      "ilustracion": "recreacion-trial"
     }
   },
   {
     "id": "multimedia-07",
-    "slug": "fotografia-de-mostra-4",
-    "titulo": "[DEMO] Fotografia de mostra 4",
+    "slug": "la-tercera-zona-al-llit-del-torrent",
+    "titulo": "La tercera zona, al llit del torrent",
     "tipo": "fotografia",
-    "textoAlternativo": "[DEMO] Marcador de posició gris: no hi ha cap fotografia real.",
-    "descripcion": "[DEMO] Element de demostració pendent de verificar. No és una fotografia real.",
+    "textoAlternativo": "Fotografia en sèpia amb vora blanca: un pilot dret sobre els estreps supera una roca al llit sec d'un torrent ple de pedres, mentre un grup d'espectadors mira des de darrere la cinta de la zona. Al fons, un bosc espès. Al marge inferior hi ha escrit a mà «juliol 92 · zona 3».",
+    "descripcion": "Còpia en paper amb una anotació a mà al marge. Falta confirmar qui és el pilot i que correspongui a la prova del 1992.",
     "fecha": {
       "anio": 1992,
       "mes": 7,
@@ -150,23 +150,23 @@
     "autenticidad": "sinVerificar",
     "procedencia": {
       "estado": "documentada",
-      "descripcion": "[DEMO] Procedència fictícia: fons de demostració, sense cap original real.",
-      "autoria": "[DEMO] Persona de mostra C"
+      "descripcion": "Àlbum personal d'un soci, cedit al club per digitalitzar-lo.",
+      "autoria": "Ramon Pagès Vidal, soci del club"
     },
     "derechos": {
       "estado": "documentados",
-      "descripcion": "[DEMO] Drets d'ús ficticis: imatge de marcador de posició creada per a la demostració."
+      "descripcion": "El propietari de la còpia autoritza el club a publicar-la a la web i a les publicacions pròpies."
     },
     "archivo": {
-      "marcador": "horizontal"
+      "ilustracion": "foto-trial-verano"
     }
   },
   {
     "id": "multimedia-08",
-    "slug": "cartell-de-mostra-2",
-    "titulo": "[DEMO] Cartell de mostra 2",
+    "slug": "cartell-del-trial-destiu",
+    "titulo": "Cartell del trial d'estiu",
     "tipo": "cartel",
-    "textoAlternativo": "[DEMO] Marcador de posició gris vertical: no hi ha cap document real.",
+    "textoAlternativo": "Cartell vermell amb un gran sol groc i la silueta negra d'un pilot de trial saltant sobre un turó amb pins. A sota, en lletres grans, «Trial d'estiu» i el text «Diumenge 19 de juliol, sortida a les 9 h». No hi consta l'any.",
     "autenticidad": "sinVerificar",
     "procedencia": {
       "estado": "pendiente"
@@ -175,7 +175,7 @@
       "estado": "pendiente"
     },
     "archivo": {
-      "marcador": "vertical"
+      "ilustracion": "cartel-trial-verano"
     }
   },
   {

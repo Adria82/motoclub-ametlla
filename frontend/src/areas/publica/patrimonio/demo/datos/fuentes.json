@@ -1,10 +1,10 @@
 [
   {
     "id": "fuente-01",
-    "slug": "font-documental-de-mostra-a",
-    "titulo": "[DEMO] Font documental de mostra A",
-    "descripcion": "[DEMO] Font inventada per a la demostració.",
-    "referencia": "[DEMO] Referència fictícia: no correspon a cap document real.",
+    "slug": "llibre-dactes-de-la-junta-1977-1984",
+    "titulo": "Llibre d'actes de la junta (1977–1984)",
+    "descripcion": "Llibre amb les actes de les reunions de la junta, manuscrites i mecanografiades, des dels primers anys fins al 1984. Hi consten els acords, els assistents i els comptes de cada temporada.",
+    "referencia": "Arxiu del Moto Club l'Ametlla, caixa 1, llibre 1.",
     "fecha": {
       "anio": 1984,
       "aproximada": false
@@ -12,14 +12,14 @@
   },
   {
     "id": "fuente-02",
-    "slug": "testimoni-de-mostra-b",
-    "titulo": "[DEMO] Testimoni de mostra B",
-    "descripcion": "[DEMO] Testimoni inventat per a la demostració.",
-    "referencia": "[DEMO] Referència fictícia: no correspon a cap testimoni real."
+    "slug": "entrevista-a-socis-veterans",
+    "titulo": "Entrevista a socis veterans",
+    "descripcion": "Conversa enregistrada amb tres socis de la primera època, que repassen les proves, les sortides i la vida del club des dels anys setanta fins als noranta.",
+    "referencia": "Enregistrament d'àudio d'1 h 12 min, transcrit i conservat a l'arxiu del club."
   },
   {
     "id": "fuente-03",
-    "slug": "publicacio-de-mostra-c",
-    "titulo": "[DEMO] Publicació de mostra C"
+    "slug": "full-informatiu-del-club-numero-de-primavera",
+    "titulo": "Full informatiu del club, número de primavera"
   }
 ]

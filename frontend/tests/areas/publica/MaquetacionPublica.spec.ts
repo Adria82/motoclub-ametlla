@@ -1,8 +1,9 @@
 // Maquetació de la web pública: capçalera, navegació, contingut principal i
 // peu, muntada dins de l'aplicació sencera.
 import { flushPromises, type VueWrapper } from '@vue/test-utils'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 
+import { cargarDatosDemo } from '@/areas/publica/patrimonio/demo/repositorioDemo'
 import { TRAZO_MENU } from '@/compartido/tema/mascaras'
 import { CLAVE_PREFERENCIA_TEMA } from '@/compartido/tema/preferencia'
 import type { NombreTema } from '@/compartido/tema/temas'
@@ -157,7 +158,12 @@ describe('MaquetacionPublica', () => {
   )
 
   describe('secció activa', () => {
-    const FICHA = '/historia/fita-de-mostra-dels-primers-anys'
+    // Fitxa d'un esdeveniment destacat de les dades de demostració.
+    let FICHA: string
+    beforeAll(async () => {
+      const { acontecimientos } = await cargarDatosDemo()
+      FICHA = `/historia/${acontecimientos.find(({ destacado }) => destacado === true)!.slug}`
+    })
 
     it('a la fitxa d’un esdeveniment, «La nostra història» és la secció activa (aria-current="true")', async () => {
       const { envoltorio } = await montarAplicacion(FICHA)

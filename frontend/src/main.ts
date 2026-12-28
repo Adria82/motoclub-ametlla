@@ -25,8 +25,9 @@ sincronizarTituloDocumento(enrutador, (clave) => i18n.global.t(clave))
 const vuetify = crearVuetify(i18n, leerPreferenciaTema())
 
 // Repositori de l'arxiu històric. A M1, la implementació de demostració (dades
-// `[DEMO]` empaquetades); a M2, la que crida l'API. Aquest és l'únic lloc on
-// es tria: els components el demanen amb `usarRepositorioPatrimonio()`.
+// `[DEMO]` i contingut il·lustratiu empaquetats); a M2, la que crida l'API.
+// Aquest és l'únic lloc on es tria: els components el demanen amb
+// `usarRepositorioPatrimonio()`.
 const repositorioPatrimonio = crearRepositorioDemo()
 
 createApp(App)

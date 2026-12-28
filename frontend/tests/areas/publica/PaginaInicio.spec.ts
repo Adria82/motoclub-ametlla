@@ -10,6 +10,7 @@ import { VThemeProvider } from 'vuetify/components'
 
 import AccesosDestacados from '@/areas/publica/componentes/AccesosDestacados.vue'
 import PaginaInicio from '@/areas/publica/paginas/PaginaInicio.vue'
+import { cargarDatosDemo } from '@/areas/publica/patrimonio/demo/repositorioDemo'
 import { rutaFichaAcontecimiento } from '@/areas/publica/patrimonio/enlaces'
 import type { RepositorioPatrimonio } from '@/areas/publica/patrimonio/repositorio'
 import type { Acontecimiento } from '@/areas/publica/patrimonio/tipos'
@@ -383,23 +384,31 @@ describe("PaginaInicio: introducció a l'arxiu", () => {
     ])
   })
 
-  it('amb les dades de demostració, mostra els destacats [DEMO] del repositori (no la cronologia de la maqueta)', async () => {
+  it('amb les dades de demostració, mostra els destacats il·lustratius del repositori (no la cronologia de la maqueta)', async () => {
     const pagina = montarConConectores(PaginaInicio)
     // El repositori de demostració carrega els JSON amb `import()` diferit.
     await vi.waitFor(() => {
       expect(pagina.findAll('[data-prueba="archivo-destacado"]').length).toBeGreaterThan(0)
     })
 
+    // Els destacats de les dades de demostració, en ordre cronològic (cada un
+    // és d'una dècada diferent: n'hi ha prou amb l'any per ordenar-los).
+    const destacados = (await cargarDatosDemo()).acontecimientos
+      .filter(({ destacado }) => destacado === true)
+      .sort((a, b) => a.fecha.anio - b.fecha.anio)
+    const anios = destacados.map(({ fecha }) =>
+      fecha.aproximada ? `cap al ${fecha.anio}` : String(fecha.anio),
+    )
+
     const hitos = pagina.findAll('[data-prueba="archivo-destacado"]')
     expect(hitos.length).toBeLessThanOrEqual(6)
-    expect(hitos.every((hito) => hito.get('a').text().includes('[DEMO]'))).toBe(true)
-    expect(hitos.map((hito) => hito.get('.introduccion-archivo__anio').text())).toEqual([
-      'cap al 1977',
-      '1984',
-      '1992',
-      '2008',
-      '2015',
-    ])
+    expect(hitos).toHaveLength(destacados.length)
+    expect(hitos.map((hito) => texto(hito.get('a')))).toEqual(
+      destacados.map(({ titulo }, indice) => `${anios[indice]} ${titulo}`),
+    )
+    expect(hitos.map((hito) => hito.get('.introduccion-archivo__anio').text())).toEqual(anios)
+    // Els destacats són contingut il·lustratiu (sense `[DEMO]`).
+    expect(hitos.filter((hito) => hito.text().includes('[DEMO]'))).toEqual([])
   })
 
   it('mentre carrega, ho anuncia en una regió d’estat', async () => {

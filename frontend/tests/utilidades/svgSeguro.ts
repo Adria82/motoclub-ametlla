@@ -1,7 +1,9 @@
-// Comprovació comuna dels SVG del tema (`src/compartido/tema/recursos/`):
-// textures, màscares, marcadors de posició i brotxades.
+// Comprovació comuna dels SVG estàtics de l'aplicació: els del tema
+// (`src/compartido/tema/recursos/`: textures, màscares, marcadors de posició i
+// brotxades) i les il·lustracions de demostració de l'arxiu
+// (`src/areas/publica/patrimonio/demo/ilustraciones/`).
 //
-// Els SVG del tema són imatges estàtiques: no poden executar codi, carregar
+// Aquests SVG són imatges estàtiques: no poden executar codi, carregar
 // recursos externs ni portar estils que en canviïn els colors o l'opacitat
 // sense que els tests ho vegin. Cada spec hi afegeix les seves comprovacions
 // pròpies (filtres, mida, colors…).
