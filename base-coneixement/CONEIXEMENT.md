@@ -22,8 +22,8 @@ Plataforma digital del Moto Club l'Ametlla: web pública amb arxiu històric,
   (`docs/projecte/pla-de-treball.md`): proveïdor d'identitat i MFA, gestor
   de continguts integrat o *headless*, i allotjament i emmagatzematge
   multimèdia. Cadascuna es resoldrà amb un ADR abans de redactar els issues
-  de M2 (`/planificar-issues`). També s'hi han de resoldre els TD-010,
-  TD-011 i TD-037.
+  de M2 (`/planificar-issues`). També s'hi ha de resoldre el TD-037. La
+  persistència dels mòduls ja està decidida (issue #39, ADR-0017).
 - Issue obert fora de fita: #30 (formulari públic per compartir records).
   Depèn de l'emmagatzematge multimèdia i del primer mòdul amb taules.
 - **Backend:** esquelet a `backend/` (issue #1). Té els set mòduls amb les
@@ -38,9 +38,17 @@ Plataforma digital del Moto Club l'Ametlla: web pública amb arxiu històric,
     contenidor el deriva Compose (`motoclub-postgres-1`). Com que el nom
     del projecte, el volum i el port són fixos, no hi pot haver dues còpies
     del repositori aixecades alhora (TD-024).
-  - SQLAlchemy 2 síncron amb psycopg 3. `Base`, el motor i la fàbrica de
-    sessions són a `compartido/persistencia.py`.
+  - SQLAlchemy 2 síncron amb psycopg 3. `Base`, el motor, la fàbrica de
+    sessions (`expire_on_commit=False`) i `UnidadDeTrabajoSqlAlchemy` són a
+    `compartido/persistencia.py`. El port pur `UnidadDeTrabajo` és a
+    `compartido/unidad_de_trabajo.py` (issue #39, ADR-0017). `main.py` desa
+    el motor i la fàbrica de sessions a `app.state`.
   - Alembic a `backend/migraciones/`, amb una sola migració inicial buida.
+    `env.py` treballa amb esquemes (`include_schemas` i el filtre
+    `crear_filtro_esquemas` de `compartido/persistencia.py`, que només deixa
+    passar l'esquema per defecte, on hi ha `alembic_version`, i els de
+    `Base.metadata`). Encara no hi ha cap
+    esquema de mòdul.
   - `MOTOCLUB_BASE_DATOS_URL` és obligatòria (`SecretStr`).
   - El motor té un `connect_timeout` de 5 s
     (`TIEMPO_ESPERA_CONEXION_SEGUNDOS`). També val per a Alembic.
@@ -185,13 +193,14 @@ i dependències cap al domini. Detall a `CLAUDE.md` §5 i
 | ADR-0007 | Esborranys d'issues identificats per slug | Acceptat | Substitueix parcialment ADR-0002 |
 | ADR-0008 | Eines del backend Python | Acceptat | — |
 | ADR-0009 | Dependències permeses per capa | Acceptat | Concreta ADR-0001 |
-| ADR-0010 | Persistència, migracions i entorn local de base de dades | Acceptat | — |
+| ADR-0010 | Persistència, migracions i entorn local de base de dades | Acceptat | Decisions ajornades d'esquemes i unitat de treball resoltes per ADR-0017 |
 | ADR-0011 | Eines del frontend | Acceptat | Concreta la pila de l'arquitectura §3 (Vuetify 4) |
 | ADR-0012 | Tipografies i icones del frontend | Acceptat | Concreta ADR-0011 (sense CDN); ampliat per ADR-0013 |
 | ADR-0013 | Tipografia de pinzell per al titular de la portada | Acceptat | Amplia ADR-0012 (Kaushan Script, ús restringit); criteri de contrast del gra substituït per ADR-0014 |
 | ADR-0014 | Criteri de contrast del gra de guix del titular | Acceptat | Color mitjà en lloc del pitjor punt; forats transparents només al titular |
 | ADR-0015 | Contingut il·lustratiu versemblant als destacats de l'arxiu de demostració | Acceptat | Excepció tancada a la marca `[DEMO]` |
 | ADR-0016 | Previsualització del prototip a GitHub Pages | Acceptat | Concreta ADR-0006 (ús de Pages); no decideix l'allotjament de producció; publica l'ADR-0015 sota l'avís de prototip |
+| ADR-0017 | Esquemes per mòdul, unitat de treball i aïllament dels tests de base de dades | Acceptat | Resol les decisions ajornades de l'ADR-0010 (TD-010, TD-011) |
 
 ## 6. Patrons reutilitzables
 
@@ -219,17 +228,43 @@ i dependències cap al domini. Detall a `CLAUDE.md` §5 i
 - **Tests de configuració:** el *fixture* autouse de
   `backend/tests/conftest.py` aïlla l'entorn (variables `MOTOCLUB_*`,
   `.env` local i memòria cau) i hi posa una URL de base de dades fictícia.
-- **Persistència d'un mòdul:** els models ORM van a
-  `modulos/<m>/infraestructura/persistencia/` i hereten de
-  `compartido.persistencia.Base`. S'han d'importar a
-  `backend/migraciones/env.py` perquè Alembic els vegi. El `dominio` i
+- **Persistència d'un mòdul** (ADR-0017): els models ORM van a
+  `modulos/<m>/infraestructura/persistencia/`, hereten de
+  `compartido.persistencia.Base` i declaren
+  `__table_args__ = {"schema": "<m>"}`. S'han d'importar a
+  `backend/migraciones/env.py` perquè Alembic els vegi (TD-066). La primera
+  migració del mòdul crea el seu esquema (`--autogenerate` no ho fa) i el
+  `downgrade` l'esborra. Taules en plural, en castellà i sense prefix; clau
+  primària `id: Mapped[uuid.UUID]` generada al domini; cap clau forana ni
+  `relationship` cap a un altre mòdul. Ho comprova
+  `tests/arquitectura/test_persistencia_modulos.py`. El `dominio` i
   l'`aplicacion` no poden importar `compartido.persistencia`.
+- **Unitat de treball** (ADR-0017): cada mòdul amplia el port
+  `compartido.unidad_de_trabajo.UnidadDeTrabajo` a la seva `aplicacion` amb
+  els seus repositoris, i la implementació hereta de
+  `UnidadDeTrabajoSqlAlchemy` i els crea a `_al_abrir(sesion)`. El cas d'ús
+  rep `Callable[[], <UdT del mòdul>]`, construïda a la dependència de
+  `main.py` amb `request.app.state.fabrica_sesiones`, i fa
+  `with self._uow() as uow: ...; uow.confirmar()`. El que no es confirma es
+  desfà en sortir; no és reentrant. Cada fatxada confirma la seva part: no
+  hi ha transaccions entre mòduls. Els casos d'ús no fan servir mai el motor
+  directament.
 - **Tests amb PostgreSQL:** porten la marca `postgres`. Llegeixen la URL
   de l'entorn del procés (mai del `.env`) i només accepten bases de dades
   amb nom efectiu acabat en `_pruebas`. En local se salten sense URL. Al
   CI, `MOTOCLUB_EXIGIR_POSTGRES=1` converteix els salts en fallades. Els
   helpers són a `backend/tests/postgres.py`. `conftest.py` només té hooks i
-  *fixtures*, i cap test no n'importa res.
+  *fixtures*, i cap test no n'importa res. Aïllament (ADR-0017):
+  - Tests amb dades: *fixture* `fabrica_sesiones_pruebas` (transacció
+    externa i `join_transaction_mode="create_savepoint"`; també desfà el
+    DDL). El codi provat pot confirmar.
+  - Tests que no caben en una transacció (migracions): *fixture*
+    `url_base_datos_efimera`, que crea i esborra
+    `motoclub_efimera_<hex>_pruebas` (cal `CREATEDB`).
+  - Cap test no deixa canvis a `motoclub_pruebas`, que s'ha de tenir a
+    `head` (`alembic upgrade head`) abans dels tests.
+  - Els models només de tests fan servir una `MetaData` pròpia, mai la de
+    `Base`.
 - **Secrets als errors:** `SecretStr` i `hide_input_in_errors=True` a la
   configuració, `hide_parameters=True` al motor. Els errors de connexió es
   mostren només amb la primera línia de l'error del driver.
@@ -573,6 +608,17 @@ decisions pendents: `docs/projecte/arquitectura.md` §12.)
 - **PostgreSQL 18 o posterior a Docker:** el volum es munta a
   `/var/lib/postgresql`, no a `/var/lib/postgresql/data`.
 - **Healthcheck de PostgreSQL:** `pg_isready -h 127.0.0.1` (per TCP).
+- **Filtre `include_name` d'Alembic:** l'esquema per defecte (on hi ha
+  `alembic_version`) arriba com a `None`, no com a `"public"`. El filtre
+  l'ha d'acceptar. Pel mateix motiu, no es pot posar
+  `version_table_schema="public"`: l'autogenerat compara `None` amb
+  `"public"` i proposa esborrar `alembic_version`
+  (`test_autogenerate_ignora_los_esquemas_ajenos` ho detecta).
+- **`Session.rollback()` caduca els objectes confirmats:** si després de
+  `commit()` s'ha fet una altra consulta, un `rollback()` caduca també els
+  objectes ja confirmats, encara que `expire_on_commit=False`, i llegir-los
+  fora de la sessió dona `DetachedInstanceError`. Per això la unitat de
+  treball només fa `close()` en sortir.
 - **Build de previsualització en local:** `npm run preview` la serveix amb
   la base `/` i els recursos (demanats a `/motoclub-ametlla/…`) no es
   troben. Cal `npm run preview:previsualizacion`.
@@ -808,3 +854,4 @@ decisions pendents: `docs/projecte/arquitectura.md` §12.)
 | 2026-12-28 | M1 | Col·leccions temàtiques: llista i pàgina de col·lecció, accessos des de la cronologia i la fitxa, i marca de «pàgina no trobada» dins d'una ruta per a la capçalera (#25, PROC-004, tanca el TD-051) |
 | 2026-12-28 | M1 | Previsualització del prototip a GitHub Pages: mode `previsualizacion`, avís de prototip, `noindex`, `404.html` i workflow `pages.yml` (#26, ADR-0016) |
 | 2026-12-28 | M1 | Tancament de M1: web pública i arxiu històric navegables amb dades de demostració i publicats com a previsualització. Comença la preparació de M2 |
+| 2026-12-28 | M2 | Persistència dels mòduls: un esquema per mòdul, unitat de treball controlada pel cas d'ús, convenció de noms i aïllament dels tests de base de dades (#39, ADR-0017, tanca els TD-010 i TD-011) |
