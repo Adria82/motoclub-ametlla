@@ -153,6 +153,7 @@ i dependències cap al domini. Detall a `CLAUDE.md` §5 i
 | ADR-0012 | Tipografies i icones del frontend | Acceptat | Concreta ADR-0011 (sense CDN); ampliat per ADR-0013 |
 | ADR-0013 | Tipografia de pinzell per al titular de la portada | Acceptat | Amplia ADR-0012 (Kaushan Script, ús restringit); criteri de contrast del gra substituït per ADR-0014 |
 | ADR-0014 | Criteri de contrast del gra de guix del titular | Acceptat | Color mitjà en lloc del pitjor punt; forats transparents només al titular |
+| ADR-0015 | Contingut il·lustratiu versemblant als destacats de l'arxiu de demostració | Acceptat | Excepció tancada a la marca `[DEMO]` |
 
 ## 6. Patrons reutilitzables
 
@@ -293,6 +294,18 @@ i dependències cap al domini. Detall a `CLAUDE.md` §5 i
   - Les dades `[DEMO]` porten la marca al nom i als textos lliures, mai
     associen un esdeveniment real del club a una data o un lloc, i mai
     són `autentico` (ho comproven tests).
+  - Excepció (ADR-0015): els 5 destacats i les entitats que referencien
+    tenen contingut il·lustratiu inventat però versemblant, sense
+    `[DEMO]`. La llista tancada és `IDS_CONTENIDO_ILUSTRATIVO`
+    (`demo/repositorioDemo.ts`) i els tests exigeixen que coincideixi
+    exactament amb els destacats i les seves referències. A l'`archivo`
+    del JSON, un element multimèdia fa servir `{ marcador }` (gris) o
+    `{ ilustracion }` (SVG de `demo/ilustraciones/`, declarat a
+    `ILUSTRACIONES`). Cal retirar-lo abans de publicar (TD-053).
+  - Els SVG han de passar `svgSeguro` (sense `url()` ni `style`), cosa
+    que impedeix degradats, filtres i retalls: les textures es fan amb
+    geometria (punts amb llavor fixa, marcs semitransparents, retalls
+    amb `evenodd`).
   - Les adreces de les pàgines de l'arxiu només es construeixen a
     `patrimonio/enlaces.ts` (`rutaCronologia`, `rutaFichaAcontecimiento` i
     `rutaColeccion`).

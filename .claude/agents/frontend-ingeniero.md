@@ -42,7 +42,8 @@ Abans de començar, llegeix:
 - El carbonet no pot perjudicar la llegibilitat ni l'accessibilitat
   (contrast, navegació amb teclat, textos alternatius).
 - Mòbil primer, sobretot a l'àrea de socis.
-- Cap dada històrica inventada: les dades de demostració porten `[DEMO]`.
+- Cap dada històrica inventada: les dades de demostració porten `[DEMO]`,
+  excepte el contingut il·lustratiu de la llista tancada de l'ADR-0015.
   Les recreacions artístiques s'han de distingir del material autèntic.
 - No introdueixis dependències noves sense justificar-ho a l'informe.
 - Abans de reportar, executa lint, tests i build (ordres al `README.md`) i
