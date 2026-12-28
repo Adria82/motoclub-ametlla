@@ -45,9 +45,10 @@ export function obtenerContenidoPrincipal(documento: Document = document): HTMLE
 /**
  * Enfoca un element que no és interactiu sense fer-lo entrar a l'ordre de
  * tabulació (`tabindex="-1"`) i sense desplaçar la pàgina: el desplaçament
- * el decideix el `scrollBehavior` de l'enrutador.
+ * el decideix el `scrollBehavior` de l'enrutador (p. ex. la marca d'un any de
+ * la cronologia, en seguir l'enllaç del seu ancoratge).
  */
-function enfocarSinDesplazar(elemento: HTMLElement): void {
+export function enfocarSinDesplazar(elemento: HTMLElement): void {
   if (!elemento.hasAttribute('tabindex')) {
     elemento.setAttribute('tabindex', '-1')
   }

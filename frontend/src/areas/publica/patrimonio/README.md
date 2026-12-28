@@ -6,21 +6,21 @@ col·leccions) en depenen; mai no depenen d'on surten les dades.
 
 ## Fitxers
 
-| Fitxer                       | Contingut                                                                                                        |
-| ---------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `tipos.ts`                   | Entitats (`Acontecimiento`, `Persona`, `Lugar`, `Fuente`, `Coleccion`, `ElementoMultimedia`) i llistes tancades. |
-| `fechas.ts`                  | Dates amb precisió: validesa, dècada i ordre cronològic.                                                         |
-| `formatoFechas.ts`           | Text d'una data amb la seva precisió (`Intl`, UTC) i valor de `<time datetime>` (cap per a les aproximades).     |
-| `relato.ts`                  | Paràgrafs del relat (text pla separat per línies en blanc).                                                      |
-| `slugs.ts`                   | Format dels slugs i segments reservats de `/historia/<segment>`.                                                 |
-| `repositorio.ts`             | Interfície `RepositorioPatrimonio`, resultats discriminats i vistes (resums, fitxa, col·lecció).                 |
-| `inyeccion.ts`               | `CLAVE_REPOSITORIO_PATRIMONIO` i `usarRepositorioPatrimonio()`.                                                  |
-| `etiquetas.ts`               | Claus de traducció dels tipus, dels estats d'autenticitat, del "pendent de documentar", de l'any i de la data.   |
-| `enlaces.ts`                 | Adreces de les pàgines de l'arxiu (`rutaCronologia`, `rutaFichaAcontecimiento`, `rutaColeccion`): l'únic lloc.   |
-| `demo/repositorioMemoria.ts` | Repositori sobre dades en memòria (base de la demostració i dels repositoris falsos dels tests).                 |
-| `demo/repositorioDemo.ts`    | Implementació de demostració: llegeix `demo/datos/*.json` amb `import()` diferit.                                |
-| `demo/datos/`                | Dades de demostració en JSON: `[DEMO]` i contingut il·lustratiu.                                                 |
-| `demo/ilustraciones/`        | Il·lustracions SVG pròpies del contingut il·lustratiu (`ILUSTRACIONES`).                                         |
+| Fitxer                       | Contingut                                                                                                                                                                                                            |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tipos.ts`                   | Entitats (`Acontecimiento`, `Persona`, `Lugar`, `Fuente`, `Coleccion`, `ElementoMultimedia`) i llistes tancades.                                                                                                     |
+| `fechas.ts`                  | Dates amb precisió: validesa, dècada i ordre cronològic.                                                                                                                                                             |
+| `formatoFechas.ts`           | Text d'una data amb la seva precisió (`Intl`, UTC) i valor de `<time datetime>` (cap per a les aproximades).                                                                                                         |
+| `relato.ts`                  | Paràgrafs del relat (text pla separat per línies en blanc).                                                                                                                                                          |
+| `slugs.ts`                   | Format dels slugs i segments reservats de `/historia/<segment>`.                                                                                                                                                     |
+| `repositorio.ts`             | Interfície `RepositorioPatrimonio`, resultats discriminats i vistes (resums, fitxa, col·lecció).                                                                                                                     |
+| `inyeccion.ts`               | `CLAVE_REPOSITORIO_PATRIMONIO` i `usarRepositorioPatrimonio()`.                                                                                                                                                      |
+| `etiquetas.ts`               | Claus de traducció dels tipus, dels estats d'autenticitat, del "pendent de documentar", de l'any i de la data.                                                                                                       |
+| `enlaces.ts`                 | Adreces de les pàgines de l'arxiu (`rutaCronologia`, `rutaFichaAcontecimiento`, `rutaColeccion`) i consulta de la cronologia (lectura i validació de l'adreça i de l'estat de l'historial, ancoratges): l'únic lloc. |
+| `demo/repositorioMemoria.ts` | Repositori sobre dades en memòria (base de la demostració i dels repositoris falsos dels tests).                                                                                                                     |
+| `demo/repositorioDemo.ts`    | Implementació de demostració: llegeix `demo/datos/*.json` amb `import()` diferit.                                                                                                                                    |
+| `demo/datos/`                | Dades de demostració en JSON: `[DEMO]` i contingut il·lustratiu.                                                                                                                                                     |
+| `demo/ilustraciones/`        | Il·lustracions SVG pròpies del contingut il·lustratiu (`ILUSTRACIONES`).                                                                                                                                             |
 
 ## Convenció
 

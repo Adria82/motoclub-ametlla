@@ -587,7 +587,12 @@ describe('PaginaFichaAcontecimiento', () => {
       expect(lista.attributes('role')).toBe('list')
       expect(elementosMigas(migas)).toEqual([
         { texto: 'Inici', href: '/' },
-        { texto: 'La nostra història', href: '/historia' },
+        // Sense estat de l'historial (entrada directa): la dècada de
+        // l'esdeveniment, ancorada a la seva targeta.
+        {
+          texto: 'La nostra història',
+          href: '/historia?decada=1970#acontecimiento-esdeveniment-complet',
+        },
         { texto: COMPLETO.titulo, href: null },
       ])
       const actual = migas.get('[aria-current="page"]')
@@ -653,7 +658,13 @@ describe('PaginaFichaAcontecimiento', () => {
       expect(envoltorio.get('[data-prueba="enlace-historia"]').attributes('aria-current')).toBe(
         'page',
       )
-      expect(document.activeElement).toBe(envoltorio.get('main h1').element)
+      // Les migues porten ancorades a la targeta: el focus hi va quan la
+      // cronologia ha carregat.
+      await vi.waitFor(() =>
+        expect(document.activeElement).toBe(
+          envoltorio.get(`#acontecimiento-${COMPLETO.slug} a`).element,
+        ),
+      )
     })
   })
 

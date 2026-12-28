@@ -6,7 +6,8 @@
 // - Les dades surten del repositori de l'arxiu (`usarRepositorioPatrimonio`),
 //   mai de la maqueta: la cronologia de la maqueta no està verificada.
 // - De cada esdeveniment només es mostra l'any (o "cap al <any>" si la data
-//   és aproximada), mai una precisió que la data no té.
+//   és aproximada), mai una precisió que la data no té
+//   (`TextoFechaHistorica` amb `solo-anio`).
 // - L'estat (carregant, sense connexió, sense esdeveniments) s'anuncia en una
 //   regió `role="status"` que és sempre al document, perquè els lectors de
 //   pantalla en detectin els canvis.
@@ -25,12 +26,13 @@ import SeccionPapel from '@/compartido/componentes/SeccionPapel.vue'
 import { ICONOS } from '@/compartido/tema/iconos'
 
 import { obtenerSeleccionDestacados } from '../inicio/destacados'
+import { RUTA_CRONOLOGIA } from '../nombresRutas'
 import { rutaFichaAcontecimiento } from '../patrimonio/enlaces'
-import { claveAnioHistorico } from '../patrimonio/etiquetas'
 import { usarRepositorioPatrimonio } from '../patrimonio/inyeccion'
 import type { ResumenAcontecimiento } from '../patrimonio/repositorio'
 import imagenOrigenes from '../recursos/archivo-recreacion-origenes.webp'
 import imagenTrialIndoor from '../recursos/archivo-recreacion-trial-indoor.webp'
+import TextoFechaHistorica from './archivo/TextoFechaHistorica.vue'
 
 type Estado =
   | { tipo: 'cargando' }
@@ -112,7 +114,7 @@ onMounted(async () => {
         </h2>
         <p class="mt-4">{{ $t('publica.inicio.archivo.texto') }}</p>
         <v-btn
-          :to="{ name: 'historia' }"
+          :to="{ name: RUTA_CRONOLOGIA }"
           color="acento"
           variant="outlined"
           :append-icon="ICONOS.avanzar"
@@ -141,20 +143,11 @@ onMounted(async () => {
               :to="rutaFichaAcontecimiento(acontecimiento.slug)"
               class="introduccion-archivo__enlace"
             >
-              <time
-                v-if="!acontecimiento.fecha.aproximada"
-                :datetime="String(acontecimiento.fecha.anio)"
+              <TextoFechaHistorica
+                :fecha="acontecimiento.fecha"
+                solo-anio
                 class="introduccion-archivo__anio texto-titular"
-              >
-                {{
-                  $t(claveAnioHistorico(acontecimiento.fecha), { anio: acontecimiento.fecha.anio })
-                }}
-              </time>
-              <span v-else class="introduccion-archivo__anio texto-titular">
-                {{
-                  $t(claveAnioHistorico(acontecimiento.fecha), { anio: acontecimiento.fecha.anio })
-                }}
-              </span>
+              />
               {{ ' ' }}
               <span class="introduccion-archivo__titulo-hito">{{ acontecimiento.titulo }}</span>
             </router-link>

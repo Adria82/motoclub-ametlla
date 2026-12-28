@@ -4,12 +4,14 @@ import { createMemoryHistory, type RouteLocationNormalized } from 'vue-router'
 import PaginaEstilo from '@/areas/gestion/paginas/PaginaEstilo.vue'
 import PaginaGestion from '@/areas/gestion/paginas/PaginaGestion.vue'
 import MaquetacionPublica from '@/areas/publica/componentes/MaquetacionPublica.vue'
+import PaginaCronologia from '@/areas/publica/paginas/PaginaCronologia.vue'
 import PaginaEnConstruccion from '@/areas/publica/paginas/PaginaEnConstruccion.vue'
 import PaginaFichaAcontecimiento from '@/areas/publica/paginas/PaginaFichaAcontecimiento.vue'
 import PaginaInicio from '@/areas/publica/paginas/PaginaInicio.vue'
 import PaginaNoEncontrada from '@/areas/publica/paginas/PaginaNoEncontrada.vue'
 import PaginaSocios from '@/areas/socios/paginas/PaginaSocios.vue'
 import { VARIABLE_ALTO_CABECERA_FIJA } from '@/compartido/accesibilidad/cabeceraFija'
+import { TIEMPO_MAXIMO_DESPLAZAMIENTO_DIFERIDO } from '@/compartido/accesibilidad/desplazamientoDiferido'
 import { comportamientoDesplazamiento, crearEnrutador, sincronizarTituloDocumento } from '@/router'
 import { crearI18nEstricto } from './utilidades/montar'
 
@@ -26,7 +28,7 @@ describe('enrutador', () => {
 
   it.each([
     ['/', 'inicio', PaginaInicio],
-    ['/historia', 'historia', PaginaEnConstruccion],
+    ['/historia', 'historia', PaginaCronologia],
     ['/historia/qualsevol-slug', 'ficha-acontecimiento', PaginaFichaAcontecimiento],
     // Segment reservat: fins a #25 casa amb la fitxa, que el tracta com a no trobat.
     ['/historia/colecciones', 'ficha-acontecimiento', PaginaFichaAcontecimiento],
@@ -171,7 +173,103 @@ describe('comportamientoDesplazamiento', () => {
     expect(comportamientoDesplazamiento(ruta('/historia'), ruta('/'), null)).toEqual({ top: 0 })
   })
 
-  it('és el comportament de desplaçament de l’enrutador', () => {
-    expect(enrutador.options.scrollBehavior).toBe(comportamientoDesplazamiento)
+  it('a les rutes amb conservarDesplazamientoEnConsulta, no es mou si només canvia la consulta', () => {
+    const conservar = crearEnrutador(createMemoryHistory())
+    conservar.addRoute({
+      path: '/consulta',
+      component: PaginaInicio,
+      meta: { conservarDesplazamientoEnConsulta: true },
+    })
+    const resolver = (adreca: string) => conservar.resolve(adreca) as RouteLocationNormalized
+
+    // Mateix camí, només canvia la consulta: no es desplaça.
+    expect(
+      comportamientoDesplazamiento(resolver('/consulta?a=2'), resolver('/consulta?a=1'), null),
+    ).toBe(false)
+    // Un ancoratge o una posició desada continuen manant.
+    expect(
+      comportamientoDesplazamiento(resolver('/consulta?a=2#x'), resolver('/consulta'), null),
+    ).toEqual({ el: '#x', top: 0 })
+    const posicion = { left: 0, top: 320 }
+    expect(
+      comportamientoDesplazamiento(resolver('/consulta?a=2'), resolver('/consulta'), posicion),
+    ).toBe(posicion)
+    // Des d'una altra pàgina, a dalt de tot.
+    expect(comportamientoDesplazamiento(resolver('/consulta?a=2'), resolver('/'), null)).toEqual({
+      top: 0,
+    })
+  })
+
+  it('sense conservarDesplazamientoEnConsulta, un canvi de consulta va a dalt de tot', () => {
+    expect(comportamientoDesplazamiento(ruta('/socios?a=2'), ruta('/socios?a=1'), null)).toEqual({
+      top: 0,
+    })
+  })
+})
+
+describe("scrollBehavior de l'enrutador", () => {
+  const historia = (enrutador: ReturnType<typeof crearEnrutador>, adreca: string) =>
+    enrutador.resolve(adreca) as RouteLocationNormalized
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it.each([
+    ['/', '/socios', null],
+    ['/historia/una-fita', '/', null],
+    ['/socios#seccio', '/', null],
+    ['/gestion', '/socios', { left: 0, top: 480 }],
+  ])(
+    'les rutes sense desplazamientoDiferido (%s) es desplacen de seguida, com comportamientoDesplazamiento',
+    (destino, origen, posicion) => {
+      const enrutador = crearEnrutador(createMemoryHistory())
+      const desplazar = enrutador.options.scrollBehavior!
+      const a = historia(enrutador, destino)
+      const de = historia(enrutador, origen)
+
+      const resultado = desplazar(a, de, posicion)
+
+      expect(resultado).not.toBeInstanceOf(Promise)
+      expect(resultado).toEqual(comportamientoDesplazamiento(a, de, posicion))
+    },
+  )
+
+  it('la cronologia té desplaçament diferit i conserva la posició en canviar la consulta', () => {
+    const enrutador = crearEnrutador(createMemoryHistory())
+    const meta = enrutador.resolve('/historia?decada=1980').meta
+
+    expect(meta.desplazamientoDiferido).toBe(true)
+    expect(meta.conservarDesplazamientoEnConsulta).toBe(true)
+    for (const adreca of ['/', '/historia/una-fita', '/socios', '/gestion', '/no-existeix']) {
+      expect(enrutador.resolve(adreca).meta.desplazamientoDiferido, adreca).toBeUndefined()
+      expect(
+        enrutador.resolve(adreca).meta.conservarDesplazamientoEnConsulta,
+        adreca,
+      ).toBeUndefined()
+    }
+  })
+
+  it('una ruta amb desplazamientoDiferido sense avís de la pàgina es desplaça passat el temps màxim', async () => {
+    vi.useFakeTimers()
+    const enrutador = crearEnrutador(createMemoryHistory())
+    const desplazar = enrutador.options.scrollBehavior!
+    const posicion = { left: 0, top: 640 }
+    let resuelto: unknown = 'pendent'
+
+    const resultado = desplazar(
+      historia(enrutador, '/historia'),
+      historia(enrutador, '/historia/una-fita'),
+      posicion,
+    )
+    expect(resultado).toBeInstanceOf(Promise)
+    void (resultado as Promise<unknown>).then((valor) => {
+      resuelto = valor
+    })
+
+    await vi.advanceTimersByTimeAsync(TIEMPO_MAXIMO_DESPLAZAMIENTO_DIFERIDO - 1)
+    expect(resuelto).toBe('pendent')
+    await vi.advanceTimersByTimeAsync(1)
+    expect(resuelto).toBe(posicion)
   })
 })

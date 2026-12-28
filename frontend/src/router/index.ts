@@ -13,6 +13,10 @@ import { rutasPublica } from '@/areas/publica/rutas'
 import { rutasSocios } from '@/areas/socios/rutas'
 import { desplazamientoCabeceraFija } from '@/compartido/accesibilidad/cabeceraFija'
 import {
+  cancelarEsperaDesplazamiento,
+  esperarPaginaLista,
+} from '@/compartido/accesibilidad/desplazamientoDiferido'
+import {
   CLAVE_TITULO_POR_DEFECTO,
   claveTituloDeRuta,
   componerTituloDocumento,
@@ -38,6 +42,19 @@ declare module 'vue-router' {
      * contingut principal (`ContenidoPrincipal`). Si no, el posa `App.vue`.
      */
     maquetacionPropia?: boolean
+    /**
+     * La pàgina pinta el contingut amb dades asíncrones: en navegar-hi, el
+     * desplaçament (posició desada o ancoratge) espera que la pàgina avisi
+     * que el contingut ja és al document, amb un temps màxim
+     * (`usarDesplazamientoDiferido`, a `compartido/accesibilidad/`).
+     */
+    desplazamientoDiferido?: boolean
+    /**
+     * Si només canvia la consulta (mateix camí, sense ancoratge ni posició
+     * desada), la finestra no es mou: p. ex. en triar una altra dècada o un
+     * filtre de la cronologia, la pàgina no salta a dalt de tot.
+     */
+    conservarDesplazamientoEnConsulta?: boolean
   }
 }
 
@@ -53,10 +70,13 @@ export const rutas: RouteRecordRaw[] = [...rutasPublica, ...rutasSocios, ...ruta
  * L'ancoratge queda just per sota de la capçalera fixa, si n'hi ha
  * (`desplazamientoCabeceraFija`): l'enrutador desplaça amb `window.scrollTo`,
  * que no respecta el `scroll-padding-top` del document.
+ *
+ * A les rutes amb `meta.conservarDesplazamientoEnConsulta`, si només canvia la
+ * consulta (sense ancoratge ni posició desada), no es desplaça (`false`).
  */
 export const comportamientoDesplazamiento: RouterScrollBehavior = (
   destino,
-  _origen,
+  origen,
   posicionGuardada,
 ) => {
   if (posicionGuardada) {
@@ -65,7 +85,31 @@ export const comportamientoDesplazamiento: RouterScrollBehavior = (
   if (destino.hash) {
     return { el: destino.hash, top: desplazamientoCabeceraFija() }
   }
+  if (destino.meta.conservarDesplazamientoEnConsulta && destino.path === origen.path) {
+    return false
+  }
   return { top: 0 }
+}
+
+/**
+ * `scrollBehavior` de l'enrutador: `comportamientoDesplazamiento`, que a les
+ * rutes amb `meta.desplazamientoDiferido` s'aplica quan la pàgina avisa que
+ * ja ha pintat el contingut (o passat el temps màxim). Les altres rutes es
+ * desplacen de seguida, i deixen enrere qualsevol espera pendent.
+ */
+export function crearComportamientoDesplazamiento(
+  obtenerEnrutador: () => Router,
+): RouterScrollBehavior {
+  return (destino, origen, posicionGuardada) => {
+    const enrutador = obtenerEnrutador()
+    if (!destino.meta.desplazamientoDiferido) {
+      cancelarEsperaDesplazamiento(enrutador)
+      return comportamientoDesplazamiento(destino, origen, posicionGuardada)
+    }
+    return esperarPaginaLista(enrutador, destino).then(() =>
+      comportamientoDesplazamiento(destino, origen, posicionGuardada),
+    )
+  }
 }
 
 /**
@@ -73,11 +117,13 @@ export const comportamientoDesplazamiento: RouterScrollBehavior = (
  * servir un historial en memòria.
  */
 export function crearEnrutador(historial: RouterHistory = createWebHistory()): Router {
-  return createRouter({
+  const enrutador: Router = createRouter({
     history: historial,
     routes: rutas,
-    scrollBehavior: comportamientoDesplazamiento,
+    // L'enrutador encara no existeix: el comportament el demana quan navega.
+    scrollBehavior: crearComportamientoDesplazamiento(() => enrutador),
   })
+  return enrutador
 }
 
 /**
