@@ -3,9 +3,11 @@
 Aquí es munta la injecció de dependències i es registren els routers de la
 capa `infraestructura/http` de cada mòdul.
 
-El motor de base de dades es crea en arrencar l'aplicació (`lifespan`), es
-desa a `app.state.motor` i s'allibera en aturar-la. Crear-lo no connecta a
-PostgreSQL: l'API arrenca encara que la base de dades estigui aturada.
+El motor de base de dades i la fàbrica de sessions es creen en arrencar
+l'aplicació (`lifespan`) i es desen a `app.state.motor` i
+`app.state.fabrica_sesiones`. El motor s'allibera en aturar-la. Crear-los no
+connecta a PostgreSQL: l'API arrenca encara que la base de dades estigui
+aturada.
 
 Patró dels routers (el fixa el de salut):
 
@@ -15,6 +17,13 @@ Patró dels routers (el fixa el de salut):
   `request.app.state` (p. ex. el motor), creen els adaptadors i el cas d'ús.
   Cap router no llegeix `app.state` ni coneix aquest mòdul.
 - Tots els routers es registren amb el prefix `PREFIJO_API`.
+- Els casos d'ús que persisteixen dades reben una fàbrica de la unitat de
+  treball del seu mòdul (`Callable[[], <UnidadDeTrabajo del mòdul>]`), no la
+  sessió ni el motor. La dependència la construeix amb la fàbrica de sessions
+  de l'aplicació, p. ex.
+  `RegistrarFuente(lambda: UnidadDeTrabajoPatrimonioSqlAlchemy(fabrica))`,
+  amb `fabrica = request.app.state.fabrica_sesiones`. El cas d'ús obre la
+  unitat de treball i decideix quan confirma (ADR-0017).
 - Els tests creen el router amb una dependència que retorna el cas d'ús amb
   adaptadors falsos, sense `dependency_overrides`.
 
@@ -28,7 +37,7 @@ from importlib.metadata import version
 from fastapi import FastAPI, Request
 
 from motoclub.compartido.configuracion import Configuracion, obtener_configuracion
-from motoclub.compartido.persistencia import crear_motor
+from motoclub.compartido.persistencia import crear_fabrica_sesiones, crear_motor
 from motoclub.modulos.auditoria_admin.aplicacion.consultar_salud import (
     ConsultarSalud,
 )
@@ -65,9 +74,10 @@ def crear_aplicacion(configuracion: Configuracion | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def ciclo_de_vida(instancia: FastAPI) -> AsyncIterator[None]:
-        """Crea el motor de base de dades en arrencar i l'allibera en aturar."""
+        """Crea el motor i la fàbrica de sessions; allibera el motor en aturar."""
         motor = crear_motor(configuracion)
         instancia.state.motor = motor
+        instancia.state.fabrica_sesiones = crear_fabrica_sesiones(motor)
         try:
             yield
         finally:

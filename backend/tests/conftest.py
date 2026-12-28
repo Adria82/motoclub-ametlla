@@ -25,6 +25,11 @@ desenvolupament). Es llegeix a `pytest_configure`, abans de l'aïllament.
 - Si no es poden connectar, fallen amb el motiu del driver i sense traceback,
   perquè la URL (amb la contrasenya) no surti a l'informe
   (`fallar_si_no_conecta`).
+- Aïllament entre tests (ADR-0017): els tests amb dades fan servir
+  `fabrica_sesiones_pruebas` (transacció externa que es desfà en acabar) i
+  els que no poden anar dins d'una transacció, com les migracions,
+  `url_base_datos_efimera` (base de dades nova per a cada test). Cap test no
+  ha de deixar canvis a la base de dades de proves compartida.
 """
 
 import os
@@ -33,6 +38,7 @@ from pathlib import Path
 
 import pytest
 from sqlalchemy.engine import URL
+from sqlalchemy.orm import Session, sessionmaker
 
 from motoclub.compartido.configuracion import obtener_configuracion
 from tests.postgres import (
@@ -40,6 +46,8 @@ from tests.postgres import (
     URL_BASE_DATOS_FICTICIA,
     VARIABLE_EXIGIR,
     VARIABLE_URL,
+    base_datos_efimera,
+    transaccion_de_prueba,
     validar_url_pruebas,
 )
 
@@ -95,6 +103,30 @@ def url_base_datos_pruebas(request: pytest.FixtureRequest) -> URL:
     if _URL_PRUEBAS is None:
         pytest.skip(f"Sense {VARIABLE_URL} a l'entorn: no hi ha PostgreSQL de proves.")
     return validar_url_pruebas(_URL_PRUEBAS)
+
+
+@pytest.fixture
+def fabrica_sesiones_pruebas(
+    url_base_datos_pruebas: URL,
+) -> Iterator[sessionmaker[Session]]:
+    """Fàbrica de sessions dins d'una transacció que es desfà en acabar el test.
+
+    Vegeu `transaccion_de_prueba` (`tests/postgres.py`): els `commit` (p. ex.
+    els de `UnidadDeTrabajoSqlAlchemy`) només alliberen `SAVEPOINT`s.
+    """
+    with transaccion_de_prueba(url_base_datos_pruebas) as fabrica:
+        yield fabrica
+
+
+@pytest.fixture
+def url_base_datos_efimera(url_base_datos_pruebas: URL) -> Iterator[URL]:
+    """URL d'una base de dades buida creada per al test i esborrada en acabar.
+
+    Vegeu `base_datos_efimera` (`tests/postgres.py`). Té el mateix tractament
+    que `url_base_datos_pruebas`: és un `URL` i acaba en `_pruebas`.
+    """
+    with base_datos_efimera(url_base_datos_pruebas) as url:
+        yield url
 
 
 @pytest.hookimpl(wrapper=True)
