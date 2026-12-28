@@ -45,6 +45,14 @@
 
     /* Alçada de les vores esquinçades (a mòbil, més baixa: vegeu més avall). */
     --mc-alto-rasgado: 18px;
+
+    /*
+     * Capçalera fixa: el navegador no hi deixa amagat l'element enfocat ni el
+     * destí d'un `scrollIntoView` (WCAG 2.4.11). L'alçada la publica la
+     * capçalera mentre és fixa (`compartido/accesibilidad/cabeceraFija.ts`);
+     * sense capçalera fixa, 0.
+     */
+    scroll-padding-top: var(--mc-alto-cabecera-fija, 0px);
   }
 
   /* A mòbil, vores esquinçades més baixes i lleugeres. */
@@ -299,8 +307,9 @@
 
   /*
    * `subrayado-menu`: brotxada corba `acento` sota l'entrada activa d'un menú
-   * (`TRAZO_MENU`, a `mascaras.ts`). Pseudoelement buit i decoratiu: l'estat
-   * el dona `aria-current="page"`. No decora la lletra: a diferència del gra
+   * (`TRAZO_MENU`, a `mascaras.ts`), o de la secció de la pàgina actual.
+   * Pseudoelement buit i decoratiu: l'estat el dona `aria-current` (`page`
+   * o `true`). No decora la lletra: a diferència del gra
    * i del traç del titular, es pot fer servir amb text de mida normal, i la
    * forma (no només el color) ja distingeix l'entrada activa. L'element ha
    * d'estar posicionat; la brotxada en sobresurt

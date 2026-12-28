@@ -87,7 +87,8 @@ export const TRAZO_PINCEL = {
  * color `acento`, sota el text). La genera `scripts/generar-trazo-menu.mjs`:
  * una pinzellada curta que puja lleugerament cap a la dreta i hi acaba en
  * pèls secs, com la de la maqueta sota «Inici». És decorativa: l'estat el
- * dona `aria-current="page"`. El cos fa ~4 px de gruix (mai menys de ~3 px
+ * dona `aria-current` (`page` a l'entrada de la pàgina actual i `true` a la
+ * de la seva secció, que també la porten). El cos fa ~4 px de gruix (mai menys de ~3 px
  * fins al 70 % de la llargada), prou perquè `acento` sobre `marco` compti
  * com a indicador no textual (3:1, `PAREJAS_NO_TEXTO`). Amb colors forçats o
  * més contrast passa a ser una barra sòlida (`estilos.css`).

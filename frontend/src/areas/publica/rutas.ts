@@ -4,6 +4,8 @@
 // navegació i peu). Les àrees de socis i de gestió en queden fora.
 import type { RouteRecordRaw } from 'vue-router'
 
+import { RUTA_NO_ENCONTRADA } from './nombresRutas'
+
 /** Pàgina provisional de les seccions que encara no estan fetes. */
 const PaginaEnConstruccion = () => import('./paginas/PaginaEnConstruccion.vue')
 
@@ -75,7 +77,7 @@ export const rutasPublica: RouteRecordRaw[] = [
         // aquesta és la menys específica de totes i només casa si no ho fa
         // cap altra (també les de socis i gestió).
         path: ':ruta(.*)*',
-        name: 'no-encontrada',
+        name: RUTA_NO_ENCONTRADA,
         component: () => import('./paginas/PaginaNoEncontrada.vue'),
         meta: { claveTitulo: 'noEncontrada.titulo' },
       },
