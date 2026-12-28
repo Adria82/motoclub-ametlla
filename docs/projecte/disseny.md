@@ -175,6 +175,11 @@ Fonts amb llicència OFL, empaquetades amb l'aplicació:
   24 px o més (ADR-0013). Qualsevol altre ús necessita una regla nova en
   aquesta guia o un ADR. Només s'importa el subconjunt `latin`, que inclou
   els caràcters del català.
+- La funció OpenType `locl` està desactivada a l'arrel
+  (`font-feature-settings: 'locl' 0`): amb `lang="ca"`, Barlow substitueix
+  `l·` pel glif `ldot`, que té el punt mal situat. Així la ela geminada es
+  pinta amb el punt volat normal (U+00B7). Si un element necessita
+  `font-feature-settings`, hi ha d'afegir `'locl' 0`.
 - Pes de Kaushan Script al `dist/`: 34,74 kB en `woff2`, més 28,29 kB del
   `woff` de reserva, que els navegadors actuals no descarreguen. La font
   només es descarrega a les pàgines que la fan servir.
