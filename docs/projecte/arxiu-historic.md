@@ -102,6 +102,57 @@ buit:
 - L'esdeveniment anterior i el següent d'una fitxa es calculen sobre tota
   la cronologia, sense tenir en compte els filtres.
 
+### Pàgina de la cronologia
+
+Adreça `/historia` (ruta `historia`, pàgina `PaginaCronologia.vue`). Les
+dades surten de `listarDecadas({ tipos })` i `listarAcontecimientos`, mai
+del component.
+
+**L'estat és a l'adreça**, perquè es pugui compartir i el botó enrere el
+respecti:
+
+```text
+/historia?decada=1980&tipo=competicion&tipo=hito#anio-1984
+```
+
+- `decada`: el primer any d'una dècada (acabat en 0) o exactament `todas`.
+  - Amb un any, es mostra només aquella dècada.
+  - Amb `todas` («Totes», la primera entrada de la tira), es mostren
+    totes les dècades amb resultats, en ordre. `todas` és un valor de
+    l'adreça i de la pàgina: mai arriba al repositori, que només filtra
+    per dècades numèriques.
+  - Sense `decada`, es mostra la primera dècada amb resultats i l'adreça
+    no es reescriu.
+- `tipo`: es pot repetir, i els tipus es combinen. Sense cap `tipo`, es
+  mostren tots.
+- Ancoratges:
+  - `#anio-AAAA`: la marca d'un any;
+  - `#acontecimiento-<slug>`: la targeta d'un esdeveniment.
+- Els paràmetres invàlids o desconeguts es descarten i l'adreça es
+  normalitza amb `replace`.
+- Canviar de dècada o de filtre afegeix una entrada a l'historial
+  (`push`) i no desplaça la finestra.
+- Canviar un filtre conserva la dècada (o `todas`) si encara té resultats.
+- El selector de dècades només mostra les dècades amb resultats per als
+  filtres. Si la dècada demanada no en té, es mostra «sense resultats».
+
+**Tornar de la fitxa.**
+
+- **Botó enrere:** l'adreça conserva la dècada i els filtres. La posició es
+  restaura quan les dades ja s'han pintat (desplaçament diferit; vegeu
+  [Disseny](disseny.md#cronologia)).
+- **Migues de la fitxa:** en obrir una fitxa des de la cronologia, la
+  consulta de la cronologia viatja a l'estat de l'historial, i anterior i
+  següent la conserven. «La nostra història» porta a:
+  - `todas`, si l'origen era «Totes»;
+  - si no, la dècada de l'esdeveniment;
+  - en tots dos casos, amb els filtres d'origen si l'esdeveniment hi
+    encaixa, i ancorada a la seva targeta, que rep el focus.
+
+  Sense estat (entrada directa o pestanya nova), porta a la dècada de
+  l'esdeveniment, sense filtres. L'estat de l'historial es valida igual que
+  l'adreça.
+
 ## Slugs
 
 - Minúscules ASCII, xifres i guions simples
@@ -111,7 +162,9 @@ buit:
   sota `/historia/`, cal afegir-ne el segment a `SEGMENTOS_RESERVADOS_HISTORIA`.
 - Les adreces de les pàgines de l'arxiu només es construeixen a
   `patrimonio/enlaces.ts`, amb el slug codificat:
-  - `rutaCronologia()`: `/historia`;
+  - `rutaCronologia({ decada, tipos, ancla })`: `/historia` amb la consulta
+    canònica (vegeu [Pàgina de la cronologia](#pagina-de-la-cronologia)).
+    La consulta també només es llegeix aquí (`leerConsultaCronologia`);
   - `rutaFichaAcontecimiento(slug)`: `/historia/<slug>`;
   - `rutaColeccion(slug)`: `/historia/colecciones/<slug>`. La ruta la
     registra #25; fins llavors, aquests enllaços mostren la pàgina no
@@ -137,7 +190,9 @@ Adreça `/historia/<slug>` (ruta `ficha-acontecimiento`, pàgina
 
 - **Ruta de migues:** «Inici › La nostra història › <títol>», abans de
   l'`h1`. Mentre carrega o sense connexió, l'últim element és el títol
-  genèric «Fitxa d'esdeveniment»; a no trobat, no es mostra.
+  genèric «Fitxa d'esdeveniment»; a no trobat, no es mostra. «La nostra
+  història» torna a la cronologia tal com s'havia deixat (vegeu
+  [Pàgina de la cronologia](#pagina-de-la-cronologia)).
 - **Capçalera:** títol (l'únic `h1`), tipus, data completa i lloc.
 - **Relat:** text pla, un paràgraf per bloc separat per una línia en blanc.
   Mai no s'interpreta com a HTML.

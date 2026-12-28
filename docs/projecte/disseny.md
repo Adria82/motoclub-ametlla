@@ -290,7 +290,7 @@ no la fan servir.
 | Ruta | Pàgina |
 |---|---|
 | `/` | Inici |
-| `/historia` | La nostra història (provisional, en construcció) |
+| `/historia` | La nostra història: cronologia de l'arxiu (vegeu [Cronologia](#cronologia)) |
 | `/historia/<slug>` | Fitxa d'un esdeveniment de l'arxiu (vegeu [arxiu històric](arxiu-historic.md#fitxa-desdeveniment)) |
 | `/actividades` | Activitats (provisional) |
 | `/hazte-socio` | Fes-te soci (provisional) |
@@ -441,7 +441,8 @@ pàgines de l'arxiu (components de `areas/publica/componentes/archivo/`):
 
 | Component | Ús |
 |---|---|
-| `TextoFechaHistorica` | Data amb la seva precisió; `<time datetime>` només si és exacta |
+| `TextoFechaHistorica` | Data amb la seva precisió; `<time datetime>` només si és exacta. Amb `solo-anio`, només l'any (cronologia, introducció a l'arxiu, anterior i següent) |
+| `TarjetaAcontecimiento` | Targeta d'un esdeveniment a la cronologia (vegeu [Cronologia](#cronologia)) |
 | `TextoPendiente` | «Pendent de documentar», en cursiva i amb èmfasi mitjà |
 | `EtiquetaAutenticidad` | Etiqueta d'autenticitat: text sempre visible i icona decorativa |
 | `TarjetaMultimedia` | Miniatura (botó que obre el visor) i les seves dades |
@@ -471,6 +472,61 @@ pàgines de l'arxiu (components de `areas/publica/componentes/archivo/`):
   `rel="prev"`/`rel="next"`, el sentit, l'any i el títol.
 - **Paràgrafs dins de graelles amb `gap`:** el marge per defecte del `<p>` es
   posa a zero, perquè no dobli l'espai.
+
+### Cronologia
+
+El contingut, l'adreça i els estats són a l'[arxiu
+històric](arxiu-historic.md#pagina-de-la-cronologia). Aquí, les regles
+visuals i d'accessibilitat de `PaginaCronologia`:
+
+- **Línia de temps vertical** amb l'eix en `acento`.
+  - Fins a 960 px, l'eix és a l'esquerra i les targetes van en una sola
+    columna. A partir de 960 px, l'eix va al mig i les targetes s'alternen a
+    banda i banda.
+  - L'eix i els punts són decoratius.
+- **Títols:** `h1` › `h2` (dècada) › `h3` (marca d'any) › `h4` (títol de la
+  targeta). Les seccions de dècada no tenen nom accessible: els `h2` ja hi
+  donen la navegació, i no es multipliquen les regions. Una marca d'any diu
+  «cap al AAAA» si totes les dates d'aquell any són aproximades.
+- **Tira de dècades:**
+  - Són enllaços. La primera entrada és «Totes» (nom accessible «Totes les
+    dècades», que comença pel text visible).
+  - L'activa és plena (`acento`/`on-acento`) i porta `aria-current="page"`.
+    Amb colors forçats, l'activa pren `Highlight`/`HighlightText`.
+  - A mòbil la tira es desplaça per dins, sense desbordar la pàgina, i la
+    dècada activa s'hi centra.
+- **Filtres per tipus:** botons commutadors amb `aria-pressed`, etiqueta fixa
+  i icona de selecció, dins d'un grup amb nom. Mentre s'aplica un filtre,
+  porten `aria-disabled`.
+- **Índex d'anys:** enllaços als ancoratges `#anio-AAAA`, que porten el focus
+  a la marca. A «Totes», és una sola `nav` amb un grup per dècada (etiqueta
+  visible i vora `acento` a l'esquerra). A mòbil els grups van en una
+  columna, i a partir de 600 px en columnes.
+- **Targeta d'esdeveniment** (`TarjetaAcontecimiento`): segueix el patró de
+  targeta enllaçada, amb l'enllaç a l'`h4`. Mostra:
+  - la imatge sencera en una caixa 16:9, amb l'etiqueta d'autenticitat al
+    peu; una recreació porta a més el marc discontinu, i sense imatge es
+    mostra un marcador decoratiu;
+  - el títol, la data i el tipus.
+- **Regió d'estat:** a més de la càrrega i dels errors, resumeix el que es
+  mostra («Dècada del 1980: 4 esdeveniments.», «Totes les dècades: 12
+  esdeveniments.»). Així els lectors de pantalla saben què ha canviat en
+  canviar de dècada o de filtre.
+- **Moviment:**
+  - En canviar de dècada o de filtre, les targetes entren amb un fos breu i
+    escalonat. No hi ha animació a la primera càrrega, perquè no desquadri
+    el desplaçament a l'ancoratge.
+  - Amb `prefers-reduced-motion: reduce`, no hi ha cap animació. No es fa
+    servir la View Transitions API.
+  - Canviar de dècada o de filtre no desplaça la finestra
+    (`meta.conservarDesplazamientoEnConsulta`).
+  - En tornar enrere o en anar a un ancoratge, el desplaçament espera que
+    el contingut s'hagi pintat (`meta.desplazamientoDiferido`).
+- **Focus en tornar de la fitxa:**
+  - Per les migues (amb l'ancoratge d'una targeta), el focus va a l'enllaç
+    de la targeta, que continua a l'ordre de tabulació.
+  - Amb el botó enrere, el focus va a l'`h1`.
+  - En tots dos casos s'anuncia el canvi de pàgina.
 
 ## Accessibilitat de la navegació
 
