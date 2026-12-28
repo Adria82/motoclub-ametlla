@@ -286,6 +286,7 @@ no la fan servir.
 |---|---|
 | `/` | Inici |
 | `/historia` | La nostra història (provisional, en construcció) |
+| `/historia/<slug>` | Fitxa d'un esdeveniment de l'arxiu (vegeu [arxiu històric](arxiu-historic.md#fitxa-desdeveniment)) |
 | `/actividades` | Activitats (provisional) |
 | `/hazte-socio` | Fes-te soci (provisional) |
 | `/actualidad` | Actualitat (provisional) |
@@ -300,13 +301,23 @@ no la fan servir.
   principal, el botó «Àrea de socis», el `ConmutadorTema` i l'indicador
   d'idioma «CA». L'indicador només informa: de moment l'únic idioma és el
   català.
+- **Capçalera fixa:** es queda a dalt en fer scroll (`position: sticky`, per
+  sota dels diàlegs i menús de Vuetify). Si la finestra fa 500 px d'alçada o
+  menys (mòbil apaïsat, zoom), deixa de ser fixa perquè no ocupi massa
+  pantalla. Quan és fixa, el panell del menú plegable es limita a la part
+  visible de la finestra i es desplaça per dins.
 - **Navegació:** una sola `nav` («Navegació principal»). A partir de
   1145 px (punt `lg` de Vuetify) els enllaços i les accions (Àrea de socis,
   tema i idioma) es veuen en línia. Per sota, el botó «Menú» els desplega
   (`aria-expanded`), perquè a 360 px no caben a la barra. El menú es tanca
   en canviar de pàgina, amb Escapada (el focus torna al botó) i quan el
   focus surt de la navegació, perquè el panell no tapi l'element enfocat.
-  L'entrada activa porta `aria-current="page"` i una brotxada corba
+  L'entrada activa porta `aria-current="page"`; a les pàgines que pengen
+  d'una entrada (p. ex. `/historia/<slug>`), l'entrada de la secció porta
+  `aria-current="true"` (per prefix de camí, segment sencer). «Inici» no es
+  marca mai per prefix, i la pàgina no trobada no marca cap secció (excepte,
+  de moment, quan la mostra una fitxa amb un slug inexistent: TD-051). Totes
+  dues porten una brotxada corba
   `acento` sota el text, en línia i al menú plegable (classe
   `subrayado-menu`, màscara `trazo-menu.svg`, generada per
   `frontend/scripts/generar-trazo-menu.mjs`). El cos de la brotxada no baixa
@@ -417,6 +428,45 @@ sense copiar-ne les dates ni els fets. Cada secció és un component propi de
 - **Mòbil:** les reixetes passen d'una columna a 360 px a dues i a tres o
   quatre en pantalles més amples, sense desplaçament horitzontal.
 
+### Fitxa d'esdeveniment
+
+El contingut i els estats són a l'[arxiu històric](arxiu-historic.md#fitxa-desdeveniment).
+Aquí, les regles visuals i d'accessibilitat, reutilitzables per a les altres
+pàgines de l'arxiu (components de `areas/publica/componentes/archivo/`):
+
+| Component | Ús |
+|---|---|
+| `TextoFechaHistorica` | Data amb la seva precisió; `<time datetime>` només si és exacta |
+| `TextoPendiente` | «Pendent de documentar», en cursiva i amb èmfasi mitjà |
+| `EtiquetaAutenticidad` | Etiqueta d'autenticitat: text sempre visible i icona decorativa |
+| `TarjetaMultimedia` | Miniatura (botó que obre el visor) i les seves dades |
+| `DatosMultimedia` | Tipus, data, procedència, autoria i drets d'un element |
+| `VisorMultimedia` | Visor `v-dialog` de la galeria |
+
+- **Autenticitat:** mai només amb color o icona.
+  - `recreacion`: etiqueta plena `acento` amb text `on-acento`, i marc
+    discontinu `acento` al voltant de la imatge (3:1 amb la superfície).
+  - `sinVerificar`: vora puntejada.
+  - `autentico`: vora contínua.
+- **Relat i lateral** (lloc i protagonistes) dins de `SeccionPapel`, amb les
+  vores esquinçades.
+- **Miniatures:** cada una és un botó amb `aria-haspopup="dialog"`, amb el
+  nom «Amplia <títol> (<tipus>, <autenticitat>)» i el text alternatiu de la
+  imatge com a descripció (`aria-describedby`).
+- **Visor:** el diàleg pren el nom del seu `h2` (el títol de l'element).
+  Mostra la posició «n de m» i una regió `aria-live` l'anuncia en canviar
+  d'element. El recorregut és circular, perquè cap botó no quedi
+  desactivat. Es munta en obrir-lo per primer cop, com `DialogoColaborador`.
+- **Ruta de migues** (`RutaMigas`, reutilitzable per a les altres pàgines de
+  detall): `nav` «Ruta de navegació» amb una llista ordenada; l'últim
+  element és la pàgina actual, sense enllaç i amb `aria-current="page"`; els
+  separadors són decoratius (`aria-hidden`). Els títols llargs fan salt de
+  línia.
+- **Anterior i següent:** una `nav` amb nom propi, enllaços amb
+  `rel="prev"`/`rel="next"`, el sentit, l'any i el títol.
+- **Paràgrafs dins de graelles amb `gap`:** el marge per defecte del `<p>` es
+  posa a zero, perquè no dobli l'espai.
+
 ## Accessibilitat de la navegació
 
 Val per a les tres àrees (`NavegacionAccesible` i `ContenidoPrincipal`, a
@@ -430,8 +480,24 @@ Val per a les tres àrees (`NavegacionAccesible` i `ContenidoPrincipal`, a
   `main`, si no n'hi ha) i una regió `aria-live="polite"` anuncia «Pàgina
   carregada: <títol>». No passa a la càrrega inicial ni quan només canvien
   la consulta o l'ancoratge.
+- **Títol dinàmic:** una pàgina el títol de la qual depèn de dades
+  asíncrones (p. ex. la fitxa d'un esdeveniment) declara
+  `meta.tituloDinamico: true` a la ruta i fa servir `usarTituloPagina()`
+  (`compartido/accesibilidad/tituloPagina.ts`):
+  - mentre carrega, la pestanya mostra el títol genèric de `meta.claveTitulo`
+    i no s'anuncia res;
+  - quan té el títol (amb dades, no trobat o sense connexió), la pàgina el
+    notifica: la pestanya passa a «<títol> · Moto Club l'Ametlla» i, si
+    venia d'una navegació, s'anuncia la pàgina i el focus va a l'`h1`;
+  - una notificació d'una navegació anterior o d'una pàgina desmuntada
+    s'ignora.
 - En navegar, el desplaçament torna a la posició anterior (enrere i
   endavant), va a l'ancoratge si n'hi ha, o puja a dalt de tot. Mai és suau.
+- **Capçalera fixa i focus:** la capçalera pública publica la seva alçada
+  real a la variable CSS `--mc-alto-cabecera-fija` (0 quan no és fixa), que
+  el document fa servir com a `scroll-padding-top`, perquè cap element
+  enfocat no quedi amagat sota la capçalera. L'enrutador també la resta en
+  anar a un ancoratge.
 - El focus dels controls de la capçalera és un contorn `acento` de 2 px.
 - Landmarks: `header`, `nav`, `main` i `footer`; cap no és dins del `main`.
 

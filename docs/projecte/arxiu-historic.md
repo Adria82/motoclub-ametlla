@@ -49,11 +49,19 @@ una `FechaHistorica` té:
   ha de ser vàlid per al mes (amb els anys de traspàs);
 - `aproximada`, que indica que la data no és segura.
 
-Una data no es mostra mai amb més precisió de la que té. On només es mostra
-l'any (la selecció de la pàgina d'inici), la clau surt de
-`claveAnioHistorico` (`etiquetas.ts`): «1984», o «cap al 1977» si és
-aproximada. Una data aproximada no porta `<time datetime>`, perquè no
-transmeti a les màquines una precisió que no té.
+Una data no es mostra mai amb més precisió de la que té:
+
+- On només es mostra l'any (la selecció de la pàgina d'inici), la clau surt
+  de `claveAnioHistorico` (`etiquetas.ts`): «1984», o «cap al 1977» si és
+  aproximada.
+- La data completa (la fitxa) la formata `textoFechaHistorica`
+  (`formatoFechas.ts`) amb `Intl` en l'idioma actiu i en UTC: «1984», «abril
+  de 1984» o «12 d'abril de 1984», segons la precisió. Si és aproximada:
+  «cap al 1977» quan només té l'any, i «abril de 1982 (data aproximada)»
+  quan té mes.
+- Una data exacta porta `<time datetime>` amb la seva precisió (`AAAA`,
+  `AAAA-MM` o `AAAA-MM-DD`). Una data aproximada no en porta, perquè no
+  transmeti a les màquines una precisió que no té.
 
 ## Relacions
 
@@ -102,9 +110,85 @@ buit:
   `/historia/<segment>` (ara, `colecciones`). Si s'afegeix una ruta nova
   sota `/historia/`, cal afegir-ne el segment a `SEGMENTOS_RESERVADOS_HISTORIA`.
 - Les adreces de les pàgines de l'arxiu només es construeixen a
-  `patrimonio/enlaces.ts`: `rutaFichaAcontecimiento(slug)` retorna
-  `/historia/<slug>` amb el slug codificat. La ruta de la fitxa la registra
-  #23; fins llavors, aquests enllaços mostren la pàgina no trobada.
+  `patrimonio/enlaces.ts`, amb el slug codificat:
+  - `rutaCronologia()`: `/historia`;
+  - `rutaFichaAcontecimiento(slug)`: `/historia/<slug>`;
+  - `rutaColeccion(slug)`: `/historia/colecciones/<slug>`. La ruta la
+    registra #25; fins llavors, aquests enllaços mostren la pàgina no
+    trobada.
+
+## Fitxa d'esdeveniment
+
+Adreça `/historia/<slug>` (ruta `ficha-acontecimiento`, pàgina
+`PaginaFichaAcontecimiento.vue`, components a
+`areas/publica/componentes/archivo/`). Les dades surten de
+`obtenerAcontecimiento(slug)`.
+
+**Estats.**
+
+- *Carregant*: missatge a la regió d'estat (`role="status"`).
+- *Sense connexió*: missatge i botó «Torna-ho a provar».
+- *No trobat*: la fitxa mostra la pàgina «no trobada» de l'aplicació sense
+  canviar l'adreça. Un slug amb format invàlid o un segment reservat
+  (`colecciones`) es tracta igual, sense consultar el repositori.
+- *Contingut*: les seccions de sota.
+
+**Contingut.**
+
+- **Ruta de migues:** «Inici › La nostra història › <títol>», abans de
+  l'`h1`. Mentre carrega o sense connexió, l'últim element és el títol
+  genèric «Fitxa d'esdeveniment»; a no trobat, no es mostra.
+- **Capçalera:** títol (l'únic `h1`), tipus, data completa i lloc.
+- **Relat:** text pla, un paràgraf per bloc separat per una línia en blanc.
+  Mai no s'interpreta com a HTML.
+- **Lloc i protagonistes**, amb la seva descripció.
+- **Fotografies i documents:**
+  - la **imatge principal** (el primer element multimèdia, sigui quin sigui
+    el seu tipus, la mateixa que la de les targetes) va al començament, més
+    gran, i no es repeteix a les llistes de sota;
+  - la resta, en dos blocs: **fotografies**, i **documents** (cartells,
+    retalls de premsa i documents). Un bloc buit no es mostra; si
+    l'esdeveniment no té cap element, «pendent de documentar».
+- **Fonts**, amb descripció, referència i data.
+- **Col·leccions** a les quals pertany l'esdeveniment, enllaçades. Si no en
+  té cap, un missatge editorial («encara no forma part de cap col·lecció»),
+  no «pendent de documentar».
+- **Anterior i següent** de la cronologia, amb l'any i el títol. Al primer i
+  a l'últim esdeveniment no es mostra l'enllaç que no existeix.
+
+**Cada element multimèdia** mostra el títol, el tipus, la data (si en té),
+l'autenticitat, la procedència (amb l'autoria) i els drets d'ús. Si la
+procedència és pendent, l'autoria no es mostra a part.
+
+**Autenticitat a la pantalla.**
+
+- L'etiqueta d'autenticitat és sempre **text visible**, a la miniatura i al
+  visor, i forma part del nom accessible del botó que obre l'element. La
+  icona i la vora en són només un reforç:
+  - `recreacion`: etiqueta plena amb el color d'accent i un marc discontinu
+    al voltant de la imatge;
+  - `sinVerificar`: vora puntejada;
+  - `autentico`: vora contínua.
+- Una recreació o un element sense verificar mai no mostren cap text
+  d'«autèntic» (ho comproven tests).
+
+**Visor.** Cada miniatura és un botó que obre un diàleg amb la imatge
+ampliada i les seves dades. Es recorre amb els botons o amb les fletxes del
+teclat, en el mateix ordre que a la pàgina (principal, fotografies i
+documents) i de manera circular, amb la posició «n de m». Es tanca amb Esc,
+amb el botó «Tanca» o clicant fora, i el focus torna a la miniatura.
+
+**Camps absents.** Qualsevol camp absent (relat, lloc, descripcions,
+protagonistes, fonts, multimèdia, procedència, autoria o drets) mostra
+«Pendent de documentar», mai un camp buit (test).
+
+**Drets pendents.** Mentre la junta no decideixi si es pot publicar material
+amb drets pendents (TD-037), aquests elements es mostren amb «Drets d'ús:
+pendent de documentar» visible.
+
+**Títol i accessibilitat.** La pestanya mostra el títol de l'esdeveniment.
+L'anunci del canvi de pàgina i el focus a l'`h1` esperen que arribin les
+dades (títol dinàmic; vegeu [disseny](disseny.md)).
 
 ## Repositori
 
