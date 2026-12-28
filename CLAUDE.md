@@ -70,7 +70,10 @@ disseny l'ha de respectar.
 **No inventis mai** fets històrics, dates, protagonistes, fotografies ni
 documents del club. Si falta informació, marca-la com a
 *pendent de documentar o verificar*. Les dades de demostració han de dur
-la marca `[DEMO]` i no poden semblar reals.
+la marca `[DEMO]` i no poden semblar reals. Única excepció: el contingut
+il·lustratiu (inventat però versemblant) dels destacats de l'arxiu de
+demostració, identificat en una llista tancada i protegit per tests
+(ADR-0015, TD-053).
 
 ## 5. Arquitectura (obligatori)
 

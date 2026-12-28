@@ -55,7 +55,8 @@ Abans de començar, llegeix `CLAUDE.md` (§5 Arquitectura i §11 Seguretat),
 5. **Pagaments:** imports calculats al backend, notificacions verificades,
    idempotència, cap dada de targeta.
 6. **Patrimoni històric:** cap fet inventat, dades de demostració marcades
-   `[DEMO]`, originals preservats, aportacions privades fins a la
+   `[DEMO]` (excepte la llista tancada de contingut il·lustratiu de
+   l'ADR-0015), originals preservats, aportacions privades fins a la
    moderació.
 7. **Qualitat:** duplicació, simplicitat, tests que cobreixen el canvi,
    rendiment evident (consultes N+1).
