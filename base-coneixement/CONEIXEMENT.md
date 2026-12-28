@@ -627,6 +627,12 @@ decisions pendents: `docs/projecte/arquitectura.md` §12.)
   sencer, qualsevol element que el redefineixi hi ha d'incloure `'locl' 0`
   (ho comprova `tests/compartido/tema/tipografia.spec.ts`). No es pot
   treure `lang="ca"`.
+- **CodeQL també analitza els tests:** treure comentaris HTML amb un sol
+  `replace(/<!--[\s\S]*?-->/g, '')` dispara «Incomplete
+  multi-character sanitization» (High) encara que sigui en un test, i el
+  check obligatori `CodeQL` bloqueja el PR. No es fa servir aquest patró
+  (ni regex amb `\s*` encadenats amb parts opcionals): cal evitar el
+  tractament o fer-lo sense regex. No es descarta l'alerta a mà.
 
 ## 9. Regles de negoci
 
