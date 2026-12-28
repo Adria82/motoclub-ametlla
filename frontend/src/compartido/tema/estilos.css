@@ -53,6 +53,26 @@
      * sense capçalera fixa, 0.
      */
     scroll-padding-top: var(--mc-alto-cabecera-fija, 0px);
+
+    /*
+     * Ela geminada (l·l). Amb `lang="ca"`, el navegador aplica la funció
+     * OpenType `locl` del català, que a Barlow i Barlow Condensed substitueix
+     * `l` + `·` pel glif `ldot`, mal dibuixat a aquestes fonts: el punt queda
+     * damunt de la primera `l` en lloc de a mitja alçada. Sense `locl` es
+     * pinta el punt volat normal (`·`, U+00B7), que és correcte. A Caveat
+     * (que sí que té un `ldot` correcte) el resultat és equivalent, i Kaushan
+     * Script no té `locl` per al català: per això es desactiva per a tota la
+     * pàgina.
+     *
+     * `font-feature-settings` s'hereta, però qualsevol regla que el redefineixi
+     * en un element el substitueix sencer (no se suma): si algun dia cal fer-lo
+     * servir en un element amb text, hi ha d'incloure també `'locl' 0` (ho
+     * comprova `tipografia.spec.ts`). Vuetify el redefineix a `.v-icon`
+     * (`'liga'`); no afecta perquè les icones són SVG, sense text. El
+     * `lang="ca"` s'ha de mantenir
+     * (lectors de pantalla i partició de mots).
+     */
+    font-feature-settings: 'locl' 0;
   }
 
   /* A mòbil, vores esquinçades més baixes i lleugeres. */
