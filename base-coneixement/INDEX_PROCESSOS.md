@@ -56,9 +56,23 @@ seva data**, i ofereix tornar-la a analitzar, sobretot si té més de 30 dies.
 | Àrea | pública |
 | Mòduls | cap al backend a M1 (`patrimonio_historico` a M2) |
 | Estat | Documentat |
-| Darrera anàlisi | 2026-12-28 |
-| Resum | Un enllaç construït amb `rutaFichaAcontecimiento` porta a la ruta `ficha-acontecimiento` (`/historia/:slug`, `tituloDinamico`). `PaginaFichaAcontecimiento` rep el slug com a prop; si és invàlid o reservat, mostra la 404 sense consultar. Si no, crida `usarRepositorioPatrimonio().obtenerAcontecimiento(slug)`, i el resultat (`respuesta`, `noEncontrado` o `sinConexion`) dona l'estat de la pàgina. Al final notifica el títol (`usarTituloPagina`): pestanya i, si venia d'una navegació, anunci i focus a l'`h1`. A M1 el repositori és el de demostració (JSON `[DEMO]`); a M2 serà el de l'API, sense canviar la pàgina. |
+| Darrera anàlisi | 2026-12-28 (revisat a #24) |
+| Resum | Un enllaç construït amb `rutaFichaAcontecimiento` porta a la ruta `ficha-acontecimiento` (`/historia/:slug`, `tituloDinamico`). `PaginaFichaAcontecimiento` rep el slug com a prop; si és invàlid o reservat, mostra la 404 sense consultar. Si no, crida `usarRepositorioPatrimonio().obtenerAcontecimiento(slug)`, i el resultat (`respuesta`, `noEncontrado` o `sinConexion`) dona l'estat de la pàgina. Al final notifica el títol (`usarTituloPagina`): pestanya i, si venia d'una navegació, anunci i focus a l'`h1`. A M1 el repositori és el de demostració (JSON `[DEMO]`); a M2 serà el de l'API, sense canviar la pàgina. Les migues tornen a la cronologia amb l'estat d'origen (`history.state`, vegeu PROC-003), i anterior i següent el propaguen. |
 | Documentació | `docs/projecte/arxiu-historic.md` (Fitxa d'esdeveniment) i `docs/projecte/disseny.md` (Fitxa d'esdeveniment; Accessibilitat de la navegació) |
 | Codi principal | `frontend/src/areas/publica/rutas.ts`, `frontend/src/areas/publica/paginas/PaginaFichaAcontecimiento.vue`, `frontend/src/areas/publica/componentes/archivo/`, `frontend/src/areas/publica/componentes/RutaMigas.vue`, `frontend/src/areas/publica/patrimonio/{repositorio,enlaces,slugs,formatoFechas,relato}.ts`, `frontend/src/compartido/accesibilidad/{navegacion,tituloPagina}.ts` |
 | Paraules clau | fitxa, esdeveniment, acontecimiento, historia, slug, galeria, visor, autenticitat, recreació, títol dinàmic, no trobada |
 | Reanalitzar si canvien | els fitxers de "Codi principal", `FichaAcontecimiento` a `repositorio.ts` o la implementació del repositori que proveeix `main.ts` |
+
+### PROC-003 — Exploració de la cronologia de l'arxiu
+
+| Camp | Valor |
+|---|---|
+| Àrea | pública |
+| Mòduls | cap al backend a M1 (`patrimonio_historico` a M2) |
+| Estat | Documentat |
+| Darrera anàlisi | 2026-12-28 |
+| Resum | La ruta `historia` (`/historia`, `desplazamientoDiferido` i `conservarDesplazamientoEnConsulta`) carrega `PaginaCronologia`. La pàgina llegeix la consulta amb `leerConsultaCronologia` (`decada` numèrica o `todas`, `tipo` repetit) i, si no és canònica, la normalitza amb `replace`. Crida `listarDecadas({ tipos })` i `listarAcontecimientos({ decada?, tipos })` del repositori injectat (`todas` = sense `decada`) i pinta les seccions dècada → anys → `TarjetaAcontecimiento`. Dècades (enllaços) i filtres (`push`) canvien l'adreça sense desplaçar la finestra. Cada targeta enllaça a la fitxa amb la consulta a `history.state` (`destinoFichaAcontecimiento`). En tornar enrere, el `scrollBehavior` espera l'avís de pàgina llesta (màxim 1500 ms). Per les migues (`rutaCronologiaDeAcontecimiento`), l'adreça porta l'ancoratge de la targeta, que rep el focus. |
+| Documentació | `docs/projecte/arxiu-historic.md` (Pàgina de la cronologia) i `docs/projecte/disseny.md` (Cronologia) |
+| Codi principal | `frontend/src/areas/publica/rutas.ts`, `frontend/src/areas/publica/nombresRutas.ts`, `frontend/src/areas/publica/paginas/PaginaCronologia.vue`, `frontend/src/areas/publica/componentes/archivo/TarjetaAcontecimiento.vue`, `frontend/src/areas/publica/patrimonio/enlaces.ts`, `frontend/src/compartido/accesibilidad/desplazamientoDiferido.ts`, `frontend/src/router/index.ts`, `frontend/src/areas/publica/paginas/PaginaFichaAcontecimiento.vue` (migues, anterior i següent) |
+| Paraules clau | cronologia, historia, dècada, totes, todas, any, filtre, tipus, consulta, history.state, migues, desplaçament diferit, scrollBehavior, ancoratge, focus |
+| Reanalitzar si canvien | els fitxers de "Codi principal", `FiltroAcontecimientos`, `listarDecadas` o `listarAcontecimientos` a `repositorio.ts`, o la implementació del repositori que proveeix `main.ts` |

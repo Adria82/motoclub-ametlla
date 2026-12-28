@@ -47,7 +47,7 @@ Plataforma digital del Moto Club l'Ametlla: web pública amb arxiu històric,
     amb vue-tsc. Node 26 a `.nvmrc` i `engine-strict` a `.npmrc`.
   - Web pública amb maquetació (capçalera, navegació i peu; issue #21) a
     `/`, `/historia`, `/actividades`, `/hazte-socio`, `/actualidad`,
-    `/comparte-recuerdos` (totes provisionals excepte `/`; l'última, fora de
+    `/comparte-recuerdos` (provisionals excepte `/` i `/historia`; l'última, fora de
     la navegació, i el seu formulari és l'issue #30) i la 404. La capçalera
     és fixa (`sticky`) excepte amb poca alçada de finestra, i el menú marca
     també la secció de les pàgines que en pengen (#23).
@@ -82,7 +82,13 @@ Plataforma digital del Moto Club l'Ametlla: web pública amb arxiu històric,
     etiqueta d'autenticitat, targeta i visor `v-dialog` del multimèdia), amb
     ruta de migues (`RutaMigas`). Els
     enllaços a les col·leccions (`/historia/colecciones/<slug>`) porten a la
-    404 fins a #25, i `/historia` continua provisional fins a #24.
+    404 fins a #25.
+  - Cronologia `/historia` (issue #24, PROC-003): `PaginaCronologia` i
+    `TarjetaAcontecimiento`. Mostra una dècada cada vegada, o totes amb
+    «Totes» (`decada=todas`). Té índex d'anys, filtres per tipus a l'adreça,
+    desplaçament diferit en tornar enrere, i migues de la fitxa que hi tornen
+    amb l'estat d'origen. Detall a `docs/projecte/arxiu-historic.md`
+    (Pàgina de la cronologia) i `docs/projecte/disseny.md` (Cronologia).
   - `/gestion` mostra l'estat de salut del backend (#5).
   - En desenvolupament, el proxy de Vite redirigeix `/api` cap a
     `MOTOCLUB_API_URL` (per defecte `http://127.0.0.1:8000`).
@@ -308,7 +314,9 @@ i dependències cap al domini. Detall a `CLAUDE.md` §5 i
     amb `evenodd`).
   - Les adreces de les pàgines de l'arxiu només es construeixen a
     `patrimonio/enlaces.ts` (`rutaCronologia`, `rutaFichaAcontecimiento` i
-    `rutaColeccion`).
+    `rutaColeccion`). Els noms de ruta que el codi consulta són a
+    `nombresRutas.ts` (`RUTA_CRONOLOGIA`, `RUTA_NO_ENCONTRADA`), mai escrits
+    a mà.
   - Una pàgina de detall per slug (model: `PaginaFichaAcontecimiento`) rep
     el slug com a prop (`props: true`, perquè en sortir de la ruta no es
     torni a carregar), el valida amb `esSlugValido` i descarta els segments
@@ -322,6 +330,50 @@ i dependències cap al domini. Detall a `CLAUDE.md` §5 i
     `TarjetaMultimedia` i `VisorMultimedia`. L'autenticitat es mostra
     sempre amb text visible (recreació: etiqueta plena `acento` i marc
     discontinu). Detall a `docs/projecte/disseny.md` (Fitxa d'esdeveniment).
+- **Estat d'una pàgina a l'adreça** (model: la cronologia,
+  `patrimonio/enlaces.ts`):
+  - Un sol mòdul llegeix i escriu la consulta: `leerConsultaCronologia`
+    retorna `{ consulta, canonica }` i `rutaCronologia` dona sempre la forma
+    canònica (ordre fix, sense repetits). Són inverses, i un test ho comprova.
+  - Si la consulta no és canònica, la pàgina la normalitza amb `replace`. Els
+    canvis de l'usuari (dècada, filtres) fan `push`.
+  - Els valors exclusius de la pàgina (`DECADA_TODAS = 'todas'`) no arriben
+    mai al repositori: ho garanteix el tipus del filtre (`decada: number`).
+  - La pàgina vigila `currentRoute`, ignora les rutes que no són la seva i
+    descarta les respostes tardanes amb un comptador de càrregues.
+  - Un botó que llança una navegació porta `aria-disabled` amb una guarda
+    fins que acaba el `push` (`try/finally`).
+- **Context de navegació a l'historial** (migues de la fitxa): el context
+  d'origen viatja amb l'opció `state` de vue-router, com a dades simples que
+  es poden clonar (mai objectes reactius). Es llegeix amb
+  `enrutador.options.history.state` i es valida sempre amb la mateixa
+  lectura que l'adreça. Sense estat, hi ha un destí de reserva.
+- **Ancoratges derivats d'un slug:** `anclaAcontecimiento` dona
+  `acontecimiento-<slug>` si el slug és vàlid i, si no ho és, el codifica
+  sencer en hexadecimal (`acontecimiento_<hex>`), sense escapaments
+  parcials. `anclaDeHash` valida l'ancoratge llegit.
+- **Desplaçament diferit** (`compartido/accesibilidad/desplazamientoDiferido.ts`):
+  - Una ruta amb `meta.desplazamientoDiferido` fa que el `scrollBehavior`
+    (`crearComportamientoDesplazamiento`) esperi l'avís de la pàgina, amb un
+    màxim de `TIEMPO_MAXIMO_DESPLAZAMIENTO_DIFERIDO` (1500 ms), abans de
+    tornar a la posició desada o a l'ancoratge.
+  - La pàgina crida `usarDesplazamientoDiferido().prepararAviso()` en
+    començar la càrrega, abans de cap `await`, i després de pintar
+    (`await nextTick()`) crida l'avís. Si una navegació no canvia el
+    contingut, n'ha d'avisar de seguida.
+  - L'estat és per enrutador (`WeakMap`) i cada navegació s'identifica per
+    l'objecte de ruta de destinació. vue-router només desplaça si la
+    destinació continua sent la ruta actual, de manera que una espera d'una
+    navegació antiga no desplaça mai.
+  - Les rutes sense aquest `meta` es comporten com abans, de manera síncrona.
+  - `meta.conservarDesplazamientoEnConsulta`: si només canvia la consulta
+    (mateix camí, sense ancoratge ni posició desada), no es desplaça.
+- **Focus a un element de destinació en tornar a una pàgina:** després de
+  l'avís de pàgina llesta, la pàgina enfoca l'element de l'ancoratge (p. ex.
+  l'enllaç d'una targeta) amb `focus({ preventScroll: true })`. Arriba
+  després del focus a l'`h1` de `usarNavegacionAccesible`, i el guanya. No es
+  fa servir `enfocarSinDesplazar` en un element enfocable: hi posa
+  `tabindex="-1"` i el trauria de l'ordre de tabulació.
 - **Dades de demostració locals d'una pàgina** (sense repositori, perquè el
   seu mòdul encara no existeix): un fitxer TS propi
   (`areas/publica/inicio/datosDemo.ts`), amb `[DEMO]` als textos, dates
@@ -338,6 +390,13 @@ i dependències cap al domini. Detall a `CLAUDE.md` §5 i
     transforma per CSS: alguns lectors de pantalla lletregen les paraules
     en majúscules.
   - Una data aproximada no porta `<time datetime>`.
+  - Seccions amb títol dins d'una pàgina (p. ex. les dècades de la
+    cronologia): sense `aria-labelledby`, perquè no es tornin landmarks
+    `region` que allarguin la llista del lector de pantalla. Els títols ja
+    hi donen la navegació.
+  - Un indicador d'estat actiu pintat amb fons (p. ex. la dècada activa) es
+    pinta amb `Highlight`/`HighlightText` i `forced-color-adjust: none` en
+    mode de colors forçats.
   - Dates de calendari (ISO d'un dia): `Intl` amb l'idioma actiu i en UTC
     (`areas/publica/inicio/fechasCalendario.ts`).
 - **Pàgina nova del frontend:**
@@ -633,6 +692,15 @@ decisions pendents: `docs/projecte/arquitectura.md` §12.)
   check obligatori `CodeQL` bloqueja el PR. No es fa servir aquest patró
   (ni regex amb `\s*` encadenats amb parts opcionals): cal evitar el
   tractament o fer-lo sense regex. No es descarta l'alerta a mà.
+- **vue-router i la navegació duplicada:** en navegar a la mateixa adreça
+  (p. ex. tornar a clicar l'any que ja és a l'ancoratge), vue-router no
+  navega, però crida `handleScroll(from, from)` i torna a desplaçar a
+  l'ancoratge.
+- **L'historial en memòria no desa posicions de desplaçament:** als tests,
+  el botó enrere no porta `savedPosition`. Per provar-ho, la posició
+  s'injecta al `scrollBehavior`.
+- **Una pàgina que vigila `currentRoute`** rep la ruta de sortida abans de
+  desmuntar-se: cal comprovar el nom de la ruta abans de carregar res.
 
 ## 9. Regles de negoci
 
@@ -668,3 +736,4 @@ decisions pendents: `docs/projecte/arquitectura.md` §12.)
 | 2026-12-12 | M1 | Contracte de dades de l'arxiu històric, repositori injectat i dades `[DEMO]` (#20) |
 | 2026-12-12 | M1 | Pàgina d'inici, destacats de l'arxiu i ruta provisional `/comparte-recuerdos` (#22); Kaushan Script i gra de guix al titular (ADR-0013 i ADR-0014); textures en mosaic real, gra de carbonet, vinyeta i pinzellades vermelles a la portada, i vermell `acento` del tema fosc a `#FF5C5C` |
 | 2026-12-28 | M1 | Fitxa d'esdeveniment `/historia/<slug>` amb galeria i visor accessibles, distinció d'autenticitat, mecanisme comú de títol dinàmic, ruta de migues, capçalera pública fixa i secció activa al menú (#23) |
+| 2026-12-28 | M1 | Cronologia interactiva `/historia` per dècades (i «Totes»), anys i tipus, amb l'estat a l'adreça, desplaçament diferit i retorn des de la fitxa (#24, PROC-003) |
