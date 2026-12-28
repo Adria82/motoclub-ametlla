@@ -22,7 +22,7 @@ Plataforma digital del Moto Club l'Ametlla: web pública amb arxiu històric,
   (`docs/projecte/pla-de-treball.md`): proveïdor d'identitat i MFA, gestor
   de continguts integrat o *headless*, i allotjament i emmagatzematge
   multimèdia. Cadascuna es resoldrà amb un ADR abans de redactar els issues
-  de M2 (`/planificar-issues`). També s'hi ha de resoldre el TD-037. La
+  de M2 (`/planificar-issues`). També s'hi han de resoldre el TD-009 i el TD-037. La
   persistència dels mòduls ja està decidida (issue #39, ADR-0017).
 - Issue obert fora de fita: #30 (formulari públic per compartir records).
   Depèn de l'emmagatzematge multimèdia i del primer mòdul amb taules.
