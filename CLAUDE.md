@@ -365,6 +365,8 @@ npm run lint                 # ESLint (inclou vue/no-bare-strings-in-template)
 npm run format:check         # Prettier
 npm test                     # Vitest
 npm run build                # vue-tsc i vite build
+npm run build:previsualizacion    # build de la previsualització de GitHub Pages (ADR-0016)
+npm run preview:previsualizacion  # serveix-la a http://localhost:4173/motoclub-ametlla/
 ```
 
 Documentació (des de l'arrel, sense instal·lar res):

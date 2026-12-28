@@ -60,8 +60,8 @@ Plataforma digital del Moto Club l'Ametlla: web pública amb arxiu històric,
     logotips dels tres col·laboradors reals (Ajuntament de l'Ametlla del
     Vallès, L'Ametlla Dolça i GASGAS; autoritzats per l'usuari), amb un
     diàleg per a cadascun (`DialogoColaborador`); el contacte del peu
-    continua sent `[DEMO]`. `/socios` i `/gestion` són
-    pàgines buides, sense maquetació i sense protegir. Totes es carreguen a
+    continua sent `[DEMO]`. `/socios` i `/gestion` diuen
+    que l'àrea encara no està disponible, sense maquetació i sense protegir. Totes es carreguen a
     demanda. Detall a `docs/projecte/disseny.md`.
   - Tema visual Heritage Racing + Carbonet (issue #19, ADR-0012):
     temes `carbon` (fosc, per defecte) i `papel` (clar), fonts OFL i
@@ -94,7 +94,17 @@ Plataforma digital del Moto Club l'Ametlla: web pública amb arxiu històric,
     desplaçament diferit en tornar enrere, i migues de la fitxa que hi tornen
     amb l'estat d'origen. Detall a `docs/projecte/arxiu-historic.md`
     (Pàgina de la cronologia) i `docs/projecte/disseny.md` (Cronologia).
-  - `/gestion` mostra l'estat de salut del backend (#5).
+  - `/gestion` mostra l'estat de salut del backend (#5), excepte a la
+    previsualització.
+  - **Previsualització a GitHub Pages** (issue #26, ADR-0016): mode de Vite
+    `previsualizacion` (`npm run build:previsualizacion`; per veure-la en
+    local, `npm run preview:previsualizacion`). El connector
+    `frontend/configuracion/previsualizacion.ts` només s'aplica en aquest
+    mode i posa la base `/motoclub-ametlla/`, el `noindex` i un `404.html`
+    idèntic a `index.html`. L'enrutador fa servir `import.meta.env.BASE_URL`.
+    Només en aquest mode, `App.vue` mostra l'avís `AvisoPrevisualizacion`
+    a totes les pàgines i `IndicadorSalud` no crida l'API (estat
+    `noDisponible`). Adreça: `https://adria82.github.io/motoclub-ametlla/`.
   - En desenvolupament, el proxy de Vite redirigeix `/api` cap a
     `MOTOCLUB_API_URL` (per defecte `http://127.0.0.1:8000`).
 - **CI:** jobs `docs`, `backend` i `frontend`. Les accions estan fixades
@@ -104,7 +114,14 @@ Plataforma digital del Moto Club l'Ametlla: web pública amb arxiu històric,
     `MOTOCLUB_EXIGIR_POSTGRES=1`. La versió de uv es fixa amb
     `required-version`.
   - El job `frontend` llegeix Node de `.nvmrc` i fa `npm ci`, lint,
-    `format:check`, test i build.
+    `format:check`, test, build i `build:previsualizacion`.
+  - El workflow `pages.yml` (ADR-0016) publica la previsualització a
+    GitHub Pages a cada push a `main` (i amb `workflow_dispatch`, que només
+    publica des de `main`). No s'executa als PR i no és un check
+    obligatori: la compilació la valida el job `frontend`. Permisos per
+    job: `pages: read` a `compilar`; `pages: write` i `id-token: write`
+    només a `publicar` (entorn `github-pages`). Requisit del repositori:
+    Settings → Pages → Source «GitHub Actions».
 - **Seguretat del repositori** (issue #6, versió mínima): només funcions
   de GitHub; cap no és un check obligatori del CI (la *push protection*
   bloqueja el push, no el PR):
@@ -165,6 +182,7 @@ i dependències cap al domini. Detall a `CLAUDE.md` §5 i
 | ADR-0013 | Tipografia de pinzell per al titular de la portada | Acceptat | Amplia ADR-0012 (Kaushan Script, ús restringit); criteri de contrast del gra substituït per ADR-0014 |
 | ADR-0014 | Criteri de contrast del gra de guix del titular | Acceptat | Color mitjà en lloc del pitjor punt; forats transparents només al titular |
 | ADR-0015 | Contingut il·lustratiu versemblant als destacats de l'arxiu de demostració | Acceptat | Excepció tancada a la marca `[DEMO]` |
+| ADR-0016 | Previsualització del prototip a GitHub Pages | Acceptat | Concreta ADR-0006 (ús de Pages); no decideix l'allotjament de producció; publica l'ADR-0015 sota l'avís de prototip |
 
 ## 6. Patrons reutilitzables
 
@@ -505,6 +523,14 @@ i dependències cap al domini. Detall a `CLAUDE.md` §5 i
   - Un botó amb una etiqueta que canvia segons l'estat (p. ex.
     `ConmutadorTema`) no porta `aria-pressed`. Un botó commutador amb
     `aria-pressed` té l'etiqueta fixa. Mai les dues coses alhora.
+- **Mode de previsualització al frontend:** el codi de l'aplicació només el
+  consulta amb `esPrevisualizacion()` (`compartido/entorno.ts`), que compara
+  `import.meta.env.MODE` amb `MODO_PREVISUALIZACION`. Cap altre mòdul no
+  llegeix el mode. Els tests el simulen amb
+  `vi.stubEnv('MODE', MODO_PREVISUALIZACION)` i `vi.unstubAllEnvs()`. Un
+  comportament que només val a la previsualització (avís, cap crida a
+  l'API) es decideix així, i no amb variables `.env` (el `.gitignore` les
+  ignora). La base de l'enrutador es prova amb `vi.stubEnv('BASE_URL', …)`.
 - **Fàbriques del frontend:** `crearI18n()`, `crearVuetify(i18n)` i
   `crearEnrutador(historial)` creen instàncies noves, i així cada test té
   la seva amb un historial en memòria. L'arrel de composició és
@@ -538,6 +564,13 @@ decisions pendents: `docs/projecte/arquitectura.md` §12.)
 - **PostgreSQL 18 o posterior a Docker:** el volum es munta a
   `/var/lib/postgresql`, no a `/var/lib/postgresql/data`.
 - **Healthcheck de PostgreSQL:** `pg_isready -h 127.0.0.1` (per TCP).
+- **Build de previsualització en local:** `npm run preview` la serveix amb
+  la base `/` i els recursos (demanats a `/motoclub-ametlla/…`) no es
+  troben. Cal `npm run preview:previsualizacion`.
+- **Captures amb Chrome sense finestra:** per sota d'uns 500 px d'amplada
+  (`--window-size`), la captura surt retallada per l'amplada mínima de
+  finestra. Per a la vista de mòbil cal fer servir uns 520 px o l'emulació
+  de dispositiu.
   Pel socket, dona el servidor per llest durant `initdb`.
 - **Scripts d'inicialització a Windows:** en SQL i no en `.sh`, perquè els
   finals de línia CRLF trenquen els scripts de shell dins del contenidor.
@@ -764,3 +797,4 @@ decisions pendents: `docs/projecte/arquitectura.md` §12.)
 | 2026-12-28 | M1 | Fitxa d'esdeveniment `/historia/<slug>` amb galeria i visor accessibles, distinció d'autenticitat, mecanisme comú de títol dinàmic, ruta de migues, capçalera pública fixa i secció activa al menú (#23) |
 | 2026-12-28 | M1 | Cronologia interactiva `/historia` per dècades (i «Totes»), anys i tipus, amb l'estat a l'adreça, desplaçament diferit i retorn des de la fitxa (#24, PROC-003) |
 | 2026-12-28 | M1 | Col·leccions temàtiques: llista i pàgina de col·lecció, accessos des de la cronologia i la fitxa, i marca de «pàgina no trobada» dins d'una ruta per a la capçalera (#25, PROC-004, tanca el TD-051) |
+| 2026-12-28 | M1 | Previsualització del prototip a GitHub Pages: mode `previsualizacion`, avís de prototip, `noindex`, `404.html` i workflow `pages.yml` (#26, ADR-0016) |
