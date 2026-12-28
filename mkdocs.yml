@@ -69,5 +69,6 @@ nav:
       - ADR-0014 Criteri de contrast del gra de guix: adr/0014-criteri-de-contrast-del-gra-de-guix.md
       - ADR-0015 Contingut il·lustratiu dels destacats: adr/0015-contingut-il-lustratiu-dels-destacats.md
       - ADR-0016 Previsualització a GitHub Pages: adr/0016-previsualitzacio-del-prototip-a-github-pages.md
+      - ADR-0017 Esquemes, unitat de treball i tests de BD: adr/0017-esquemes-unitat-de-treball-i-aillament-dels-tests.md
       - Plantilla: adr/plantilla.md
   - Com contribuir: contribuir.md

@@ -127,8 +127,11 @@ Regles entre mòduls:
   es decidirà amb un ADR quan n'hi hagi el primer.
 - El codi realment comú va a `motoclub/compartido/`, sense lògica de negoci
   de cap mòdul. `compartido` no importa cap mòdul. Hi ha la configuració i
-  la persistència comuna (`Base`, el motor i la fàbrica de sessions), que
-  no són parts pures ([ADR-0010](../adr/0010-persistencia-i-entorn-local.md)).
+  la persistència comuna (`Base`, el motor, la fàbrica de sessions i
+  `UnidadDeTrabajoSqlAlchemy`), que no són parts pures
+  ([ADR-0010](../adr/0010-persistencia-i-entorn-local.md)), i el port
+  `UnidadDeTrabajo`, que sí que ho és
+  ([ADR-0017](../adr/0017-esquemes-unitat-de-treball-i-aillament-dels-tests.md)).
 - La injecció de dependències es munta a l'arrel de composició
   (`motoclub/main.py`). L'arrel pot importar la `infraestructura` i
   l'`aplicacion` dels mòduls, però mai el seu `dominio`.
@@ -181,6 +184,41 @@ frontend/
 │       └── api/                   client de l'API (cliente.ts) i un fitxer per recurs
 └── tests/                         mateixa estructura que src/
 ```
+
+### Persistència comuna
+
+Les regles de persistència dels mòduls són a
+l'[ADR-0017](../adr/0017-esquemes-unitat-de-treball-i-aillament-dels-tests.md):
+
+- **Un esquema de PostgreSQL per mòdul**, amb el mateix nom que el mòdul
+  (`patrimonio_historico.fuentes`). La primera migració del mòdul el crea.
+  Hi ha una sola cadena de migracions i un sol `Base.metadata`;
+  `alembic_version` és a l'esquema per defecte (`public`).
+- **Cap clau forana ni relació ORM entre mòduls.** Una entitat d'un altre
+  mòdul es referencia pel seu identificador.
+- **Noms:** taules en `snake_case`, en castellà, en plural i sense prefix.
+  Clau primària `id` UUID generada al domini. Les restriccions segueixen la
+  `naming_convention` de `Base`.
+- **Unitat de treball:** el port pur `UnidadDeTrabajo`
+  (`compartido/unidad_de_trabajo.py`) és un gestor de context amb
+  `confirmar()`; el que no es confirma es desfà en sortir. Cada mòdul
+  l'amplia a la seva `aplicacion` amb els seus repositoris, i
+  `UnidadDeTrabajoSqlAlchemy` (`compartido/persistencia.py`) n'és la base de
+  la implementació.
+
+```mermaid
+flowchart LR
+    MAIN[main.py<br/>fàbrica de sessions] -->|fàbrica de la UdT| DEP[dependència FastAPI]
+    DEP --> CU[cas d'ús]
+    CU -->|with uow: ... uow.confirmar()| UDT[UnidadDeTrabajo del mòdul]
+    UDT --> REP[repositoris del mòdul]
+```
+
+- El **cas d'ús** decideix on comença i on es confirma la transacció. Una
+  operació sobre diversos repositoris del mateix mòdul fa servir una sola
+  unitat de treball.
+- **No hi ha transaccions entre mòduls:** cada fatxada confirma la seva
+  part.
 
 ### Comunicació entre el frontend i l'API
 
