@@ -16,6 +16,16 @@ export default {
       saltarAlContenido: 'Salta al contingut',
       paginaCargada: 'Pàgina carregada: {titulo}',
     },
+    // Avís global de la compilació de previsualització (GitHub Pages;
+    // `compartido/componentes/AvisoPrevisualizacion.vue`). `{marca}`
+    // (`marca`) es mostra com una etiqueta destacada; el conjunt es llegeix
+    // com una sola frase.
+    previsualizacion: {
+      etiqueta: 'Avís de prototip',
+      aviso:
+        '{marca} amb dades de demostració: els textos, les persones i les imatges són inventats o il·lustratius.',
+      marca: 'Prototip',
+    },
   },
   publica: {
     titulo: 'Inici',
@@ -352,9 +362,11 @@ export default {
   },
   socios: {
     titulo: 'Àrea de socis',
+    noDisponible: "L'àrea de socis encara no està disponible: de moment no té contingut.",
   },
   gestion: {
     titulo: 'Gestió interna',
+    noDisponible: 'La gestió interna encara no està disponible: de moment no té contingut.',
     salud: {
       titulo: 'Estat del sistema',
       mensaje: {
@@ -362,6 +374,8 @@ export default {
         correcto: "Correcte: l'aplicació i la base de dades funcionen.",
         degradado: 'Degradat: la base de dades no respon.',
         sinConexion: 'Sense connexió amb el backend.',
+        noDisponible:
+          "No disponible a la previsualització: aquest prototip no té backend i no se'n consulta l'estat.",
       },
       aplicacion: 'Aplicació',
       baseDatos: 'Base de dades',
@@ -371,6 +385,7 @@ export default {
         degradado: 'Degradat',
         noResponde: 'No respon',
         desconocido: 'Desconegut',
+        noDisponible: 'No disponible',
       },
       volverAComprobar: 'Torna a comprovar',
     },
