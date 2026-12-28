@@ -48,7 +48,8 @@ Els números d'issue els assigna GitHub en crear-los (ADR-0007).
 ## M1 Prototip visual
 
 Sense dades personals ni pagaments reals. Les dades històriques de
-demostració porten la marca `[DEMO]` i no es presenten com a reals.
+demostració porten la marca `[DEMO]` i no es presenten com a reals,
+excepte el contingut il·lustratiu dels destacats de l'arxiu (ADR-0015).
 
 Issues previstos, en ordre aproximat. Es redacten en detall i es
 numeren quan es tanca M0, amb el que s'hi hagi après.

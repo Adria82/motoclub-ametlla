@@ -232,15 +232,36 @@ servir dades `[DEMO]`:
   `autentico` es prova amb repositoris falsos als tests.
 - Les imatges són marcadors de posició propis del tema
   (`compartido/tema/recursos/marcador-*.svg`), sense aparença de material
-  d'època.
+  d'època, excepte les del contingut il·lustratiu (vegeu més avall).
 - Els JSON es carreguen a demanda i no pesen a la càrrega inicial.
 - Cinc esdeveniments són `destacado`, un per dècada, perquè la pàgina
   d'inici en mostri una selecció. Cap no coincideix amb les dates de la
   maqueta.
 
+### Contingut il·lustratiu dels destacats
+
+Per poder valorar el disseny amb un contingut que sembli real (ADR-0015),
+els cinc esdeveniments destacats i les persones, els llocs, les fonts i els
+elements multimèdia que referencien són una excepció a les regles
+anteriors:
+
+- Tenen textos inventats però versemblants, sense `[DEMO]`, i il·lustracions
+  SVG pròpies (`demo/ilustraciones/`) en lloc dels marcadors de posició.
+- Les persones i els llocs són inventats. Els textos no fan servir noms de
+  persones, empreses o marques reals, ni els noms de les activitats reals
+  del club.
+- Cap element no és `autentico`, i les recreacions continuen marcades com a
+  tals.
+- La llista d'identificadors és tancada i és en un sol lloc,
+  `IDS_CONTENIDO_ILUSTRATIVO`. Els tests exigeixen que coincideixi
+  exactament amb els destacats i les seves referències.
+- S'ha de substituir per material real verificat abans de publicar
+  (TD-053).
+
 Els tests de `frontend/tests/areas/publica/patrimonio/` comproven la marca
-`[DEMO]`, que totes les referències existeixin, el format dels slugs i que
-la demostració no faci servir `autentico`.
+`[DEMO]` fora de la llista il·lustrativa, que totes les referències
+existeixin, el format dels slugs i que la demostració no faci servir
+`autentico`.
 
 ## Proposta de model de domini per a M2
 
