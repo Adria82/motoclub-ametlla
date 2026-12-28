@@ -139,12 +139,80 @@ export default {
         recreacion: 'Recreació artística',
         sinVerificar: 'Autenticitat sense verificar',
       },
-      // Any d'una data històrica (`claveAnioHistorico`).
+      // Any d'una data històrica (`claveAnioHistorico`) i data sencera amb la
+      // seva precisió (`claveFechaCompleta`; `{fecha}` ve d'`Intl`).
       fecha: {
         anio: '{anio}',
         anioAproximado: 'cap al {anio}',
+        completa: '{fecha}',
+        // Data aproximada: "cap al" només amb l'any; amb mes, l'article
+        // dependria del mes ("cap a l'abril").
+        completaAproximadaAnio: 'cap al {fecha}',
+        completaAproximada: '{fecha} (data aproximada)',
       },
       pendienteDocumentar: 'Pendent de documentar',
+    },
+    // Fitxa d'un esdeveniment (`areas/publica/paginas/PaginaFichaAcontecimiento.vue`).
+    fichaAcontecimiento: {
+      // Títol genèric: pestanya mentre carrega i títol de la pàgina sense connexió.
+      titulo: "Fitxa d'esdeveniment",
+      antetitulo: 'Arxiu històric',
+      cargando: "Carregant l'esdeveniment…",
+      sinConexion: "No s'ha pogut carregar l'esdeveniment. Torna-ho a provar d'aquí a una estona.",
+      reintentar: 'Torna-ho a provar',
+      datos: {
+        tipo: 'Tipus',
+        fecha: 'Data',
+        lugar: 'Lloc',
+      },
+      relato: {
+        titulo: 'Relat',
+      },
+      lugar: {
+        titulo: 'Lloc',
+      },
+      protagonistas: {
+        titulo: 'Protagonistes',
+      },
+      multimedia: {
+        titulo: 'Fotografies i documents',
+        fotografias: 'Fotografies',
+        documentos: 'Documents',
+        // Nom accessible del botó de cada miniatura, que obre el visor.
+        // Sempre amb l'autenticitat: una recreació s'ha d'anunciar com a tal.
+        ampliar: 'Amplia {titulo} ({tipo}, {autenticidad})',
+      },
+      elemento: {
+        tipo: 'Tipus',
+        fecha: 'Data',
+        descripcion: 'Descripció',
+        procedencia: 'Procedència',
+        autoria: 'Autoria',
+        derechos: "Drets d'ús",
+      },
+      visor: {
+        posicion: '{actual} de {total}',
+        // Text de la regió `aria-live` del visor en canviar d'element.
+        posicionAccesible: '{actual} de {total}: {titulo} ({autenticidad})',
+        ayudaTeclado: "Amb les fletxes esquerra i dreta del teclat també pots canviar d'element.",
+        anterior: 'Anterior',
+        siguiente: 'Següent',
+        cerrar: 'Tanca',
+      },
+      fuentes: {
+        titulo: 'Fonts',
+        referencia: 'Referència',
+        fecha: 'Data',
+      },
+      colecciones: {
+        titulo: 'Col·leccions',
+        ninguna: 'Aquest esdeveniment encara no forma part de cap col·lecció.',
+      },
+      cronologia: {
+        etiqueta: 'Esdeveniment anterior i següent de la cronologia',
+        anterior: 'Anterior',
+        siguiente: 'Següent',
+      },
     },
     actividades: {
       titulo: 'Activitats',
@@ -158,6 +226,10 @@ export default {
     enConstruccion: {
       mensaje: 'Aquesta secció està en construcció. Aviat hi trobaràs el contingut.',
       volverInicio: "Torna a l'inici",
+    },
+    // Ruta de migues de les pàgines de detall (`componentes/RutaMigas.vue`).
+    rutaMigas: {
+      etiqueta: 'Ruta de navegació',
     },
     cabecera: {
       enlaceInicio: "Moto Club l'Ametlla: pàgina d'inici",

@@ -4,6 +4,7 @@ import {
   CLAVE_PENDIENTE_DOCUMENTAR,
   claveAnioHistorico,
   claveAutenticidad,
+  claveFechaCompleta,
   claveTipoAcontecimiento,
   claveTipoMultimedia,
 } from '@/areas/publica/patrimonio/etiquetas'
@@ -39,6 +40,17 @@ describe("etiquetes de l'arxiu històric", () => {
     const { t } = crearI18nEstricto().global
 
     expect(t(claveAnioHistorico(fecha), { anio: fecha.anio })).toBe(texto)
+  })
+
+  it.each([
+    [{ anio: 1977, aproximada: false }, 'TEXT'],
+    [{ anio: 1977, aproximada: true }, 'cap al TEXT'],
+    [{ anio: 1977, mes: 6, aproximada: false }, 'TEXT'],
+    [{ anio: 1977, mes: 6, aproximada: true }, 'TEXT (data aproximada)'],
+  ])('la data completa de %o es mostra com «%s»', (fecha, texto) => {
+    const { t } = crearI18nEstricto().global
+
+    expect(t(claveFechaCompleta(fecha), { fecha: 'TEXT' })).toBe(texto)
   })
 
   it('les etiquetes dels estats d’autenticitat són diferents entre elles', () => {

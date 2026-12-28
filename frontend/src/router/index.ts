@@ -11,12 +11,27 @@ import {
 import { rutasGestion } from '@/areas/gestion/rutas'
 import { rutasPublica } from '@/areas/publica/rutas'
 import { rutasSocios } from '@/areas/socios/rutas'
-import { CLAVE_TITULO_POR_DEFECTO, claveTituloDeRuta } from '@/compartido/accesibilidad/navegacion'
+import {
+  CLAVE_TITULO_POR_DEFECTO,
+  claveTituloDeRuta,
+  componerTituloDocumento,
+} from '@/compartido/accesibilidad/navegacion'
 
 declare module 'vue-router' {
   interface RouteMeta {
-    /** Clau de traducció del títol de la pàgina. */
+    /**
+     * Clau de traducció del títol de la pàgina. Si la ruta té
+     * `tituloDinamico`, és el títol genèric (p. ex. "Fitxa d'esdeveniment")
+     * mentre la pàgina carrega.
+     */
     claveTitulo?: string
+    /**
+     * El títol de la pàgina depèn de les dades que carrega (p. ex. el títol
+     * d'un esdeveniment). En navegar-hi, l'anunci i el focus a l'`h1`
+     * s'ajornen fins que la pàgina notifica el seu títol, que també passa a
+     * la pestanya (`usarTituloPagina`, a `compartido/accesibilidad/`).
+     */
+    tituloDinamico?: boolean
     /**
      * La ruta (o la seva ruta pare) té maquetació pròpia i ja posa el
      * contingut principal (`ContenidoPrincipal`). Si no, el posa `App.vue`.
@@ -62,16 +77,21 @@ export function crearEnrutador(historial: RouterHistory = createWebHistory()): R
 
 /**
  * Fa que el títol de la pestanya del navegador segueixi la pàgina activa, a
- * partir de la clau `claveTitulo` de la ruta.
+ * partir de la clau `claveTitulo` de la ruta. A les rutes amb
+ * `tituloDinamico`, és el títol genèric fins que la pàgina notifica el seu
+ * (`usarTituloPagina`), sempre després d'aquest ganxo: la pàgina el notifica
+ * quan ha carregat les dades, i la navegació ja ha acabat.
  */
 export function sincronizarTituloDocumento(
   enrutador: Router,
   traducir: (clave: string) => string,
 ): void {
   enrutador.afterEach((destino) => {
-    const nombre = traducir(CLAVE_TITULO_POR_DEFECTO)
-    const claveTitulo = claveTituloDeRuta(destino)
-    document.title =
-      claveTitulo === CLAVE_TITULO_POR_DEFECTO ? nombre : `${traducir(claveTitulo)} · ${nombre}`
+    // Si la ruta no declara títol, és el nom de l'aplicació, i
+    // `componerTituloDocumento` no el repeteix.
+    document.title = componerTituloDocumento(
+      traducir(claveTituloDeRuta(destino)),
+      traducir(CLAVE_TITULO_POR_DEFECTO),
+    )
   })
 }
