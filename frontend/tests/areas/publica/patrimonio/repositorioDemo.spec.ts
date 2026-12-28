@@ -1,4 +1,5 @@
-// Consultes de la implementació de demostració sobre les dades `[DEMO]`.
+// Consultes de la implementació de demostració sobre les seves dades (les
+// `[DEMO]` i el contingut il·lustratiu dels esdeveniments destacats).
 import { describe, expect, it } from 'vitest'
 
 import { crearRepositorioDemo } from '@/areas/publica/patrimonio/demo/repositorioDemo'
@@ -20,17 +21,17 @@ function slugs(acontecimientos: readonly ResumenAcontecimiento[]): string[] {
 
 /** Ordre cronològic esperat de les dades de demostració. */
 const CRONOLOGIA = [
-  'fita-de-mostra-dels-primers-anys',
+  'el-primer-local-social-del-club',
   'competicio-de-trial-de-mostra-1',
   'sopar-social-de-mostra',
-  'concentracio-de-mostra-de-primavera',
+  'concentracio-de-primavera-a-la-font-vella',
   'competicio-de-trial-de-mostra-2',
   'sortida-social-de-mostra',
-  'prova-esportiva-de-mostra',
+  'el-trial-destiu-de-lany-dels-jocs',
   'concentracio-de-mostra-dels-noranta',
   'fita-de-mostra-del-canvi-de-segle',
-  'competicio-de-trial-de-mostra-3',
-  'jornada-de-portes-obertes-de-mostra',
+  'prova-puntuable-de-trial-a-can-fontanet',
+  'jornada-de-portes-obertes-per-a-joves-i-families',
   'trobada-de-mostra-recent',
 ]
 
@@ -62,7 +63,7 @@ describe('repositori de demostració: cronologia', () => {
     // Any sol, any i mes, i data completa: la menys precisa va primer.
     expect(slugs(datosDe(await repositorio.listarAcontecimientos({ anio: 1984 })))).toEqual([
       'sopar-social-de-mostra',
-      'concentracio-de-mostra-de-primavera',
+      'concentracio-de-primavera-a-la-font-vella',
       'competicio-de-trial-de-mostra-2',
     ])
   })
@@ -84,14 +85,14 @@ describe('repositori de demostració: cronologia', () => {
     ).toEqual([
       'competicio-de-trial-de-mostra-1',
       'competicio-de-trial-de-mostra-2',
-      'prova-esportiva-de-mostra',
-      'competicio-de-trial-de-mostra-3',
+      'el-trial-destiu-de-lany-dels-jocs',
+      'prova-puntuable-de-trial-a-can-fontanet',
     ])
     expect(
       slugs(datosDe(await repositorio.listarAcontecimientos({ tipos: ['hito', 'concentracion'] }))),
     ).toEqual([
-      'fita-de-mostra-dels-primers-anys',
-      'concentracio-de-mostra-de-primavera',
+      'el-primer-local-social-del-club',
+      'concentracio-de-primavera-a-la-font-vella',
       'concentracio-de-mostra-dels-noranta',
       'fita-de-mostra-del-canvi-de-segle',
       'trobada-de-mostra-recent',
@@ -129,15 +130,15 @@ describe('repositori de demostració: cronologia', () => {
     const repositorio = crearRepositorioDemo()
 
     expect(slugs(datosDe(await repositorio.listarAcontecimientos({ destacados: true })))).toEqual([
-      'fita-de-mostra-dels-primers-anys',
-      'concentracio-de-mostra-de-primavera',
-      'prova-esportiva-de-mostra',
-      'competicio-de-trial-de-mostra-3',
-      'jornada-de-portes-obertes-de-mostra',
+      'el-primer-local-social-del-club',
+      'concentracio-de-primavera-a-la-font-vella',
+      'el-trial-destiu-de-lany-dels-jocs',
+      'prova-puntuable-de-trial-a-can-fontanet',
+      'jornada-de-portes-obertes-per-a-joves-i-families',
     ])
     expect(
       slugs(datosDe(await repositorio.listarAcontecimientos({ destacados: true, decada: 1980 }))),
-    ).toEqual(['concentracio-de-mostra-de-primavera'])
+    ).toEqual(['concentracio-de-primavera-a-la-font-vella'])
   })
 
   it('el resum porta la imatge principal (el primer element multimèdia) amb la URL del marcador', async () => {
@@ -148,6 +149,20 @@ describe('repositori de demostració: cronologia', () => {
     expect(primero?.imagen?.slug).toBe('fotografia-de-mostra-1')
     expect(primero?.imagen?.archivo).toEqual({
       url: expect.stringContaining('marcador-horizontal'),
+      ancho: 800,
+      alto: 600,
+    })
+  })
+
+  it('el resum d’un esdeveniment destacat porta la seva il·lustració com a imatge principal', async () => {
+    const repositorio = crearRepositorioDemo()
+
+    const [trial] = datosDe(await repositorio.listarAcontecimientos({ anio: 1992 }))
+
+    expect(trial?.slug).toBe('el-trial-destiu-de-lany-dels-jocs')
+    expect(trial?.imagen?.slug).toBe('la-tercera-zona-al-llit-del-torrent')
+    expect(trial?.imagen?.archivo).toEqual({
+      url: expect.stringContaining('foto-trial-verano'),
       ancho: 800,
       alto: 600,
     })
@@ -194,16 +209,33 @@ describe('repositori de demostració: fitxa', () => {
     )
 
     expect(ficha.acontecimiento.titulo).toBe('[DEMO] Competició de trial de mostra 1')
-    expect(ficha.lugar?.slug).toBe('paratge-fictici-a')
-    expect(ficha.protagonistas.map(({ slug }) => slug)).toEqual(['persona-de-mostra-a'])
+    expect(ficha.lugar?.slug).toBe('paratge-de-can-fontanet')
+    expect(ficha.protagonistas.map(({ slug }) => slug)).toEqual(['joan-vilardell-coma'])
     expect(ficha.multimedia.map(({ slug }) => slug)).toEqual([
       'fotografia-de-mostra-1',
       'retall-de-premsa-de-mostra-1',
     ])
     expect(ficha.multimedia.every(({ archivo }) => archivo.url.length > 0)).toBe(true)
     expect(ficha.fuentes.map(({ slug }) => slug)).toEqual([
-      'font-documental-de-mostra-a',
-      'testimoni-de-mostra-b',
+      'llibre-dactes-de-la-junta-1977-1984',
+      'entrevista-a-socis-veterans',
+    ])
+  })
+
+  it('la fitxa d’un esdeveniment destacat resol el contingut il·lustratiu', async () => {
+    const repositorio = crearRepositorioDemo()
+
+    const ficha = datosDe(
+      await repositorio.obtenerAcontecimiento('el-trial-destiu-de-lany-dels-jocs'),
+    )
+
+    expect(ficha.acontecimiento.titulo).toBe("El trial d'estiu de l'any dels Jocs")
+    expect(ficha.lugar?.slug).toBe('terrenys-del-sot-de-lalzina')
+    expect(ficha.protagonistas.map(({ slug }) => slug)).toEqual(['enric-torrents-sala'])
+    expect(ficha.fuentes.map(({ slug }) => slug)).toEqual(['entrevista-a-socis-veterans'])
+    expect(ficha.multimedia.map(({ archivo }) => archivo)).toEqual([
+      { url: expect.stringContaining('foto-trial-verano'), ancho: 800, alto: 600 },
+      { url: expect.stringContaining('cartel-trial-verano'), ancho: 600, alto: 800 },
     ])
   })
 
@@ -245,7 +277,7 @@ describe('repositori de demostració: fitxa', () => {
     const repositorio = crearRepositorioDemo()
 
     const ficha = datosDe(
-      await repositorio.obtenerAcontecimiento('concentracio-de-mostra-de-primavera'),
+      await repositorio.obtenerAcontecimiento('concentracio-de-primavera-a-la-font-vella'),
     )
 
     expect(ficha.anterior?.slug).toBe('sopar-social-de-mostra')
@@ -303,16 +335,16 @@ describe('repositori de demostració: col·leccions', () => {
     expect(slugs(detalle.acontecimientos)).toEqual([
       'competicio-de-trial-de-mostra-1',
       'competicio-de-trial-de-mostra-2',
-      'prova-esportiva-de-mostra',
-      'competicio-de-trial-de-mostra-3',
+      'el-trial-destiu-de-lany-dels-jocs',
+      'prova-puntuable-de-trial-a-can-fontanet',
     ])
 
     const albumes = datosDe(await repositorio.obtenerColeccion('albums-fotografics'))
     expect(albumes.acontecimientos).toEqual([])
     expect(albumes.multimedia.map(({ slug }) => slug)).toEqual([
       'fotografia-de-mostra-1',
-      'fotografia-de-mostra-2',
-      'fotografia-de-mostra-4',
+      'infants-al-circuit-diniciacio',
+      'la-tercera-zona-al-llit-del-torrent',
     ])
   })
 

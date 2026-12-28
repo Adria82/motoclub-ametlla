@@ -2,14 +2,18 @@
 //
 // Les dades JSON no es validen en temps d'execució (`repositorioDemo.ts`):
 // aquests tests en garanteixen la forma, les referències, els slugs i la marca
-// `[DEMO]`, i que cobreixen els casos que han de poder provar les pàgines.
-import { readFileSync } from 'node:fs'
+// `[DEMO]` (a totes les entitats excepte el contingut il·lustratiu, que és
+// una llista tancada), i que cobreixen els casos que han de poder provar les
+// pàgines.
+import { readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 import { beforeAll, describe, expect, it } from 'vitest'
 
 import {
   cargarDatosDemo,
+  IDS_CONTENIDO_ILUSTRATIVO,
+  ILUSTRACIONES,
   MARCADORES,
   type DatosPatrimonioDemo,
 } from '@/areas/publica/patrimonio/demo/repositorioDemo'
@@ -22,8 +26,24 @@ import {
   type FechaHistorica,
   type Identificador,
 } from '@/areas/publica/patrimonio/tipos'
+import { PALETA } from '@/compartido/tema/paleta'
+
+import { contenidoActivoSvg } from '../../../utilidades/svgSeguro'
 
 const MARCA_DEMO = '[DEMO]'
+
+const CARPETA_ILUSTRACIONES = resolve(
+  import.meta.dirname,
+  '../../../../src/areas/publica/patrimonio/demo/ilustraciones',
+)
+
+/** Mida màxima d'una il·lustració (orientativa: que no pesi a la pàgina). */
+const TAMANO_MAXIMO_ILUSTRACION = 25 * 1024
+
+/** Si una entitat és del contingut il·lustratiu (sense `[DEMO]`). */
+function esIlustrativo(id: Identificador): boolean {
+  return IDS_CONTENIDO_ILUSTRATIVO.includes(id)
+}
 
 let datos: DatosPatrimonioDemo
 
@@ -31,7 +51,7 @@ beforeAll(async () => {
   datos = await cargarDatosDemo()
 })
 
-/** Nom principal de cada entitat, amb el tipus d'entitat i el slug per identificar-la. */
+/** Nom principal de cada entitat de demostració (no il·lustrativa), per identificar-la. */
 function nombresPrincipales(): { entidad: string; slug: string; nombre: string }[] {
   return [
     ...datos.acontecimientos.map((e) => ({ entidad: 'acontecimiento', ...e, nombre: e.titulo })),
@@ -40,7 +60,9 @@ function nombresPrincipales(): { entidad: string; slug: string; nombre: string }
     ...datos.fuentes.map((e) => ({ entidad: 'fuente', ...e, nombre: e.titulo })),
     ...datos.colecciones.map((e) => ({ entidad: 'coleccion', ...e })),
     ...datos.multimedia.map((e) => ({ entidad: 'multimedia', ...e, nombre: e.titulo })),
-  ].map(({ entidad, slug, nombre }) => ({ entidad, slug, nombre }))
+  ]
+    .filter(({ id }) => !esIlustrativo(id))
+    .map(({ entidad, slug, nombre }) => ({ entidad, slug, nombre }))
 }
 
 /** Llistes d'entitats per tipus. */
@@ -66,18 +88,24 @@ describe('dades de demostració: marca [DEMO]', () => {
     }
   })
 
-  it('el nom principal de TOTES les entitats comença amb [DEMO]', () => {
+  it('el nom principal de totes les entitats no il·lustratives comença amb [DEMO]', () => {
     const sinMarca = nombresPrincipales().filter(({ nombre }) => !nombre.startsWith(MARCA_DEMO))
 
     expect(sinMarca).toEqual([])
   })
 
-  it('els textos lliures també porten [DEMO] (relats, descripcions, textos alternatius…)', () => {
+  it('els textos lliures de les entitats no il·lustratives també porten [DEMO] (relats, descripcions, textos alternatius…)', () => {
+    const noIlustrativas = <T extends { id: Identificador }>(lista: readonly T[]): T[] =>
+      lista.filter(({ id }) => !esIlustrativo(id))
     const textos = [
-      ...datos.acontecimientos.flatMap((e) => [e.resumen, e.relato]),
-      ...[...datos.personas, ...datos.lugares, ...datos.colecciones].map((e) => e.descripcion),
-      ...datos.fuentes.flatMap((e) => [e.descripcion, e.referencia]),
-      ...datos.multimedia.flatMap((e) => [
+      ...noIlustrativas(datos.acontecimientos).flatMap((e) => [e.resumen, e.relato]),
+      ...[
+        ...noIlustrativas(datos.personas),
+        ...noIlustrativas(datos.lugares),
+        ...noIlustrativas(datos.colecciones),
+      ].map((e) => e.descripcion),
+      ...noIlustrativas(datos.fuentes).flatMap((e) => [e.descripcion, e.referencia]),
+      ...noIlustrativas(datos.multimedia).flatMap((e) => [
         e.descripcion,
         e.textoAlternativo,
         e.procedencia.estado === 'documentada' ? e.procedencia.descripcion : undefined,
@@ -87,6 +115,51 @@ describe('dades de demostració: marca [DEMO]', () => {
     ].filter((texto): texto is string => texto !== undefined)
 
     expect(textos.filter((texto) => !texto.startsWith(MARCA_DEMO))).toEqual([])
+  })
+})
+
+describe('dades de demostració: contingut il·lustratiu', () => {
+  /** Totes les entitats, amb el seu identificador. */
+  const entidades = (): readonly { id: Identificador }[] =>
+    Object.values(listas()).flatMap((lista) => lista)
+
+  it('la llista no repeteix cap identificador i tots existeixen (no queda desfasada)', () => {
+    const existentes = entidades().map(({ id }) => id)
+
+    expect(duplicados(IDS_CONTENIDO_ILUSTRATIVO)).toEqual([])
+    expect(IDS_CONTENIDO_ILUSTRATIVO.filter((id) => !existentes.includes(id))).toEqual([])
+  })
+
+  it('cap text de les entitats il·lustratives no conté [DEMO]', () => {
+    const conMarca = entidades()
+      .filter(({ id }) => esIlustrativo(id))
+      .filter((entidad) => JSON.stringify(entidad).includes(MARCA_DEMO))
+      .map(({ id }) => id)
+
+    expect(conMarca).toEqual([])
+  })
+
+  it('són els esdeveniments destacats i totes les entitats a què fan referència', () => {
+    const destacados = datos.acontecimientos.filter(({ destacado }) => destacado === true)
+    const referenciados = destacados.flatMap((a) => [
+      a.id,
+      ...(a.lugarId === undefined ? [] : [a.lugarId]),
+      ...a.protagonistaIds,
+      ...a.multimediaIds,
+      ...a.fuenteIds,
+    ])
+
+    expect([...IDS_CONTENIDO_ILUSTRATIVO].sort()).toEqual([...new Set(referenciados)].sort())
+    // Cap col·lecció no és il·lustrativa.
+    expect(datos.colecciones.map(({ id }) => id).filter(esIlustrativo)).toEqual([])
+  })
+
+  it('només els elements il·lustratius fan servir il·lustracions; la resta, marcadors', () => {
+    const incoherentes = datos.multimedia
+      .filter(({ id, archivo }) => esIlustrativo(id) !== 'ilustracion' in archivo)
+      .map(({ id }) => id)
+
+    expect(incoherentes).toEqual([])
   })
 })
 
@@ -278,11 +351,16 @@ describe('dades de demostració: valors', () => {
     expect(vacios).toEqual([])
   })
 
-  it('cada element multimèdia fa servir un marcador de posició existent', () => {
+  it('cada element multimèdia fa servir un marcador de posició o una il·lustració existent', () => {
     const marcadores = Object.keys(MARCADORES)
+    const ilustraciones = Object.keys(ILUSTRACIONES)
 
     expect(
-      datos.multimedia.filter(({ archivo }) => !marcadores.includes(archivo.marcador)),
+      datos.multimedia.filter(({ archivo }) =>
+        'ilustracion' in archivo
+          ? !ilustraciones.includes(archivo.ilustracion)
+          : !marcadores.includes(archivo.marcador),
+      ),
     ).toEqual([])
   })
 
@@ -297,6 +375,63 @@ describe('dades de demostració: valors', () => {
       )
       expect(svg, nombre).toContain(`viewBox="0 0 ${ancho} ${alto}"`)
     }
+  })
+})
+
+describe('dades de demostració: il·lustracions', () => {
+  const nombres = Object.keys(ILUSTRACIONES) as (keyof typeof ILUSTRACIONES)[]
+  const leer = (nombre: string) =>
+    readFileSync(resolve(CARPETA_ILUSTRACIONES, `${nombre}.svg`), 'utf-8')
+
+  it('hi ha un fitxer per a cada il·lustració, i cap fitxer sobrant', () => {
+    const ficheros = readdirSync(CARPETA_ILUSTRACIONES).filter((f) => f.endsWith('.svg'))
+
+    expect(ficheros.sort()).toEqual(nombres.map((nombre) => `${nombre}.svg`).sort())
+  })
+
+  it('cada il·lustració la fa servir algun element multimèdia', () => {
+    const usadas = datos.multimedia.flatMap(({ archivo }) =>
+      'ilustracion' in archivo ? [archivo.ilustracion] : [],
+    )
+
+    expect(nombres.filter((nombre) => !usadas.includes(nombre))).toEqual([])
+  })
+
+  it.each(nombres)('les mides de %s coincideixen amb el seu SVG', (nombre) => {
+    const { ancho, alto } = ILUSTRACIONES[nombre]
+
+    expect(leer(nombre)).toContain(`viewBox="0 0 ${ancho} ${alto}"`)
+  })
+
+  it.each(nombres)('%s no conté imatges, scripts, estils ni referències externes', (nombre) => {
+    const svg = leer(nombre)
+
+    expect(contenidoActivoSvg(svg)).toEqual([])
+    expect(svg.length).toBeLessThan(TAMANO_MAXIMO_ILUSTRACION)
+  })
+
+  it.each(nombres)('%s només fa servir colors de la paleta', (nombre) => {
+    const permitidos = Object.values(PALETA).map((color) => color.toLowerCase())
+    const colores = [...leer(nombre).matchAll(/(?:fill|stroke)="([^"]+)"/gi)]
+      .map((m) => m[1]!.toLowerCase())
+      .filter((color) => color !== 'none')
+
+    expect(colores.length).toBeGreaterThan(0)
+    expect(colores.filter((color) => !permitidos.includes(color))).toEqual([])
+  })
+
+  it('cada il·lustració té l’orientació del tipus d’element que la fa servir', () => {
+    // Els documents i els cartells són verticals; les fotografies, horitzontals.
+    const verticales: readonly string[] = ['documento', 'cartel', 'recortePrensa']
+    const incoherentes = datos.multimedia
+      .filter(({ tipo, archivo }) => {
+        if (!('ilustracion' in archivo)) return false
+        const { ancho, alto } = ILUSTRACIONES[archivo.ilustracion]
+        return verticales.includes(tipo) !== alto > ancho
+      })
+      .map(({ id }) => id)
+
+    expect(incoherentes).toEqual([])
   })
 })
 

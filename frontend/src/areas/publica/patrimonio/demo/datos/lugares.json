@@ -1,19 +1,19 @@
 [
   {
     "id": "lugar-01",
-    "slug": "paratge-fictici-a",
-    "nombre": "[DEMO] Paratge fictici A",
-    "descripcion": "[DEMO] Lloc inventat per a la demostració."
+    "slug": "paratge-de-can-fontanet",
+    "nombre": "Paratge de Can Fontanet",
+    "descripcion": "Finca de bosc i roca als afores de l'Ametlla del Vallès, travessada per un torrent. Amb el permís dels propietaris, el club hi ha marcat zones de trial en diverses èpoques."
   },
   {
     "id": "lugar-02",
-    "slug": "indret-fictici-b",
-    "nombre": "[DEMO] Indret fictici B",
-    "descripcion": "[DEMO] Lloc inventat per a la demostració."
+    "slug": "terrenys-del-sot-de-lalzina",
+    "nombre": "Terrenys del Sot de l'Alzina",
+    "descripcion": "Terreny del Vallès Oriental amb una esplanada per a la iniciació i un vessant de bosc amb pedra, arrels i el llit d'un torrent, on el club ha fet proves i activitats."
   },
   {
     "id": "lugar-03",
-    "slug": "espai-fictici-c",
-    "nombre": "[DEMO] Espai fictici C"
+    "slug": "placa-de-la-font-vella",
+    "nombre": "Plaça de la Font Vella"
   }
 ]

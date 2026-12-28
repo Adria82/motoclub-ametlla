@@ -1,25 +1,25 @@
 [
   {
     "id": "persona-01",
-    "slug": "persona-de-mostra-a",
-    "nombre": "[DEMO] Persona de mostra A",
-    "descripcion": "[DEMO] Pilot fictici, inventat per a la demostració."
+    "slug": "joan-vilardell-coma",
+    "nombre": "Joan Vilardell Coma",
+    "descripcion": "Pilot de trial del club des dels primers anys i membre de la primera junta. Retirat de la competició, va continuar fent de comissari de zona a les proves del club."
   },
   {
     "id": "persona-02",
-    "slug": "persona-de-mostra-b",
-    "nombre": "[DEMO] Persona de mostra B",
-    "descripcion": "[DEMO] Organitzadora fictícia d'activitats, inventada per a la demostració."
+    "slug": "montserrat-riba-casals",
+    "nombre": "Montserrat Riba Casals",
+    "descripcion": "Secretària de la primera junta i organitzadora de moltes de les sortides, els sopars i les trobades socials del club."
   },
   {
     "id": "persona-03",
-    "slug": "persona-de-mostra-c",
-    "nombre": "[DEMO] Persona de mostra C",
-    "descripcion": "[DEMO] Voluntari fictici, inventat per a la demostració."
+    "slug": "pere-comas-ferrer",
+    "nombre": "Pere Comas Ferrer",
+    "descripcion": "Soci i voluntari habitual: muntatge de zones, avituallament, inscripcions i jornades de portes obertes."
   },
   {
     "id": "persona-04",
-    "slug": "persona-de-mostra-d",
-    "nombre": "[DEMO] Persona de mostra D"
+    "slug": "enric-torrents-sala",
+    "nombre": "Enric Torrents Sala"
   }
 ]

@@ -19,7 +19,8 @@ col·leccions) en depenen; mai no depenen d'on surten les dades.
 | `enlaces.ts`                 | Adreces de les pàgines de l'arxiu (`rutaCronologia`, `rutaFichaAcontecimiento`, `rutaColeccion`): l'únic lloc.   |
 | `demo/repositorioMemoria.ts` | Repositori sobre dades en memòria (base de la demostració i dels repositoris falsos dels tests).                 |
 | `demo/repositorioDemo.ts`    | Implementació de demostració: llegeix `demo/datos/*.json` amb `import()` diferit.                                |
-| `demo/datos/`                | Dades `[DEMO]` en JSON.                                                                                          |
+| `demo/datos/`                | Dades de demostració en JSON: `[DEMO]` i contingut il·lustratiu.                                                 |
+| `demo/ilustraciones/`        | Il·lustracions SVG pròpies del contingut il·lustratiu (`ILUSTRACIONES`).                                         |
 
 ## Convenció
 
@@ -38,6 +39,16 @@ col·leccions) en depenen; mai no depenen d'on surten les dades.
 - Un element `recreacion` no es pot presentar mai com a material autèntic.
 - Les dades de demostració porten `[DEMO]` al nom principal i als textos, i
   fan servir els marcadors de posició de `compartido/tema/recursos/`.
+- Excepció: el **contingut il·lustratiu**. Els esdeveniments destacats de la
+  pàgina d'inici i totes les entitats a què fan referència tenen textos
+  versemblants però inventats, sense `[DEMO]`, i il·lustracions SVG pròpies
+  (`demo/ilustraciones/`) que imiten fotografies, cartells i documents,
+  perquè les pantalles es puguin valorar. No són fets ni material del club:
+  s'han de substituir per contingut real i verificat. La llista d'entitats és
+  tancada i és a un sol lloc (`IDS_CONTENIDO_ILUSTRATIVO`, a
+  `demo/repositorioDemo.ts`); `datosDemo.spec.ts` comprova que existeixen,
+  que no porten `[DEMO]` i que la resta sí. Les il·lustracions són SVG
+  estàtics, només amb colors de la paleta i sense contingut actiu.
 - Als tests, `montarConConectores` i `montarAplicacion` accepten
   `repositorioPatrimonio`; els repositoris falsos són a
   `tests/utilidades/patrimonio.ts`.
