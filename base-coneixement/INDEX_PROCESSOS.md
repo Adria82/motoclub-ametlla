@@ -48,3 +48,17 @@ seva data**, i ofereix tornar-la a analitzar, sobretot si té més de 30 dies.
 | Codi principal | `frontend/src/areas/gestion/componentes/IndicadorSalud.vue`, `frontend/src/compartido/api/{cliente,salud}.ts`, `frontend/vite.config.ts`, `backend/src/motoclub/main.py`, `backend/src/motoclub/modulos/auditoria_admin/aplicacion/{consultar_salud,puertos}.py`, `backend/src/motoclub/modulos/auditoria_admin/infraestructura/{http,persistencia}/salud.py`, `backend/src/motoclub/compartido/persistencia.py` |
 | Paraules clau | salut, health, /api/salud, estat, base de dades, 503, proxy, indicador, gestió |
 | Reanalitzar si canvien | els fitxers de "Codi principal", `TIEMPO_ESPERA_CONEXION_SEGUNDOS` o el contracte JSON de `/api/salud` |
+
+### PROC-002 — Consulta de la fitxa d'un esdeveniment de l'arxiu
+
+| Camp | Valor |
+|---|---|
+| Àrea | pública |
+| Mòduls | cap al backend a M1 (`patrimonio_historico` a M2) |
+| Estat | Documentat |
+| Darrera anàlisi | 2026-12-28 |
+| Resum | Un enllaç construït amb `rutaFichaAcontecimiento` porta a la ruta `ficha-acontecimiento` (`/historia/:slug`, `tituloDinamico`). `PaginaFichaAcontecimiento` rep el slug com a prop; si és invàlid o reservat, mostra la 404 sense consultar. Si no, crida `usarRepositorioPatrimonio().obtenerAcontecimiento(slug)`, i el resultat (`respuesta`, `noEncontrado` o `sinConexion`) dona l'estat de la pàgina. Al final notifica el títol (`usarTituloPagina`): pestanya i, si venia d'una navegació, anunci i focus a l'`h1`. A M1 el repositori és el de demostració (JSON `[DEMO]`); a M2 serà el de l'API, sense canviar la pàgina. |
+| Documentació | `docs/projecte/arxiu-historic.md` (Fitxa d'esdeveniment) i `docs/projecte/disseny.md` (Fitxa d'esdeveniment; Accessibilitat de la navegació) |
+| Codi principal | `frontend/src/areas/publica/rutas.ts`, `frontend/src/areas/publica/paginas/PaginaFichaAcontecimiento.vue`, `frontend/src/areas/publica/componentes/archivo/`, `frontend/src/areas/publica/componentes/RutaMigas.vue`, `frontend/src/areas/publica/patrimonio/{repositorio,enlaces,slugs,formatoFechas,relato}.ts`, `frontend/src/compartido/accesibilidad/{navegacion,tituloPagina}.ts` |
+| Paraules clau | fitxa, esdeveniment, acontecimiento, historia, slug, galeria, visor, autenticitat, recreació, títol dinàmic, no trobada |
+| Reanalitzar si canvien | els fitxers de "Codi principal", `FichaAcontecimiento` a `repositorio.ts` o la implementació del repositori que proveeix `main.ts` |

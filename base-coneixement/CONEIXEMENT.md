@@ -1,6 +1,6 @@
 # Coneixement del projecte — estat actual
 
-Última actualització: 2026-12-18
+Última actualització: 2026-12-28
 
 Aquest fitxer descriu l'estat actual del sistema. Es **reescriu** quan
 l'estat canvia: ha de ser concís i veraç. Les decisions són als ADR
@@ -48,7 +48,9 @@ Plataforma digital del Moto Club l'Ametlla: web pública amb arxiu històric,
   - Web pública amb maquetació (capçalera, navegació i peu; issue #21) a
     `/`, `/historia`, `/actividades`, `/hazte-socio`, `/actualidad`,
     `/comparte-recuerdos` (totes provisionals excepte `/`; l'última, fora de
-    la navegació, i el seu formulari és l'issue #30) i la 404.
+    la navegació, i el seu formulari és l'issue #30) i la 404. La capçalera
+    és fixa (`sticky`) excepte amb poca alçada de finestra, i el menú marca
+    també la secció de les pàgines que en pengen (#23).
   - Pàgina d'inici (issue #22): portada (titular amb lletra de pinzell i
     gra de guix, ADR-0013), accessos, introducció a l'arxiu
     amb una selecció del repositori, activitats i notícies `[DEMO]` locals
@@ -58,8 +60,7 @@ Plataforma digital del Moto Club l'Ametlla: web pública amb arxiu històric,
     logotips dels tres col·laboradors reals (Ajuntament de l'Ametlla del
     Vallès, L'Ametlla Dolça i GASGAS; autoritzats per l'usuari), amb un
     diàleg per a cadascun (`DialogoColaborador`); el contacte del peu
-    continua sent `[DEMO]`. Els enllaços a les fitxes
-    (`/historia/<slug>`) porten a la 404 fins a #23. `/socios` i `/gestion` són
+    continua sent `[DEMO]`. `/socios` i `/gestion` són
     pàgines buides, sense maquetació i sense protegir. Totes es carreguen a
     demanda. Detall a `docs/projecte/disseny.md`.
   - Tema visual Heritage Racing + Carbonet (issue #19, ADR-0012):
@@ -72,9 +73,16 @@ Plataforma digital del Moto Club l'Ametlla: web pública amb arxiu històric,
   - Contracte de dades de l'arxiu històric (issue #20) a
     `areas/publica/patrimonio/`: tipus, repositori asíncron i
     implementació de demostració amb dades `[DEMO]` en JSON carregades a
-    demanda. `main.ts` proveeix el repositori de demostració. De moment
-    només el fa servir la pàgina d'inici (#22). Detall a
+    demanda. `main.ts` proveeix el repositori de demostració. El fan servir
+    la pàgina d'inici (#22) i la fitxa d'esdeveniment. Detall a
     `docs/projecte/arxiu-historic.md`.
+  - Fitxa d'esdeveniment `/historia/<slug>` (issue #23, PROC-002):
+    `PaginaFichaAcontecimiento` i els components de
+    `areas/publica/componentes/archivo/` (data, «pendent de documentar»,
+    etiqueta d'autenticitat, targeta i visor `v-dialog` del multimèdia), amb
+    ruta de migues (`RutaMigas`). Els
+    enllaços a les col·leccions (`/historia/colecciones/<slug>`) porten a la
+    404 fins a #25, i `/historia` continua provisional fins a #24.
   - `/gestion` mostra l'estat de salut del backend (#5).
   - En desenvolupament, el proxy de Vite redirigeix `/api` cap a
     `MOTOCLUB_API_URL` (per defecte `http://127.0.0.1:8000`).
@@ -286,7 +294,21 @@ i dependències cap al domini. Detall a `CLAUDE.md` §5 i
     associen un esdeveniment real del club a una data o un lloc, i mai
     són `autentico` (ho comproven tests).
   - Les adreces de les pàgines de l'arxiu només es construeixen a
-    `patrimonio/enlaces.ts` (`rutaFichaAcontecimiento`).
+    `patrimonio/enlaces.ts` (`rutaCronologia`, `rutaFichaAcontecimiento` i
+    `rutaColeccion`).
+  - Una pàgina de detall per slug (model: `PaginaFichaAcontecimiento`) rep
+    el slug com a prop (`props: true`, perquè en sortir de la ruta no es
+    torni a carregar), el valida amb `esSlugValido` i descarta els segments
+    reservats sense consultar, i torna a carregar amb un `watch` immediat
+    del slug. Un comptador de càrregues descarta les respostes tardanes i
+    s'incrementa en desmuntar la pàgina. `noEncontrado` mostra
+    `PaginaNoEncontrada` dins de la pàgina, sense canviar l'adreça.
+  - Components de presentació de l'arxiu a
+    `areas/publica/componentes/archivo/`: `TextoFechaHistorica`,
+    `TextoPendiente`, `EtiquetaAutenticidad`, `DatosMultimedia`,
+    `TarjetaMultimedia` i `VisorMultimedia`. L'autenticitat es mostra
+    sempre amb text visible (recreació: etiqueta plena `acento` i marc
+    discontinu). Detall a `docs/projecte/disseny.md` (Fitxa d'esdeveniment).
 - **Dades de demostració locals d'una pàgina** (sense repositori, perquè el
   seu mòdul encara no existeix): un fitxer TS propi
   (`areas/publica/inicio/datosDemo.ts`), amb `[DEMO]` als textos, dates
@@ -330,6 +352,31 @@ i dependències cap al domini. Detall a `CLAUDE.md` §5 i
   anuncia la pàgina en cada canvi de camí, però no a la càrrega inicial ni
   quan només canvien la consulta o l'ancoratge. El router té un
   `scrollBehavior` (posició desada, ancoratge o a dalt; mai suau).
+- **Pàgina amb títol dinàmic** (el títol depèn de dades asíncrones): la ruta
+  porta `meta.tituloDinamico: true` i `meta.claveTitulo` genèric (títol de
+  la pestanya mentre carrega). La pàgina crida
+  `usarTituloPagina().prepararNotificacion()` en començar cada càrrega,
+  abans de cap `await`, i la funció retornada amb el títol quan el té
+  (també a no trobat i sense connexió). Llavors s'actualitza la pestanya i,
+  si venia d'una navegació, s'anuncia i s'enfoca l'`h1`. L'estat és per
+  enrutador (`WeakMap`) i identifica cada navegació, de manera que una
+  notificació d'una navegació anterior o d'una pàgina desmuntada s'ignora
+  (`compartido/accesibilidad/tituloPagina.ts`).
+- **Capçalera fixa** (`compartido/accesibilidad/cabeceraFija.ts`): la
+  capçalera crida `usarAltoCabeceraFija(ref)`, que mesura l'alçada real amb
+  `ResizeObserver` i la publica a `--mc-alto-cabecera-fija` (0 si no és
+  `sticky`/`fixed`; s'elimina en desmuntar). El document la fa servir de
+  `scroll-padding-top` i el `scrollBehavior` la resta als ancoratges
+  (`desplazamientoCabeceraFija`).
+- **Entrada activa d'una navegació** (`compartido/accesibilidad/enlaceActual.ts`):
+  coincidència exacta → `aria-current="page"`; secció per prefix de camí
+  (segment sencer, mai l'arrel) → `aria-current="true"`, amb la mateixa
+  brotxada. Cal `router-link custom` amb un `<a>` propi per controlar
+  `aria-current`.
+- **Ruta de migues** (`areas/publica/componentes/RutaMigas.vue`): rep
+  elements `{ texto, destino? }`; `nav` amb nom, `ol role="list"`, últim
+  element sense enllaç amb `aria-current="page"`, separadors `aria-hidden`.
+  Per a les pàgines de detall (fitxa i, a #25, col·leccions).
 - **Router d'un mòdul** (el model és `auditoria_admin/infraestructura/http/salud.py`):
   1. La fàbrica `crear_router_<recurs>(obtener_<cas_d_us>)` és a
      `infraestructura/http/`. Rep una dependència de FastAPI que retorna el
@@ -540,6 +587,24 @@ decisions pendents: `docs/projecte/arquitectura.md` §12.)
   `document` (`.v-overlay--active`).
 - **Fons als components:** un test prohibeix `background:`; cal fer servir
   `background-color`.
+- **Marge dels `<p>`:** Vuetify 4 no el reinicia (1em del navegador). Dins
+  d'una graella o un flex amb `gap`, dobla l'espai: cal posar-lo a zero al
+  component.
+- **Mesurar a 360 px amb Edge headless:** l'HTML amb l'`iframe` s'ha de
+  servir des del mateix origen que l'aplicació (p. ex. copiat temporalment a
+  `dist/` amb `vite preview`); des de `file://`, l'`iframe` surt buit.
+- **`watch(..., { immediate: true })` al `setup`:** s'executa en declarar-lo.
+  Si fa servir constants (`const`) declarades més avall, falla per la zona
+  morta temporal: el `watch` va al final.
+- **`scrollBehavior` i capçalera fixa:** vue-router va a l'ancoratge amb
+  `window.scrollTo`, que no respecta `scroll-padding-top`: cal retornar
+  `{ el, top: <alçada> }`. `scrollIntoView` (enllaç de salt) sí que el
+  respecta.
+- **`aria-current` en un `router-link` no `custom`:** un `aria-current`
+  passat com a atribut sobreescriu el del `router-link`, i un `undefined`
+  l'elimina. Per decidir-lo a mà, `router-link custom`.
+- **Primera càrrega d'una pàgina diferida en un test:** després d'un clic, un
+  sol `flushPromises` no n'hi ha prou; cal `vi.waitFor`.
 
 ## 9. Regles de negoci
 
@@ -574,3 +639,4 @@ decisions pendents: `docs/projecte/arquitectura.md` §12.)
 | 2026-12-03 | M1 | Maquetació pública, rutes provisionals i accessibilitat de la navegació (#21) |
 | 2026-12-12 | M1 | Contracte de dades de l'arxiu històric, repositori injectat i dades `[DEMO]` (#20) |
 | 2026-12-12 | M1 | Pàgina d'inici, destacats de l'arxiu i ruta provisional `/comparte-recuerdos` (#22); Kaushan Script i gra de guix al titular (ADR-0013 i ADR-0014); textures en mosaic real, gra de carbonet, vinyeta i pinzellades vermelles a la portada, i vermell `acento` del tema fosc a `#FF5C5C` |
+| 2026-12-28 | M1 | Fitxa d'esdeveniment `/historia/<slug>` amb galeria i visor accessibles, distinció d'autenticitat, mecanisme comú de títol dinàmic, ruta de migues, capçalera pública fixa i secció activa al menú (#23) |
