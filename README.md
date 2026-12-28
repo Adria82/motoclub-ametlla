@@ -6,11 +6,18 @@ socis i gestió interna.
 
 ## Estat
 
-**M0 Fonaments.** El repositori conté el mètode de treball, la
-documentació, l'esquelet del backend, PostgreSQL local amb migracions i
-l'esquelet del frontend amb les tres àrees. Frontend i backend estan
-connectats per un endpoint de salut
+**M1 Prototip visual.** Sobre els fonaments de M0 (mètode de treball,
+documentació, esquelet del backend amb PostgreSQL i migracions, i frontend
+amb les tres àrees connectat per un endpoint de salut), la web pública té el
+tema Heritage Racing + Carbonet, la pàgina d'inici i l'arxiu històric
+navegable (cronologia, fitxes i col·leccions) amb dades de demostració
 ([pla de treball](docs/projecte/pla-de-treball.md)).
+
+**Previsualització del prototip:**
+<https://adria82.github.io/motoclub-ametlla/>. És el frontend amb dades de
+demostració, sense backend, i s'actualitza a cada fusió a `main`
+([ADR-0016](docs/adr/0016-previsualitzacio-del-prototip-a-github-pages.md)).
+El contingut és inventat o il·lustratiu: no és la web del club.
 
 ## Documentació
 
@@ -162,7 +169,15 @@ npm run lint           # ESLint (inclou la regla de textos sense traduir)
 npm run format:check   # format amb Prettier (npm run format el corregeix)
 npm test               # tests amb Vitest
 npm run build          # comprovació de tipus (vue-tsc) i build a dist/
+npm run build:previsualizacion    # build de la previsualització de GitHub Pages
+npm run preview:previsualizacion  # serveix-la a http://localhost:4173/motoclub-ametlla/
 ```
+
+La compilació de previsualització és la que publica
+`.github/workflows/pages.yml`: base `/motoclub-ametlla/`, avís de prototip a
+totes les pàgines, `noindex`, un `404.html` per a les rutes i cap crida a
+l'API. El CI la comprova a cada PR. Perquè es publiqui, el repositori ha de
+tenir Settings → Pages → Source: «GitHub Actions».
 
 Les pàgines són `/` (pública), `/socios` i `/gestion`. Cap text visible no
 s'escriu directament als components: els textos en català són a
