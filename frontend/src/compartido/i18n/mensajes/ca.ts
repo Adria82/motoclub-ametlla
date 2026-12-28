@@ -117,8 +117,50 @@ export default {
     compartirRecuerdos: {
       titulo: 'Comparteix els teus records',
     },
+    // Cronologia de l'arxiu (`areas/publica/paginas/PaginaCronologia.vue`).
     historia: {
       titulo: 'La nostra història',
+      antetitulo: 'Arxiu històric',
+      introduccion:
+        "Recorre la història del club dècada a dècada: competicions, activitats socials, concentracions i fites. Tria una dècada i, si vols, filtra pel tipus d'esdeveniment. Cada esdeveniment té la seva fitxa.",
+      decadas: {
+        // Nom de la `nav` de la tira de dècades.
+        etiqueta: 'Dècades',
+        // Nom accessible de cada dècada (el text visible és l'any, `{decada}`)
+        // i títol de la secció de la dècada mostrada. A la vista de totes les
+        // dècades, també és l'etiqueta de cada grup de l'índex d'anys.
+        decada: 'Dècada del {decada}',
+        // Primera entrada de la tira (`decada=todas`): text visible i nom
+        // accessible (que conté el text visible).
+        todas: 'Totes',
+        todasEtiqueta: 'Totes les dècades',
+      },
+      filtros: {
+        titulo: "Tipus d'esdeveniment",
+        ayuda: 'Sense cap tipus marcat, es mostren tots.',
+      },
+      anios: {
+        // Nom de la `nav` de l'índex d'anys de la dècada mostrada.
+        etiqueta: 'Anys de la dècada del {decada}',
+        // Nom de la `nav` de l'índex d'anys agrupat per dècada (vista de totes).
+        etiquetaTodas: 'Anys de totes les dècades',
+      },
+      estado: {
+        cargando: 'Carregant la cronologia…',
+        sinConexion: "No s'ha pogut carregar la cronologia. Torna-ho a provar d'aquí a una estona.",
+        // Resultat de la dècada mostrada (també s'anuncia en canviar de
+        // dècada o de filtre).
+        resumen: 'Dècada del {decada}: {n} esdeveniment. | Dècada del {decada}: {n} esdeveniments.',
+        // Resultat de la vista de totes les dècades.
+        resumenTodas:
+          'Totes les dècades: {n} esdeveniment. | Totes les dècades: {n} esdeveniments.',
+        archivoVacio: "Encara no hi ha cap esdeveniment a l'arxiu.",
+        sinResultadosTipos: "No hi ha cap esdeveniment dels tipus marcats a l'arxiu.",
+        decadaVacia: 'No hi ha cap esdeveniment a la dècada del {decada}. Tria una altra dècada.',
+        decadaVaciaTipos:
+          'No hi ha cap esdeveniment dels tipus marcats a la dècada del {decada}. Tria una altra dècada o canvia els filtres.',
+      },
+      reintentar: 'Torna-ho a provar',
     },
     // Etiquetes de l'arxiu històric (`areas/publica/patrimonio/tipos.ts`).
     patrimonio: {

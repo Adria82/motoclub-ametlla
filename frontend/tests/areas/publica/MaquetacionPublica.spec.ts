@@ -274,7 +274,8 @@ describe('MaquetacionPublica', () => {
     })
 
     it('el menú es tanca, sense moure el focus, quan el focus surt de la navegació', async () => {
-      const { envoltorio } = await montarAplicacion('/historia')
+      // Una pàgina amb un enllaç al contingut des del primer moment.
+      const { envoltorio } = await montarAplicacion('/actividades')
       const boton = envoltorio.get('[data-prueba="boton-menu"]')
       await boton.trigger('click')
       envoltorio.get<HTMLElement>('[data-prueba="enlace-actividades"]').element.focus()

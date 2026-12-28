@@ -4,7 +4,6 @@ import { montarAplicacion } from '../../utilidades/montar'
 
 describe('PaginaEnConstruccion', () => {
   it.each([
-    ['/historia', 'La nostra història'],
     ['/actividades', 'Activitats'],
     ['/hazte-socio', 'Fes-te soci'],
     ['/actualidad', 'Actualitat'],

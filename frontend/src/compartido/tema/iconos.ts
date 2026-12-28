@@ -17,6 +17,7 @@ import {
   mdiBookOpenPageVariant,
   mdiCalendarMonth,
   mdiCardAccountDetails,
+  mdiCheck,
   mdiCheckDecagramOutline,
   mdiChevronLeft,
   mdiChevronRight,
@@ -68,6 +69,8 @@ export const ICONOS = {
   retroceder: mdiChevronLeft,
   /** Material de l'arxiu amb l'autenticitat sense verificar (amb el text de l'etiqueta). */
   sinVerificar: mdiHelpCircleOutline,
+  /** Opció seleccionada (botó commutador premut; sempre amb el text del botó). */
+  seleccionado: mdiCheck,
   /** Socis i famílies. */
   socios: mdiAccountGroup,
   /** Passar al tema clar (commutador de tema). */

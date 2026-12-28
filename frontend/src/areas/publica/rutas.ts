@@ -4,7 +4,7 @@
 // navegació i peu). Les àrees de socis i de gestió en queden fora.
 import type { RouteRecordRaw } from 'vue-router'
 
-import { RUTA_NO_ENCONTRADA } from './nombresRutas'
+import { RUTA_CRONOLOGIA, RUTA_NO_ENCONTRADA } from './nombresRutas'
 
 /** Pàgina provisional de les seccions que encara no estan fetes. */
 const PaginaEnConstruccion = () => import('./paginas/PaginaEnConstruccion.vue')
@@ -22,11 +22,20 @@ export const rutasPublica: RouteRecordRaw[] = [
         meta: { claveTitulo: 'publica.titulo' },
       },
       {
-        // La substituirà la pàgina de la història del club.
+        // Cronologia de l'arxiu. L'adreça porta la dècada, els filtres i
+        // l'ancoratge, i es construeix amb `rutaCronologia`
+        // (`patrimonio/enlaces.ts`). El contingut arriba del repositori: el
+        // desplaçament (tornar enrere, ancoratge) espera que la pàgina l'hagi
+        // pintat (`desplazamientoDiferido`), i en canviar de dècada o de filtre
+        // la finestra no es mou (`conservarDesplazamientoEnConsulta`).
         path: 'historia',
-        name: 'historia',
-        component: PaginaEnConstruccion,
-        meta: { claveTitulo: 'publica.historia.titulo' },
+        name: RUTA_CRONOLOGIA,
+        component: () => import('./paginas/PaginaCronologia.vue'),
+        meta: {
+          claveTitulo: 'publica.historia.titulo',
+          desplazamientoDiferido: true,
+          conservarDesplazamientoEnConsulta: true,
+        },
       },
       {
         // Fitxa d'un esdeveniment de l'arxiu. L'adreça es construeix amb

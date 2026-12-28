@@ -15,6 +15,13 @@
 //   nostra història › <títol>». Mentre carrega o sense connexió, l'últim
 //   element és el títol genèric (el de l'`h1`); a no trobat no es mostra (la
 //   pàgina no trobada té la seva pròpia sortida a l'inici).
+// - «La nostra història» torna a la cronologia, a la dècada de l'esdeveniment
+//   i ancorada a la seva targeta (`rutaCronologiaDeAcontecimiento`). Si s'hi ha
+//   arribat des de la cronologia, l'estat de l'historial porta la consulta
+//   d'origen (`leerEstadoHistorialCronologia`, validada) i se'n conserven els
+//   filtres si l'esdeveniment hi encaixa; si mostrava totes les dècades
+//   (`decada=todas`), hi torna en lloc de la dècada de l'esdeveniment.
+//   L'anterior i el següent propaguen aquest estat a la fitxa següent.
 // - El títol de la pàgina és el de l'esdeveniment (`meta.tituloDinamico`): es
 //   notifica quan les dades són a punt (`usarTituloPagina`), que el posa a la
 //   pestanya i, si s'hi ha arribat navegant, l'anuncia i enfoca l'`h1`. Un
@@ -34,8 +41,9 @@
 //   documents. Una llista buida no es mostra. El visor recorre els elements
 //   en l'ordre de la pàgina (la principal, les fotografies i els documents)
 //   i, en tancar-se, torna el focus a la miniatura que l'ha obert.
-import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
 
 import { enfocarTituloPrincipal } from '@/compartido/accesibilidad/navegacion'
 import { usarTituloPagina } from '@/compartido/accesibilidad/tituloPagina'
@@ -48,8 +56,15 @@ import TarjetaMultimedia from '../componentes/archivo/TarjetaMultimedia.vue'
 import TextoFechaHistorica from '../componentes/archivo/TextoFechaHistorica.vue'
 import TextoPendiente from '../componentes/archivo/TextoPendiente.vue'
 import VisorMultimedia from '../componentes/archivo/VisorMultimedia.vue'
-import { rutaColeccion, rutaCronologia, rutaFichaAcontecimiento } from '../patrimonio/enlaces'
-import { claveAnioHistorico, claveTipoAcontecimiento } from '../patrimonio/etiquetas'
+import {
+  type ConsultaCronologia,
+  destinoFichaAcontecimiento,
+  leerEstadoHistorialCronologia,
+  rutaColeccion,
+  rutaCronologia,
+  rutaCronologiaDeAcontecimiento,
+} from '../patrimonio/enlaces'
+import { claveTipoAcontecimiento } from '../patrimonio/etiquetas'
 import { usarRepositorioPatrimonio } from '../patrimonio/inyeccion'
 import { parrafosRelato } from '../patrimonio/relato'
 import type { FichaAcontecimiento } from '../patrimonio/repositorio'
@@ -71,6 +86,7 @@ type Estado =
 const CLAVE_TITULO_GENERICO = 'publica.fichaAcontecimiento.titulo'
 
 const repositorio = usarRepositorioPatrimonio()
+const enrutador = useRouter()
 const { prepararNotificacion } = usarTituloPagina()
 const { t } = useI18n()
 const claseTextura = usarTexturaTema()
@@ -80,6 +96,11 @@ const estado = ref<Estado>({ tipo: 'cargando' })
 const reintentando = ref(false)
 /** Número de la darrera càrrega: les respostes de càrregues anteriors s'ignoren. */
 let ultimaCarga = 0
+/**
+ * Consulta de la cronologia des d'on s'ha arribat a la fitxa (estat de
+ * l'historial de la navegació), o `null` (entrada directa, pestanya nova…).
+ */
+const consultaOrigen = shallowRef<ConsultaCronologia | null>(null)
 
 // En desmuntar-se, cap càrrega en curs no pot canviar res, tampoc el focus
 // d'un reintent (que seria el d'una altra pàgina).
@@ -97,6 +118,9 @@ async function cargar(reintento = false) {
   const carga = ++ultimaCarga
   const notificar = prepararNotificacion()
   const slug = props.slug
+  if (!reintento) {
+    consultaOrigen.value = leerEstadoHistorialCronologia(enrutador.options.history.state)
+  }
   if (!esSlugValido(slug) || SEGMENTOS_RESERVADOS_HISTORIA.includes(slug)) {
     reintentando.value = false
     estado.value = { tipo: 'noEncontrado' }
@@ -145,13 +169,26 @@ function reintentar() {
 const ficha = computed(() => (estado.value.tipo === 'listo' ? estado.value.ficha : null))
 
 /**
+ * Adreça de la cronologia de la ruta de migues: amb la fitxa, la dècada de
+ * l'esdeveniment (o totes, si la consulta d'origen les mostrava) ancorada a
+ * la seva targeta (amb els filtres d'origen, si hi encaixa); mentre carrega
+ * o sense connexió, la consulta d'origen, si n'hi ha.
+ */
+const destinoCronologia = computed(() => {
+  if (ficha.value !== null) {
+    return rutaCronologiaDeAcontecimiento(ficha.value.acontecimiento, consultaOrigen.value)
+  }
+  return rutaCronologia(consultaOrigen.value ?? {})
+})
+
+/**
  * Ruta de migues: inici, la cronologia i la fitxa. Mentre carrega o sense
  * connexió, l'últim element és el títol genèric (el mateix que l'`h1`), de
  * manera que la ruta no canvia de forma i ja permet sortir cap amunt.
  */
 const migas = computed<ElementoMiga[]>(() => [
   { texto: t('publica.titulo'), destino: { name: 'inicio' } },
-  { texto: t('publica.historia.titulo'), destino: rutaCronologia() },
+  { texto: t('publica.historia.titulo'), destino: destinoCronologia.value },
   { texto: ficha.value?.acontecimiento.titulo ?? t(CLAVE_TITULO_GENERICO) },
 ])
 
@@ -476,7 +513,7 @@ watch(
           <ul class="ficha-acontecimiento__cronologia" role="list">
             <li v-if="ficha.anterior" class="ficha-acontecimiento__paso">
               <router-link
-                :to="rutaFichaAcontecimiento(ficha.anterior.slug)"
+                :to="destinoFichaAcontecimiento(ficha.anterior.slug, consultaOrigen)"
                 rel="prev"
                 class="ficha-acontecimiento__enlace-paso bg-surface"
                 data-prueba="ficha-anterior"
@@ -486,9 +523,11 @@ watch(
                   {{ $t('publica.fichaAcontecimiento.cronologia.anterior') }}
                 </span>
                 {{ ' ' }}
-                <span class="ficha-acontecimiento__anio-paso texto-titular">{{
-                  $t(claveAnioHistorico(ficha.anterior.fecha), { anio: ficha.anterior.fecha.anio })
-                }}</span>
+                <TextoFechaHistorica
+                  :fecha="ficha.anterior.fecha"
+                  solo-anio
+                  class="ficha-acontecimiento__anio-paso texto-titular"
+                />
                 {{ ' ' }}
                 <span class="ficha-acontecimiento__titulo-paso">{{ ficha.anterior.titulo }}</span>
               </router-link>
@@ -498,7 +537,7 @@ watch(
               class="ficha-acontecimiento__paso ficha-acontecimiento__paso--siguiente"
             >
               <router-link
-                :to="rutaFichaAcontecimiento(ficha.siguiente.slug)"
+                :to="destinoFichaAcontecimiento(ficha.siguiente.slug, consultaOrigen)"
                 rel="next"
                 class="ficha-acontecimiento__enlace-paso bg-surface"
                 data-prueba="ficha-siguiente"
@@ -508,11 +547,11 @@ watch(
                   <v-icon :icon="ICONOS.avanzar" size="small" />
                 </span>
                 {{ ' ' }}
-                <span class="ficha-acontecimiento__anio-paso texto-titular">{{
-                  $t(claveAnioHistorico(ficha.siguiente.fecha), {
-                    anio: ficha.siguiente.fecha.anio,
-                  })
-                }}</span>
+                <TextoFechaHistorica
+                  :fecha="ficha.siguiente.fecha"
+                  solo-anio
+                  class="ficha-acontecimiento__anio-paso texto-titular"
+                />
                 {{ ' ' }}
                 <span class="ficha-acontecimiento__titulo-paso">{{ ficha.siguiente.titulo }}</span>
               </router-link>

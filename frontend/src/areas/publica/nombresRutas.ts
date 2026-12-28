@@ -9,3 +9,10 @@
  * `/actividades/no-existeix`).
  */
 export const RUTA_NO_ENCONTRADA = 'no-encontrada'
+
+/**
+ * Cronologia de l'arxiu (`/historia`). La pàgina la consulta per saber si la
+ * ruta vigent encara és la seva (en sortir-ne, la ruta canvia abans que es
+ * desmunti).
+ */
+export const RUTA_CRONOLOGIA = 'historia'
