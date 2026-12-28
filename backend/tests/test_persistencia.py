@@ -74,6 +74,14 @@ def test_la_fabrica_de_sesiones_usa_el_motor(motor: Engine) -> None:
         assert sesion.get_bind() is motor
 
 
+def test_la_fabrica_de_sesiones_no_caduca_los_objetos_al_confirmar(
+    motor: Engine,
+) -> None:
+    # Els casos d'ús construeixen els DTO després de `confirmar()`.
+    with crear_fabrica_sesiones(motor)() as sesion:
+        assert sesion.expire_on_commit is False
+
+
 def test_la_base_declarativa_usa_la_convencion_de_nombres() -> None:
     convencion = Base.metadata.naming_convention
 

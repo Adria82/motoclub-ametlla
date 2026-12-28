@@ -6,6 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine
 from sqlalchemy.engine import URL, make_url
+from sqlalchemy.orm import sessionmaker
 
 from motoclub.compartido.configuracion import Configuracion, Entorno
 from motoclub.main import PREFIJO_API, TITULO_API, VERSION_API, crear_aplicacion
@@ -55,7 +56,7 @@ def test_la_instancia_app_se_importa() -> None:
     assert app.title == TITULO_API
 
 
-def test_el_ciclo_de_vida_crea_y_libera_el_motor_sin_conectar() -> None:
+def test_el_ciclo_de_vida_crea_el_motor_y_las_sesiones_sin_conectar() -> None:
     # La URL de conftest no té servidor: l'API ha d'arrencar igualment.
     aplicacion = crear_aplicacion(Configuracion())
 
@@ -63,6 +64,11 @@ def test_el_ciclo_de_vida_crea_y_libera_el_motor_sin_conectar() -> None:
         motor = aplicacion.state.motor
         assert isinstance(motor, Engine)
         assert motor.pool.checkedout() == 0
+        fabrica = aplicacion.state.fabrica_sesiones
+        assert isinstance(fabrica, sessionmaker)
+        with fabrica() as sesion:
+            assert sesion.get_bind() is motor
+            assert sesion.expire_on_commit is False
         assert cliente.get("/openapi.json").status_code == 200
 
 

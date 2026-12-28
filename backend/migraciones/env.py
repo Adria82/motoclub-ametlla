@@ -7,6 +7,14 @@ Fa de segona arrel de composició, només per a l'esquema de la base de dades:
   s'escriu mai als missatges ni als registres.
 - Les metadades de referència per a `--autogenerate` són les de
   `motoclub.compartido.persistencia.Base`, que comparteixen tots els models.
+- Cada mòdul té el seu esquema de PostgreSQL (ADR-0017). Alembic treballa amb
+  diversos esquemes (`include_schemas=True`), però només compara els que
+  apareixen a les taules de `Base.metadata` i l'esquema per defecte
+  (`public`, on queda `alembic_version`). Així `--autogenerate` no proposa
+  esborrar res d'esquemes aliens. Els noms dels esquemes surten de les
+  taules: ni aquest fitxer ni `compartido` no coneixen els noms dels mòduls.
+  `--autogenerate` no crea esquemes: la primera migració de cada mòdul l'ha
+  de crear (`CREATE SCHEMA`) i esborrar (`DROP SCHEMA`) explícitament.
 
 Aquest fitxer és fora del paquet `motoclub` i, per tant, fora dels contractes
 d'import-linter. Pot importar la `infraestructura` dels mòduls, com
@@ -23,7 +31,11 @@ from pydantic import ValidationError
 from sqlalchemy.exc import OperationalError
 
 from motoclub.compartido.configuracion import Configuracion
-from motoclub.compartido.persistencia import Base, crear_motor
+from motoclub.compartido.persistencia import (
+    Base,
+    crear_filtro_esquemas,
+    crear_motor,
+)
 
 # Models ORM dels mòduls: perquè `--autogenerate` els vegi, cal importar-los
 # aquí (registren les seves taules a `Base.metadata` en importar-se). Quan un
@@ -52,6 +64,10 @@ if context.config.cmd_opts is not None:
 
 metadatos_objetivo = Base.metadata
 
+# Filtre `include_name`: només els esquemes de `Base.metadata` i el per defecte
+# (vegeu `crear_filtro_esquemas`, que en té els tests).
+incluir_nombre = crear_filtro_esquemas(metadatos_objetivo)
+
 
 def _leer_configuracion() -> Configuracion:
     """Llegeix la configuració o atura Alembic amb un missatge entenedor."""
@@ -70,6 +86,8 @@ def ejecutar_migraciones_offline() -> None:
     context.configure(
         url=configuracion.base_datos_url.get_secret_value(),
         target_metadata=metadatos_objetivo,
+        include_schemas=True,
+        include_name=incluir_nombre,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
     )
@@ -91,7 +109,12 @@ def ejecutar_migraciones_online() -> None:
                 f"No s'ha pogut connectar a PostgreSQL ({motivo}). {AYUDA_CONEXION}"
             ) from None
         with conexion:
-            context.configure(connection=conexion, target_metadata=metadatos_objetivo)
+            context.configure(
+                connection=conexion,
+                target_metadata=metadatos_objetivo,
+                include_schemas=True,
+                include_name=incluir_nombre,
+            )
             with context.begin_transaction():
                 context.run_migrations()
     finally:

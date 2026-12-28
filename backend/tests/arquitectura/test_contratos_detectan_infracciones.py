@@ -315,6 +315,19 @@ PERMITIDOS = [
         ),
         id="capas-internas-a-su-dominio-y-a-compartido-puro",
     ),
+    pytest.param(
+        (
+            Inyeccion(
+                f"{A}.dominio",
+                "from motoclub.compartido.unidad_de_trabajo import UnidadDeTrabajo",
+            ),
+            Inyeccion(
+                f"{A}.aplicacion",
+                "from motoclub.compartido.unidad_de_trabajo import UnidadDeTrabajo",
+            ),
+        ),
+        id="capas-internas-al-puerto-de-unidad-de-trabajo",
+    ),
 ]
 
 
@@ -403,6 +416,10 @@ def test_la_lista_blanca_admite_la_biblioteca_estandar(
             Inyeccion(f"{A}.dominio", "import dataclasses, enum, json"),
             Inyeccion(f"{A}.aplicacion", "from collections.abc import Callable"),
             Inyeccion(f"{A}.aplicacion", "import typing"),
+            Inyeccion(
+                f"{A}.aplicacion",
+                "from motoclub.compartido.unidad_de_trabajo import UnidadDeTrabajo",
+            ),
         ),
     )
 
