@@ -38,7 +38,7 @@
 import { computed, ref, useTemplateRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
-import { RUTA_NO_ENCONTRADA } from '@/areas/publica/nombresRutas'
+import { RUTA_CRONOLOGIA, RUTA_NO_ENCONTRADA } from '@/areas/publica/nombresRutas'
 
 import { usarAltoCabeceraFija } from '@/compartido/accesibilidad/cabeceraFija'
 import {
@@ -55,7 +55,7 @@ import { usarTexturaTema } from '@/compartido/tema/usarTexturaTema'
 /** Entrades de la navegació principal, en ordre. */
 const ENLACES = [
   { nombreRuta: 'inicio', claveTexto: 'publica.titulo' },
-  { nombreRuta: 'historia', claveTexto: 'publica.historia.titulo' },
+  { nombreRuta: RUTA_CRONOLOGIA, claveTexto: 'publica.historia.titulo' },
   { nombreRuta: 'actividades', claveTexto: 'publica.actividades.titulo' },
   { nombreRuta: 'hazte-socio', claveTexto: 'publica.hazteSocio.titulo' },
   { nombreRuta: 'actualidad', claveTexto: 'publica.actualidad.titulo' },
