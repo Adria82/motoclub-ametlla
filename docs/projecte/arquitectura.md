@@ -317,6 +317,19 @@ qualitat i seguretat, gestió de migracions, monitoratge i procediments de
 recuperació. El proveïdor d'allotjament i la infraestructura definitiva es
 decidiran segons necessitats, cost i seguretat.
 
+Mentrestant, el prototip visual es publica com a **previsualització
+estàtica** a GitHub Pages
+([ADR-0016](../adr/0016-previsualitzacio-del-prototip-a-github-pages.md)):
+
+- Adreça: `https://adria82.github.io/motoclub-ametlla/`.
+- La publica el workflow `.github/workflows/pages.yml` a cada push a
+  `main`. El job `frontend` del CI comprova als PR que la compilació
+  publicada (`npm run build:previsualizacion`) funciona.
+- És només el frontend, sense backend: no crida l'API, mostra un avís de
+  prototip a totes les pàgines i no s'indexa als cercadors (`noindex`).
+- No té capçaleres de seguretat pròpies (TD-015). No és l'allotjament de
+  producció.
+
 ## 11. Estratègia d'implementació
 
 El desenvolupament és incremental. Les fites i els seus issues són al

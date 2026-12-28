@@ -68,5 +68,6 @@ nav:
       - ADR-0013 Tipografia de pinzell del titular: adr/0013-tipografia-de-pinzell-del-titular.md
       - ADR-0014 Criteri de contrast del gra de guix: adr/0014-criteri-de-contrast-del-gra-de-guix.md
       - ADR-0015 Contingut il·lustratiu dels destacats: adr/0015-contingut-il-lustratiu-dels-destacats.md
+      - ADR-0016 Previsualització a GitHub Pages: adr/0016-previsualitzacio-del-prototip-a-github-pages.md
       - Plantilla: adr/plantilla.md
   - Com contribuir: contribuir.md

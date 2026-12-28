@@ -595,6 +595,25 @@ Val per a les tres àrees (`NavegacionAccesible` i `ContenidoPrincipal`, a
 - El focus dels controls de la capçalera és un contorn `acento` de 2 px.
 - Landmarks: `header`, `nav`, `main` i `footer`; cap no és dins del `main`.
 
+## Avís de prototip
+
+Només a la compilació de previsualització
+([ADR-0016](../adr/0016-previsualitzacio-del-prototip-a-github-pages.md)),
+`App.vue` mostra `AvisoPrevisualizacion` (`frontend/src/compartido/componentes/`)
+a dalt de totes les pàgines de les tres àrees, també la 404:
+
+- Text: «**Prototip** amb dades de demostració: els textos, les persones i
+  les imatges són inventats o il·lustratius». «Prototip» va en una etiqueta
+  `rojo-club`, i la franja és `crema-club` amb una línia inferior vermella.
+  Les dues parelles de colors estan provades com a AA als dos temes.
+- És un `aside` amb nom («Avís de prototip»), fora del `main`, sense
+  `aria-live` i sense cap element enfocable: l'enllaç «Salta al contingut»
+  continua sent el primer element enfocable.
+- Va abans de la capçalera i no és fix: la capçalera continua sent fixa i en
+  mesura l'alçada igual que sense avís.
+- Si el mode és la previsualització ho decideix només `esPrevisualizacion()`
+  (`frontend/src/compartido/entorno.ts`).
+
 ## Recursos externs
 
 L'aplicació no fa cap petició a un domini extern per carregar fonts, icones
