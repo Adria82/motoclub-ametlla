@@ -1,0 +1,76 @@
+# Publica el prototip estàtic del frontend (compilació de previsualització,
+# `npm run build:previsualizacion`) a GitHub Pages, a
+# https://adria82.github.io/motoclub-ametlla/, a cada push a main. També es
+# pot llançar a mà des de la pestanya Actions. Als PR, el job `frontend` de
+# ci.yml ja valida la mateixa compilació, per això aquest workflow no s'hi
+# executa ni és un check obligatori.
+#
+# El prototip no té backend: només conté dades de demostració i porta un avís
+# global, `noindex` i un 404.html per a les rutes de l'historial (vegeu
+# frontend/configuracion/previsualizacion.ts).
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Una sola publicació alhora. No es cancel·la la que està en curs, perquè una
+# publicació a mitges no deixi Pages en un estat inconsistent: la nova espera.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+# Permisos mínims per defecte; cada job declara els que necessita
+permissions:
+  contents: read
+
+jobs:
+  # Compila el prototip amb les mateixes ordres que en local (README.md) i el
+  # puja com a artefacte de Pages. La versió de Node és la de frontend/.nvmrc
+  compilar:
+    runs-on: ubuntu-latest
+    # `configure-pages` consulta l'API de Pages per comprovar-ne la
+    # configuració, i això demana el permís de lectura de Pages
+    permissions:
+      contents: read
+      pages: read
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Memòria cau de npm amb package-lock.json com a clau
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      # Inclou la comprovació de tipus (vue-tsc --build)
+      - run: npm run build:previsualizacion
+      # Comprova que Pages està configurat per publicar des d'Actions
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: frontend/dist
+
+  # Publica l'artefacte. És l'únic job amb permís d'escriptura a Pages i el
+  # testimoni OIDC que exigeix actions/deploy-pages
+  publicar:
+    needs: compilar
+    # Defensa en profunditat: un llançament manual (`workflow_dispatch`) des
+    # d'una altra branca no publica res; només es publica des de main
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publicacion.outputs.page_url }}
+    steps:
+      - id: publicacion
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

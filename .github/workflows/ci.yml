@@ -123,3 +123,6 @@ jobs:
       - run: npm test
       # Inclou la comprovació de tipus (vue-tsc --build)
       - run: npm run build
+      # Compilació de previsualització (prototip sense backend): valida als PR
+      # el mateix que pages.yml publica a GitHub Pages en arribar a main
+      - run: npm run build:previsualizacion
