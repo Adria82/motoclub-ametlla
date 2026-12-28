@@ -17,14 +17,18 @@ import {
   mdiBookOpenPageVariant,
   mdiCalendarMonth,
   mdiCardAccountDetails,
+  mdiCheckDecagramOutline,
+  mdiChevronLeft,
   mdiChevronRight,
   mdiClose,
   mdiEmailOutline,
+  mdiHelpCircleOutline,
   mdiImageMultiple,
   mdiMapMarker,
   mdiMenu,
   mdiMotorbike,
   mdiNewspaperVariantOutline,
+  mdiPaletteOutline,
   mdiWeatherNight,
   mdiWeatherSunny,
 } from '@mdi/js'
@@ -34,7 +38,9 @@ export const ICONOS = {
   actividades: mdiCalendarMonth,
   /** Arxiu històric. */
   archivo: mdiArchive,
-  /** Avançar o anar a un detall (enllaços "Veure més"). */
+  /** Material autèntic de l'arxiu (sempre amb el text de l'etiqueta). */
+  autentico: mdiCheckDecagramOutline,
+  /** Avançar o anar a un detall (enllaços "Veure més", element següent). */
   avanzar: mdiChevronRight,
   /** Carnet digital i àrea de socis. */
   carnet: mdiCardAccountDetails,
@@ -54,8 +60,14 @@ export const ICONOS = {
   moto: mdiMotorbike,
   /** Notícies i actualitat. */
   noticias: mdiNewspaperVariantOutline,
+  /** Recreació artística de l'arxiu (sempre amb el text de l'etiqueta). */
+  recreacion: mdiPaletteOutline,
   /** Records i material històric que aporten els socis. */
   recuerdos: mdiImageMultiple,
+  /** Retrocedir (element o esdeveniment anterior). */
+  retroceder: mdiChevronLeft,
+  /** Material de l'arxiu amb l'autenticitat sense verificar (amb el text de l'etiqueta). */
+  sinVerificar: mdiHelpCircleOutline,
   /** Socis i famílies. */
   socios: mdiAccountGroup,
   /** Passar al tema clar (commutador de tema). */

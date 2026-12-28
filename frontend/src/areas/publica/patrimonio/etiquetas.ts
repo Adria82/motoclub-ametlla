@@ -28,5 +28,16 @@ export function claveAnioHistorico(fecha: FechaHistorica): string {
   return `${PREFIJO}.fecha.${fecha.aproximada ? 'anioAproximado' : 'anio'}`
 }
 
+/**
+ * Clau del text d'una data històrica sencera, que rep el paràmetre `fecha`
+ * (el text de `textoFechaHistorica`, a `formatoFechas.ts`): la data sola o,
+ * si és aproximada, "cap al <any>" (només any) o "<data> (data aproximada)"
+ * (amb mes; "cap al abril" no seria correcte).
+ */
+export function claveFechaCompleta(fecha: FechaHistorica): string {
+  if (!fecha.aproximada) return `${PREFIJO}.fecha.completa`
+  return `${PREFIJO}.fecha.${fecha.mes === undefined ? 'completaAproximadaAnio' : 'completaAproximada'}`
+}
+
 /** Clau del text que substitueix un camp pendent de documentar. */
 export const CLAVE_PENDIENTE_DOCUMENTAR = `${PREFIJO}.pendienteDocumentar`

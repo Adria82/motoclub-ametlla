@@ -27,6 +27,22 @@ export const rutasPublica: RouteRecordRaw[] = [
         meta: { claveTitulo: 'publica.historia.titulo' },
       },
       {
+        // Fitxa d'un esdeveniment de l'arxiu. L'adreça es construeix amb
+        // `rutaFichaAcontecimiento` (`patrimonio/enlaces.ts`) i el slug arriba
+        // a la pàgina com a prop. El títol és el de l'esdeveniment
+        // (`tituloDinamico`): mentre carrega, el genèric.
+        //
+        // `colecciones` és un segment reservat (`SEGMENTOS_RESERVADOS_HISTORIA`):
+        // l'issue #25 hi ha de declarar `historia/colecciones` (i
+        // `historia/colecciones/:slug`), rutes estàtiques més específiques que
+        // aquesta, que Vue Router prova abans.
+        path: 'historia/:slug',
+        name: 'ficha-acontecimiento',
+        component: () => import('./paginas/PaginaFichaAcontecimiento.vue'),
+        props: true,
+        meta: { claveTitulo: 'publica.fichaAcontecimiento.titulo', tituloDinamico: true },
+      },
+      {
         path: 'actividades',
         name: 'actividades',
         component: PaginaEnConstruccion,

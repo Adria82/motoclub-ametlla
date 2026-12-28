@@ -5,6 +5,7 @@ import PaginaEstilo from '@/areas/gestion/paginas/PaginaEstilo.vue'
 import PaginaGestion from '@/areas/gestion/paginas/PaginaGestion.vue'
 import MaquetacionPublica from '@/areas/publica/componentes/MaquetacionPublica.vue'
 import PaginaEnConstruccion from '@/areas/publica/paginas/PaginaEnConstruccion.vue'
+import PaginaFichaAcontecimiento from '@/areas/publica/paginas/PaginaFichaAcontecimiento.vue'
 import PaginaInicio from '@/areas/publica/paginas/PaginaInicio.vue'
 import PaginaNoEncontrada from '@/areas/publica/paginas/PaginaNoEncontrada.vue'
 import PaginaSocios from '@/areas/socios/paginas/PaginaSocios.vue'
@@ -25,6 +26,10 @@ describe('enrutador', () => {
   it.each([
     ['/', 'inicio', PaginaInicio],
     ['/historia', 'historia', PaginaEnConstruccion],
+    ['/historia/qualsevol-slug', 'ficha-acontecimiento', PaginaFichaAcontecimiento],
+    // Segment reservat: fins a #25 casa amb la fitxa, que el tracta com a no trobat.
+    ['/historia/colecciones', 'ficha-acontecimiento', PaginaFichaAcontecimiento],
+    ['/historia/colecciones/qualsevol', 'no-encontrada', PaginaNoEncontrada],
     ['/actividades', 'actividades', PaginaEnConstruccion],
     ['/hazte-socio', 'hazte-socio', PaginaEnConstruccion],
     ['/actualidad', 'actualidad', PaginaEnConstruccion],
@@ -59,6 +64,7 @@ describe('enrutador', () => {
     '/hazte-socio',
     '/actualidad',
     '/comparte-recuerdos',
+    '/historia/qualsevol-slug',
     '/no-existeix',
   ])('mostra %s dins de la maquetació pública', async (ruta) => {
     const enrutador = crearEnrutador(createMemoryHistory())
@@ -84,6 +90,25 @@ describe('enrutador', () => {
     },
   )
 
+  it('la fitxa rep el slug com a prop i té títol dinàmic, amb un títol genèric', () => {
+    const enrutador = crearEnrutador(createMemoryHistory())
+
+    const ruta = enrutador.resolve('/historia/fita-de-mostra')
+
+    expect(ruta.params.slug).toBe('fita-de-mostra')
+    expect(ruta.matched.at(-1)?.props.default).toBe(true)
+    expect(ruta.meta.tituloDinamico).toBe(true)
+    expect(ruta.meta.claveTitulo).toBe('publica.fichaAcontecimiento.titulo')
+  })
+
+  it('les altres rutes no tenen títol dinàmic', () => {
+    const enrutador = crearEnrutador(createMemoryHistory())
+
+    for (const adreca of ['/', '/historia', '/socios', '/gestion', '/no-existeix']) {
+      expect(enrutador.resolve(adreca).meta.tituloDinamico, adreca).toBeUndefined()
+    }
+  })
+
   it('posa el títol traduït de la pàgina a la pestanya del navegador', async () => {
     const i18n = crearI18nEstricto()
     const enrutador = crearEnrutador(createMemoryHistory())
@@ -94,6 +119,10 @@ describe('enrutador', () => {
 
     await enrutador.push('/historia')
     expect(document.title).toBe("La nostra història · Moto Club l'Ametlla")
+
+    // Títol dinàmic: el genèric fins que la pàgina notifica el seu.
+    await enrutador.push('/historia/fita-de-mostra')
+    expect(document.title).toBe("Fitxa d'esdeveniment · Moto Club l'Ametlla")
   })
 
   it('posa només el nom del club si la ruta no té clau de títol', async () => {
