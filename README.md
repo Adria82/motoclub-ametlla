@@ -156,6 +156,22 @@ Si exportes `MOTOCLUB_BASE_DATOS_URL` a la sessió apuntant a la base de dades
 de desenvolupament, els tests `postgres` fallen en lloc de saltar-se. És
 intencionat: així mai no esborren les dades de desenvolupament.
 
+Cap test no deixa canvis a `motoclub_pruebas`: els tests amb dades es
+desfan en acabar i el de migracions fa servir una base de dades efímera
+(ADR-0017). Per això:
+
+- `motoclub_pruebas` ha d'estar a la darrera migració abans dels tests
+  (`uv run alembic upgrade head` amb la mateixa URL de proves).
+- L'usuari de proves ha de poder crear bases de dades (`CREATEDB`). El de
+  Docker Compose ja pot.
+- Si el procés s'interromp a la força, pot quedar alguna base de dades
+  `motoclub_efimera_<hex>_pruebas`. Es pot esborrar així:
+
+  ```bash
+  docker compose exec postgres psql -U motoclub -d motoclub_pruebas -c "\l motoclub_efimera_*"
+  docker compose exec postgres psql -U motoclub -d motoclub_pruebas -c 'DROP DATABASE "<nom>" WITH (FORCE)'
+  ```
+
 ### Frontend
 
 Cal tenir Node 26 (la versió de `frontend/.nvmrc`). Amb una altra versió
