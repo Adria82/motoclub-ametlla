@@ -1,13 +1,13 @@
 // Maquetació de la web pública: capçalera, navegació, contingut principal i
 // peu, muntada dins de l'aplicació sencera.
 import { flushPromises, type VueWrapper } from '@vue/test-utils'
-import { afterEach, beforeAll, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { cargarDatosDemo } from '@/areas/publica/patrimonio/demo/repositorioDemo'
 import { TRAZO_MENU } from '@/compartido/tema/mascaras'
 import { CLAVE_PREFERENCIA_TEMA } from '@/compartido/tema/preferencia'
 import type { NombreTema } from '@/compartido/tema/temas'
-import { montarAplicacion } from '../../utilidades/montar'
+import { montarAplicacion, navegar } from '../../utilidades/montar'
 
 /** Entrades de la navegació: ruta, nom de la ruta i text. */
 const ENTRADAS = [
@@ -195,8 +195,77 @@ describe('MaquetacionPublica', () => {
       expect(envoltorio.findAll('header nav [aria-current]')).toHaveLength(1)
     })
 
+    // TD-051: una pàgina de detall que mostra la pàgina no trobada dins de la
+    // seva ruta (sense canviar l'adreça) tampoc no marca la secció.
+    // Les dades de demostració es carreguen a demanda: cal esperar la resposta.
+    async function esperarNoEncontrada(envoltorio: VueWrapper) {
+      await vi.waitFor(() => expect(envoltorio.get('main h1').text()).toBe('Pàgina no trobada'))
+      await flushPromises()
+    }
+
+    it.each([
+      ['un esdeveniment inexistent', '/historia/no-existeix'],
+      ['un slug d’esdeveniment invàlid', '/historia/No-Valid'],
+      ['una col·lecció inexistent', '/historia/colecciones/no-existeix'],
+      ['un slug de col·lecció invàlid', '/historia/colecciones/No-Valid'],
+    ])('%s (%s) mostra la pàgina no trobada i no marca la secció', async (_cas, adreca) => {
+      const { envoltorio, enrutador } = await montarAplicacion(adreca)
+
+      expect(enrutador.currentRoute.value.path).toBe(adreca)
+      expect(enrutador.currentRoute.value.name).not.toBe('no-encontrada')
+      await esperarNoEncontrada(envoltorio)
+      expect(envoltorio.findAll('header nav [aria-current]')).toHaveLength(0)
+      expect(envoltorio.findAll(`nav .${TRAZO_MENU.clase}`)).toHaveLength(0)
+    })
+
+    it('en anar d’una pàgina no trobada a una pàgina de la secció, la torna a marcar', async () => {
+      const { envoltorio, enrutador } = await montarAplicacion('/historia/colecciones/no-existeix')
+      await esperarNoEncontrada(envoltorio)
+      expect(envoltorio.findAll('header nav [aria-current]')).toHaveLength(0)
+
+      await navegar(enrutador, '/historia/colecciones')
+
+      const historia = envoltorio.get('[data-prueba="enlace-historia"]')
+      expect(historia.attributes('aria-current')).toBe('true')
+      expect(envoltorio.findAll('header nav [aria-current]')).toHaveLength(1)
+
+      // I tornar a la mateixa adreça no trobada la torna a desmarcar.
+      await navegar(enrutador, '/historia/colecciones/no-existeix')
+      await esperarNoEncontrada(envoltorio)
+      expect(envoltorio.findAll('header nav [aria-current]')).toHaveLength(0)
+    })
+
+    it('d’una fitxa no trobada a una altra fitxa no trobada (mateix component), no marca la secció', async () => {
+      const { envoltorio, enrutador } = await montarAplicacion('/historia/no-existeix')
+      await esperarNoEncontrada(envoltorio)
+
+      await navegar(enrutador, '/historia/tampoc-existeix')
+
+      // Mentre consulta el repositori, la fitxa torna a l'estat carregant.
+      await esperarNoEncontrada(envoltorio)
+      expect(envoltorio.findAll('header nav [aria-current]')).toHaveLength(0)
+    })
+
+    it.each([
+      ['un esdeveniment inexistent', '/historia/no-existeix'],
+      ['una col·lecció inexistent', '/historia/colecciones/no-existeix'],
+    ])(
+      '%s: afegir-hi un ancoratge (mateixa ruta) continua sense marcar la secció',
+      async (_cas, adreca) => {
+        const { envoltorio, enrutador } = await montarAplicacion(adreca)
+        await esperarNoEncontrada(envoltorio)
+
+        await navegar(enrutador, `${adreca}#x`)
+
+        expect(enrutador.currentRoute.value.fullPath).toBe(`${adreca}#x`)
+        expect(envoltorio.get('main h1').text()).toBe('Pàgina no trobada')
+        expect(envoltorio.findAll('header nav [aria-current]')).toHaveLength(0)
+        expect(envoltorio.findAll(`nav .${TRAZO_MENU.clase}`)).toHaveLength(0)
+      },
+    )
+
     it('una adreça inexistent dins d’una secció (pàgina no trobada) no la marca', async () => {
-      const { envoltorio, enrutador } = await montarAplicacion('/historia/colecciones/qualsevol')
+      const { envoltorio, enrutador } = await montarAplicacion('/historia/no/existeix')
 
       expect(enrutador.currentRoute.value.name).toBe('no-encontrada')
       expect(envoltorio.findAll('header nav [aria-current]')).toHaveLength(0)

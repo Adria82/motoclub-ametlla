@@ -10,7 +10,9 @@
 //   contingut. Un slug amb un format que no és de slug, o un segment reservat
 //   de `/historia/<segment>` (`SEGMENTOS_RESERVADOS_HISTORIA`), es tracta com
 //   a no trobat sense consultar el repositori. No trobat mostra la pàgina no
-//   trobada (`PaginaNoEncontrada`) sense canviar l'adreça.
+//   trobada (`PaginaNoEncontrada`) sense canviar l'adreça, i ho declara
+//   (`usarMarcaPaginaNoEncontrada`) perquè el menú no marqui «La nostra
+//   història».
 // - A dalt, abans de l'`h1`, la ruta de migues (`RutaMigas`): «Inici › La
 //   nostra història › <títol>». Mentre carrega o sense connexió, l'últim
 //   element és el títol genèric (el de l'`h1`); a no trobat no es mostra (la
@@ -21,7 +23,9 @@
 //   d'origen (`leerEstadoHistorialCronologia`, validada) i se'n conserven els
 //   filtres si l'esdeveniment hi encaixa; si mostrava totes les dècades
 //   (`decada=todas`), hi torna en lloc de la dècada de l'esdeveniment.
-//   L'anterior i el següent propaguen aquest estat a la fitxa següent.
+//   L'anterior i el següent propaguen aquest estat a la fitxa següent. Si s'hi
+//   ha arribat des d'una col·lecció, la ruta de migues no canvia (el botó
+//   enrere del navegador torna a la col·lecció).
 // - El títol de la pàgina és el de l'esdeveniment (`meta.tituloDinamico`): es
 //   notifica quan les dades són a punt (`usarTituloPagina`), que el posa a la
 //   pestanya i, si s'hi ha arribat navegant, l'anuncia i enfoca l'`h1`. Un
@@ -31,6 +35,9 @@
 //   torna a carregar quan canvia el slug, i una resposta tardana d'una fitxa
 //   anterior s'ignora. En desmuntar-se, s'ignoren totes les càrregues en
 //   curs (tampoc no mouen el focus si eren un reintent).
+// - Una navegació a la mateixa fitxa (només canvia la consulta o l'ancoratge)
+//   no torna a carregar, però és una navegació nova: si la pàgina mostra no
+//   trobat, la torna a marcar.
 // - Un camp absent es mostra com a «Pendent de documentar» (`TextoPendiente`),
 //   mai buit. El relat és text pla: un `<p>` per paràgraf, mai `v-html`.
 // - Fotografies i documents: miniatures (`TarjetaMultimedia`) que obren un
@@ -41,11 +48,15 @@
 //   documents. Una llista buida no es mostra. El visor recorre els elements
 //   en l'ordre de la pàgina (la principal, les fotografies i els documents)
 //   i, en tancar-se, torna el focus a la miniatura que l'ha obert.
+// - Col·leccions: cada col·lecció de l'esdeveniment enllaça a la seva pàgina
+//   (`rutaColeccion`) i, al final de la secció, «Totes les col·leccions»
+//   enllaça a la llista (`rutaColecciones`).
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 
 import { enfocarTituloPrincipal } from '@/compartido/accesibilidad/navegacion'
+import { usarMarcaPaginaNoEncontrada } from '@/compartido/accesibilidad/paginaNoEncontrada'
 import { usarTituloPagina } from '@/compartido/accesibilidad/tituloPagina'
 import SeccionPapel from '@/compartido/componentes/SeccionPapel.vue'
 import { ICONOS } from '@/compartido/tema/iconos'
@@ -56,11 +67,13 @@ import TarjetaMultimedia from '../componentes/archivo/TarjetaMultimedia.vue'
 import TextoFechaHistorica from '../componentes/archivo/TextoFechaHistorica.vue'
 import TextoPendiente from '../componentes/archivo/TextoPendiente.vue'
 import VisorMultimedia from '../componentes/archivo/VisorMultimedia.vue'
+import { RUTA_FICHA_ACONTECIMIENTO } from '../nombresRutas'
 import {
   type ConsultaCronologia,
   destinoFichaAcontecimiento,
   leerEstadoHistorialCronologia,
   rutaColeccion,
+  rutaColecciones,
   rutaCronologia,
   rutaCronologiaDeAcontecimiento,
 } from '../patrimonio/enlaces'
@@ -88,6 +101,7 @@ const CLAVE_TITULO_GENERICO = 'publica.fichaAcontecimiento.titulo'
 const repositorio = usarRepositorioPatrimonio()
 const enrutador = useRouter()
 const { prepararNotificacion } = usarTituloPagina()
+const { prepararMarca } = usarMarcaPaginaNoEncontrada()
 const { t } = useI18n()
 const claseTextura = usarTexturaTema()
 
@@ -96,6 +110,8 @@ const estado = ref<Estado>({ tipo: 'cargando' })
 const reintentando = ref(false)
 /** Número de la darrera càrrega: les respostes de càrregues anteriors s'ignoren. */
 let ultimaCarga = 0
+/** Marca de no trobat de la navegació vigent, pendent de la càrrega en curs. */
+let marcarNoEncontrada: (() => void) | null = null
 /**
  * Consulta de la cronologia des d'on s'ha arribat a la fitxa (estat de
  * l'historial de la navegació), o `null` (entrada directa, pestanya nova…).
@@ -117,6 +133,7 @@ onBeforeUnmount(() => {
 async function cargar(reintento = false) {
   const carga = ++ultimaCarga
   const notificar = prepararNotificacion()
+  marcarNoEncontrada = prepararMarca()
   const slug = props.slug
   if (!reintento) {
     consultaOrigen.value = leerEstadoHistorialCronologia(enrutador.options.history.state)
@@ -124,6 +141,8 @@ async function cargar(reintento = false) {
   if (!esSlugValido(slug) || SEGMENTOS_RESERVADOS_HISTORIA.includes(slug)) {
     reintentando.value = false
     estado.value = { tipo: 'noEncontrado' }
+    marcarNoEncontrada()
+    marcarNoEncontrada = null
     notificar(t('noEncontrada.titulo'))
     return
   }
@@ -137,6 +156,8 @@ async function cargar(reintento = false) {
     return
   }
   reintentando.value = false
+  const marcar = marcarNoEncontrada
+  marcarNoEncontrada = null
   let titulo: string
   switch (resultado.tipo) {
     case 'respuesta':
@@ -145,6 +166,7 @@ async function cargar(reintento = false) {
       break
     case 'noEncontrado':
       estado.value = { tipo: 'noEncontrado' }
+      marcar?.()
       titulo = t('noEncontrada.titulo')
       break
     case 'sinConexion':
@@ -251,6 +273,23 @@ function cerrarVisorSinFoco() {
   botonOrigen = null
   visorAbierto.value = false
 }
+
+// Una navegació a la mateixa fitxa (p. ex. només amb un ancoratge) no canvia
+// el contingut, però la marca de no trobat és de cada navegació: es torna a
+// marcar ara o, si carrega, quan acabi la càrrega en curs. Un canvi de slug el
+// gestiona la càrrega. Es vigila la ruta: en sortir de la pàgina, la ruta
+// canvia abans que es desmunti, i aquesta ruta s'ignora.
+watch(
+  () => enrutador.currentRoute.value,
+  (ruta) => {
+    if (ruta.name !== RUTA_FICHA_ACONTECIMIENTO || ruta.params.slug !== props.slug) return
+    if (estado.value.tipo === 'cargando' || reintentando.value) {
+      marcarNoEncontrada = prepararMarca()
+    } else if (estado.value.tipo === 'noEncontrado') {
+      prepararMarca()()
+    }
+  },
+)
 
 // Al final del `setup`, perquè la primera càrrega (`immediate`) ja tingui
 // tot l'estat declarat.
@@ -501,6 +540,16 @@ watch(
               </li>
             </ul>
             <p v-else>{{ $t('publica.fichaAcontecimiento.colecciones.ninguna') }}</p>
+            <v-btn
+              :to="rutaColecciones()"
+              color="acento"
+              variant="outlined"
+              :append-icon="ICONOS.avanzar"
+              class="ficha-acontecimiento__todas-colecciones"
+              data-prueba="ficha-todas-colecciones"
+            >
+              {{ $t('publica.fichaAcontecimiento.colecciones.todas') }}
+            </v-btn>
           </section>
         </div>
 
@@ -582,7 +631,8 @@ watch(
 }
 
 .ficha-acontecimiento__enlace-coleccion:focus-visible,
-.ficha-acontecimiento__enlace-paso:focus-visible {
+.ficha-acontecimiento__enlace-paso:focus-visible,
+.ficha-acontecimiento__todas-colecciones:focus-visible {
   outline: 2px solid rgb(var(--v-theme-acento));
   outline-offset: 2px;
 }
@@ -764,6 +814,11 @@ watch(
 .ficha-acontecimiento__datos-fuente dd {
   margin: 0;
   overflow-wrap: anywhere;
+}
+
+.ficha-acontecimiento__todas-colecciones {
+  max-width: 100%;
+  margin-top: 16px;
 }
 
 .ficha-acontecimiento__enlace-coleccion {

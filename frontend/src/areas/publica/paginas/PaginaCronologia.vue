@@ -42,6 +42,8 @@
 // - Transició: en canviar de dècada o de filtre (no a la primera càrrega, que
 //   pot haver de recuperar una posició), les targetes entren amb una animació
 //   CSS breu. Amb `prefers-reduced-motion: reduce`, no n'hi ha cap.
+// - A la capçalera, després de la introducció, «Explora les col·leccions»
+//   enllaça a la llista de col·leccions (`rutaColecciones`).
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
@@ -63,6 +65,7 @@ import {
   type DecadaCronologia,
   destinoFichaAcontecimiento,
   leerConsultaCronologia,
+  rutaColecciones,
   rutaCronologia,
 } from '../patrimonio/enlaces'
 import { claveTipoAcontecimiento } from '../patrimonio/etiquetas'
@@ -423,6 +426,16 @@ watch(
       </p>
       <h1 class="cronologia__titulo">{{ $t('publica.historia.titulo') }}</h1>
       <p class="cronologia__introduccion">{{ $t('publica.historia.introduccion') }}</p>
+      <v-btn
+        :to="rutaColecciones()"
+        color="acento"
+        variant="outlined"
+        :append-icon="ICONOS.avanzar"
+        class="cronologia__colecciones"
+        data-prueba="cronologia-colecciones"
+      >
+        {{ $t('publica.historia.explorarColecciones') }}
+      </v-btn>
     </div>
 
     <div class="cronologia__franja cronologia__controles">
@@ -698,6 +711,16 @@ watch(
   margin: 12px 0 0;
   font-size: 1.0625rem;
   line-height: 1.6;
+}
+
+.cronologia__colecciones {
+  max-width: 100%;
+  margin-top: 16px;
+}
+
+.cronologia__colecciones:focus-visible {
+  outline: 2px solid rgb(var(--v-theme-acento));
+  outline-offset: 2px;
 }
 
 .cronologia__controles {

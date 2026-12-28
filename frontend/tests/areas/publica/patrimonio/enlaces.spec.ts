@@ -10,6 +10,7 @@ import {
   leerConsultaCronologia,
   leerEstadoHistorialCronologia,
   rutaColeccion,
+  rutaColecciones,
   rutaCronologia,
   rutaCronologiaDeAcontecimiento,
   rutaFichaAcontecimiento,
@@ -35,6 +36,10 @@ describe("adreces de l'arxiu històric", () => {
   it('una col·lecció és a /historia/colecciones/<slug>, sota un segment reservat', () => {
     expect(rutaColeccion('trial-indoor')).toBe('/historia/colecciones/trial-indoor')
     expect(SEGMENTOS_RESERVADOS_HISTORIA).toContain('colecciones')
+  })
+
+  it('la llista de col·leccions és a /historia/colecciones', () => {
+    expect(rutaColecciones()).toBe('/historia/colecciones')
   })
 
   it('codifica el slug de la col·lecció', () => {

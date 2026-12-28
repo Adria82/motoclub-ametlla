@@ -16,3 +16,18 @@ export const RUTA_NO_ENCONTRADA = 'no-encontrada'
  * desmunti).
  */
 export const RUTA_CRONOLOGIA = 'historia'
+
+/**
+ * Llista de col·leccions de l'arxiu (`/historia/colecciones`). La pàgina la
+ * consulta per saber si la ruta vigent encara és la seva.
+ */
+export const RUTA_COLECCIONES = 'colecciones'
+
+/**
+ * Pàgina d'una col·lecció (`/historia/colecciones/<slug>`). Els tests de
+ * l'ordre de les rutes la consulten.
+ */
+export const RUTA_COLECCION = 'coleccion'
+
+/** Fitxa d'un esdeveniment (`/historia/<slug>`). */
+export const RUTA_FICHA_ACONTECIMIENTO = 'ficha-acontecimiento'

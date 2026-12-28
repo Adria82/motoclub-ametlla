@@ -4,6 +4,13 @@ import { createMemoryHistory, type RouteLocationNormalized } from 'vue-router'
 import PaginaEstilo from '@/areas/gestion/paginas/PaginaEstilo.vue'
 import PaginaGestion from '@/areas/gestion/paginas/PaginaGestion.vue'
 import MaquetacionPublica from '@/areas/publica/componentes/MaquetacionPublica.vue'
+import {
+  RUTA_COLECCION,
+  RUTA_COLECCIONES,
+  RUTA_FICHA_ACONTECIMIENTO,
+} from '@/areas/publica/nombresRutas'
+import PaginaColeccion from '@/areas/publica/paginas/PaginaColeccion.vue'
+import PaginaColecciones from '@/areas/publica/paginas/PaginaColecciones.vue'
 import PaginaCronologia from '@/areas/publica/paginas/PaginaCronologia.vue'
 import PaginaEnConstruccion from '@/areas/publica/paginas/PaginaEnConstruccion.vue'
 import PaginaFichaAcontecimiento from '@/areas/publica/paginas/PaginaFichaAcontecimiento.vue'
@@ -29,10 +36,12 @@ describe('enrutador', () => {
   it.each([
     ['/', 'inicio', PaginaInicio],
     ['/historia', 'historia', PaginaCronologia],
-    ['/historia/qualsevol-slug', 'ficha-acontecimiento', PaginaFichaAcontecimiento],
-    // Segment reservat: fins a #25 casa amb la fitxa, que el tracta com a no trobat.
-    ['/historia/colecciones', 'ficha-acontecimiento', PaginaFichaAcontecimiento],
-    ['/historia/colecciones/qualsevol', 'no-encontrada', PaginaNoEncontrada],
+    // Les rutes estàtiques de les col·leccions guanyen `historia/:slug`.
+    ['/historia/colecciones', RUTA_COLECCIONES, PaginaColecciones],
+    ['/historia/colecciones/qualsevol', RUTA_COLECCION, PaginaColeccion],
+    ['/historia/qualsevol-slug', RUTA_FICHA_ACONTECIMIENTO, PaginaFichaAcontecimiento],
+    ['/historia/colecciones/a/b', 'no-encontrada', PaginaNoEncontrada],
+    ['/historia/a/b', 'no-encontrada', PaginaNoEncontrada],
     ['/actividades', 'actividades', PaginaEnConstruccion],
     ['/hazte-socio', 'hazte-socio', PaginaEnConstruccion],
     ['/actualidad', 'actualidad', PaginaEnConstruccion],
@@ -68,6 +77,8 @@ describe('enrutador', () => {
     '/actualidad',
     '/comparte-recuerdos',
     '/historia/qualsevol-slug',
+    '/historia/colecciones',
+    '/historia/colecciones/qualsevol',
     '/no-existeix',
   ])('mostra %s dins de la maquetació pública', async (ruta) => {
     const enrutador = crearEnrutador(createMemoryHistory())
@@ -104,10 +115,40 @@ describe('enrutador', () => {
     expect(ruta.meta.claveTitulo).toBe('publica.fichaAcontecimiento.titulo')
   })
 
+  it('la pàgina d’una col·lecció rep el slug com a prop i té títol dinàmic i desplaçament diferit', () => {
+    const enrutador = crearEnrutador(createMemoryHistory())
+
+    const ruta = enrutador.resolve('/historia/colecciones/coleccio-de-mostra')
+
+    expect(ruta.name).toBe(RUTA_COLECCION)
+    expect(ruta.params.slug).toBe('coleccio-de-mostra')
+    expect(ruta.matched.at(-1)?.props.default).toBe(true)
+    expect(ruta.meta.tituloDinamico).toBe(true)
+    expect(ruta.meta.desplazamientoDiferido).toBe(true)
+    expect(ruta.meta.claveTitulo).toBe('publica.coleccion.titulo')
+  })
+
+  it('la llista de col·leccions té un títol fix i desplaçament diferit', () => {
+    const enrutador = crearEnrutador(createMemoryHistory())
+
+    const ruta = enrutador.resolve('/historia/colecciones')
+
+    expect(ruta.name).toBe(RUTA_COLECCIONES)
+    expect(ruta.meta.claveTitulo).toBe('publica.colecciones.titulo')
+    expect(ruta.meta.desplazamientoDiferido).toBe(true)
+  })
+
   it('les altres rutes no tenen títol dinàmic', () => {
     const enrutador = crearEnrutador(createMemoryHistory())
 
-    for (const adreca of ['/', '/historia', '/socios', '/gestion', '/no-existeix']) {
+    for (const adreca of [
+      '/',
+      '/historia',
+      '/historia/colecciones',
+      '/socios',
+      '/gestion',
+      '/no-existeix',
+    ]) {
       expect(enrutador.resolve(adreca).meta.tituloDinamico, adreca).toBeUndefined()
     }
   })

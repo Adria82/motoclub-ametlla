@@ -19,7 +19,10 @@
 //   `aria-current="true"` (la pàgina en penja pel camí, p. ex.
 //   `/historia/<slug>` de «La nostra història»; `compartido/accesibilidad/
 //   enlaceActual.ts`). «Inici» només es marca a la mateixa pàgina d'inici, i
-//   la pàgina no trobada no marca cap secció. Per posar `aria-current` amb
+//   la pàgina no trobada no marca cap secció: ni la ruta de reserva
+//   (`RUTA_NO_ENCONTRADA`) ni una pàgina de detall que la mostra dins de la
+//   seva ruta (p. ex. `/historia/no-existeix`; `usarEsPaginaNoEncontrada`, a
+//   `compartido/accesibilidad/paginaNoEncontrada.ts`). Per posar `aria-current` amb
 //   aquests dos valors, l'enllaç és `custom` i pinta el seu `<a>`.
 //   Visualment, totes dues porten a sota la brotxada corba del tema
 //   (`TRAZO_MENU`, classe `subrayado-menu`),
@@ -41,6 +44,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { RUTA_CRONOLOGIA, RUTA_NO_ENCONTRADA } from '@/areas/publica/nombresRutas'
 
 import { usarAltoCabeceraFija } from '@/compartido/accesibilidad/cabeceraFija'
+import { usarEsPaginaNoEncontrada } from '@/compartido/accesibilidad/paginaNoEncontrada'
 import {
   ariaCurrentDeEnlace,
   estadoEnlaceActual,
@@ -71,16 +75,19 @@ const cabecera = useTemplateRef<HTMLElement>('cabecera')
 const ruta = useRoute()
 const enrutador = useRouter()
 const claseTextura = usarTexturaTema()
+const paginaNoEncontrada = usarEsPaginaNoEncontrada()
 usarAltoCabeceraFija(cabecera)
 
 /**
  * Entrades de la navegació amb el seu estat: pàgina actual (la ruta actual és
  * la de l'entrada; cap entrada no té paràmetres, així que coincidir pel nom
  * equival a l'`isExactActive` de `router-link`), secció de la pàgina actual
- * (descendent pel camí) o cap. La pàgina no trobada no marca cap secció.
+ * (descendent pel camí) o cap. La pàgina no trobada (la ruta de reserva o una
+ * pàgina de detall que la mostra dins de la seva ruta) no marca cap secció.
  */
 const enlaces = computed(() => {
-  const caminoActual = ruta.name === RUTA_NO_ENCONTRADA ? null : ruta.path
+  const caminoActual =
+    ruta.name === RUTA_NO_ENCONTRADA || paginaNoEncontrada.value ? null : ruta.path
   return ENLACES.map((enlace) => {
     const caminoEnlace = enrutador.resolve({ name: enlace.nombreRuta }).path
     const estado: EstadoEnlaceActual = estadoEnlaceActual(
