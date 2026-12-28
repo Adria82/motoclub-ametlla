@@ -26,10 +26,12 @@ import { useTheme } from 'vuetify'
 import { ICONOS } from '@/compartido/tema/iconos'
 import { esNombreTema, type NombreTema, TEMA_POR_DEFECTO } from '@/compartido/tema/temas'
 
+import { RUTA_CRONOLOGIA } from '../nombresRutas'
+
 /** Accessos, en ordre: ruta, títol, descripció i icona. */
 const ACCESOS = [
   {
-    nombreRuta: 'historia',
+    nombreRuta: RUTA_CRONOLOGIA,
     claveTitulo: 'publica.historia.titulo',
     claveDescripcion: 'publica.inicio.accesos.historia',
     icono: ICONOS.historia,

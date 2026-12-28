@@ -22,6 +22,7 @@
 //   columna (vegeu els estils).
 import { ICONOS } from '@/compartido/tema/iconos'
 
+import { RUTA_CRONOLOGIA } from '../nombresRutas'
 import imagenPortada1600 from '../recursos/portada-recreacion-piloto-1600.webp'
 import imagenPortada800 from '../recursos/portada-recreacion-piloto-800.webp'
 
@@ -80,7 +81,7 @@ const ANCHOS_PORTADA =
         </p>
         <div class="portada-inicio__acciones">
           <v-btn
-            :to="{ name: 'historia' }"
+            :to="{ name: RUTA_CRONOLOGIA }"
             color="primary"
             size="large"
             :prepend-icon="ICONOS.historia"
